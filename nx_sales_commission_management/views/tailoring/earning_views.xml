@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="earning_review_list" model="ir.ui.view">
+    <field name="name">earning_review_list</field>
+    <field name="model">nx.tailoring.earning.review</field>
+    <field name="arch" type="xml">
+      <list create="0" delete="0">
+        <field name="source_reference"/>
+        <field name="operation"/>
+        <field name="work_cycle"/>
+        <field name="reason"/>
+        <field name="state" widget="badge"/>
+        <field name="company_id" groups="base.group_multi_company"/>
+      </list>
+    </field>
+  </record>
+  <record id="earning_review_form" model="ir.ui.view">
+    <field name="name">earning_review_form</field>
+    <field name="model">nx.tailoring.earning.review</field>
+    <field name="arch" type="xml">
+      <form create="0" delete="0">
+        <header>
+          <button name="action_acknowledge" type="object" string="Acknowledge Review" invisible="state != 'open'" groups="nx_sales_commission_management.group_earning_approver"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="company_id"/>
+            <field name="source_reference"/>
+            <field name="operation"/>
+            <field name="work_cycle"/>
+            <field name="reason"/>
+            <field name="resolution_note" readonly="state != 'open'"/>
+            <field name="reviewed_by_id"/>
+            <field name="reviewed_at"/>
+          </group>
+          <p>Unknown or historical work requires an explicit business decision. Acknowledging a review creates no earning, reversal or payment.</p>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="action_earning_reviews" model="ir.actions.act_window">
+    <field name="name">Tailoring Earning Reviews</field>
+    <field name="res_model">nx.tailoring.earning.review</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="earning_review_company" model="ir.rule">
+    <field name="name">Earning reviews: authorized companies</field>
+    <field name="model_id" ref="model_nx_tailoring_earning_review"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <menuitem id="menu_earning_reviews" name="Earning Reviews" parent="nx_sales_commission_management.menu_configuration" action="action_earning_reviews" sequence="34" groups="nx_sales_commission_management.group_integration_manager"/>
+</odoo>

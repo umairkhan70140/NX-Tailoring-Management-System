@@ -1,0 +1,12 @@
+.nx_finance_card.nx_auto_finance {
+    display: block; height: auto; align-self: start;
+    .nx_finance_rows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 180px); gap: .55rem 1rem; align-items: center; padding-top: .5rem; }
+    .nx_finance_rows > span, .nx_finance_rows > label { margin: 0; font-size: .9rem; }
+    .nx_finance_rows > span:not(.nx_finance_amount), .nx_finance_rows > label { text-align: left; }
+    .nx_finance_amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .nx_receive_payment { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+    .nx_receive_payment input { min-width: 0; width: 100%; text-align: right; padding: .3rem .45rem; border: 1px solid #DFC99E; border-radius: 5px; background: #fff; }
+    .nx_receipt_message { grid-column: 1 / -1; overflow-wrap: anywhere; }
+    .nx_finance_balance { border-top: 1px solid #DFC99E; padding-top: .65rem; color: #734B12; font-size: 1rem; }
+    @media (max-width: 480px) { .nx_finance_rows { grid-template-columns: minmax(0, 1fr) minmax(105px, 140px); gap: .5rem; } }
+}

@@ -1,0 +1,693 @@
+// Scoped strictly to NX Tailoring Management navbar so other Odoo apps remain unaffected.
+.nx_tailoring_navbar_host {
+    position: relative;
+    z-index: 1030;
+}
+
+.o_main_navbar.nx_tailoring_navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 54px;
+    min-height: 54px;
+    padding: 0 18px;
+    background: linear-gradient(90deg, #3c2208 0%, #5e3810 24%, #7a4b16 50%, #5b360f 78%, #3c2208 100%) !important;
+    border-bottom: 1px solid rgba(226, 178, 92, 0.28) !important;
+    box-shadow: 0 2px 8px rgba(24, 12, 2, 0.25);
+    color: #ffffff;
+    overflow: visible;
+
+    // Left: Hamburger + Apps Switcher + Brand
+    .nx_navbar_left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        min-width: 0;
+    }
+
+    .nx_mobile_menu_btn {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        font-size: 15px;
+        cursor: pointer;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+    }
+
+    .nx_apps_switcher {
+        display: flex;
+        align-items: center;
+
+        button,
+        .o-dropdown > button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 15px;
+            transition: background 0.15s ease, color 0.15s ease;
+
+            &:hover,
+            &[aria-expanded="true"] {
+                background: rgba(255, 255, 255, 0.12);
+                color: #ffffff;
+            }
+        }
+    }
+
+    .nx_navbar_brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-decoration: none;
+        color: #ffffff;
+        padding: 2px 4px;
+        border-radius: 6px;
+
+        &:hover {
+            color: #ffffff;
+            text-decoration: none;
+        }
+    }
+
+    .nx_sewing_logo {
+        width: 36px;
+        height: 26px;
+        color: #f6ede0;
+        flex-shrink: 0;
+    }
+
+    .nx_brand_text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.15;
+    }
+
+    .nx_brand_title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+    }
+
+    .nx_brand_subtitle {
+        font-size: 10.5px;
+        font-weight: 400;
+        color: rgba(247, 238, 224, 0.78);
+        white-space: nowrap;
+        margin-top: 1px;
+    }
+
+    // Center: 6 Menu Items
+    .nx_navbar_menus {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .nx_nav_item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 14px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.92) !important;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+            background: rgba(255, 255, 255, 0.11);
+            color: #ffffff !important;
+            text-decoration: none;
+            outline: none;
+        }
+
+        &.is-active {
+            background: linear-gradient(180deg, #d79c3f 0%, #bf8328 100%) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 232, 182, 0.35);
+        }
+    }
+
+    .nx_nav_svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        opacity: 0.95;
+    }
+
+    // Right: Search + Systray
+    .nx_navbar_right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .nx_navbar_search {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .nx_mobile_search_toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        cursor: pointer;
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    }
+
+    .nx_search_pill {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        width: 215px;
+        height: 32px;
+        padding: 0 12px;
+        background: #ffffff;
+        border-radius: 999px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+        transition: box-shadow 0.15s ease, width 0.15s ease;
+
+        &:focus-within {
+            box-shadow: 0 0 0 2px rgba(215, 156, 63, 0.55);
+        }
+    }
+
+    .nx_search_icon {
+        width: 14px;
+        height: 14px;
+        color: #7a6550;
+        flex-shrink: 0;
+    }
+
+    .nx_search_input {
+        width: 100%;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 12px;
+        color: #2d241a;
+        padding: 0;
+
+        &::placeholder {
+            color: #8c7a66;
+        }
+    }
+
+    .nx_search_results_dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        width: 320px;
+        max-width: 90vw;
+        max-height: 380px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #e5d9c2;
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(34, 20, 6, 0.22);
+        padding: 6px 0;
+        z-index: 1055;
+        color: #2d241a;
+    }
+
+    .nx_search_status {
+        padding: 12px 14px;
+        font-size: 12.5px;
+        color: #6b5b4b;
+        text-align: center;
+    }
+
+    .nx_search_group_label {
+        padding: 6px 14px 4px;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #8f6224;
+        background: #fcf8f0;
+        border-top: 1px solid #f2e9d8;
+        border-bottom: 1px solid #f2e9d8;
+
+        &:first-child {
+            border-top: none;
+        }
+    }
+
+    .nx_search_result_item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 14px;
+        border: none;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.12s ease;
+
+        &:hover,
+        &.is-highlighted {
+            background: #faf3e4;
+        }
+    }
+
+    .nx_search_result_main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .nx_search_result_title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #2d241a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nx_search_result_sub {
+        font-size: 11.5px;
+        color: #6b5b4b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nx_search_result_badge {
+        flex-shrink: 0;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 600;
+        background: #f3e5c8;
+        color: #7c4d0f;
+
+        &.is-customer {
+            background: #e8eef5;
+            color: #2c4a6e;
+        }
+    }
+
+    // Native Systray Styling inside Tailoring Header
+    .o_menu_systray {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: transparent !important;
+
+        > * {
+            display: flex;
+            align-items: center;
+        }
+
+        // Standard systray buttons & dropdown triggers
+        .o-dropdown > button,
+        .o_nav_entry,
+        > div > button,
+        > div > .o-dropdown > button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            padding: 0 7px;
+            border: none;
+            border-radius: 6px;
+            background: transparent !important;
+            color: #ffffff !important;
+            font-size: 13px;
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.12) !important;
+            }
+        }
+
+        // Notification / Activity icons & green counter badge
+        .o-mail-MessagingMenu,
+        .o-mail-ActivityMenu {
+            position: relative;
+
+            > button,
+            .o-dropdown > button {
+                position: relative;
+                color: #ffffff !important;
+            }
+
+            .badge,
+            .o-mail-MessagingMenu-counter,
+            .o-mail-ActivityMenu-counter {
+                background-color: #22c55e !important;
+                color: #ffffff !important;
+                font-size: 10px !important;
+                font-weight: 700 !important;
+                min-width: 17px;
+                height: 17px;
+                padding: 0 4px !important;
+                border-radius: 999px !important;
+                line-height: 17px !important;
+                transform: translate(3px, -5px);
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        // Company Switcher
+        .o_switch_company_menu {
+            button {
+                gap: 5px;
+                color: #ffffff !important;
+                font-weight: 500;
+                font-size: 13px;
+
+                &::after {
+                    content: "";
+                    display: inline-block;
+                    width: 0;
+                    height: 0;
+                    margin-left: 3px;
+                    vertical-align: middle;
+                    border-top: 4px solid rgba(255, 255, 255, 0.85);
+                    border-right: 4px solid transparent;
+                    border-left: 4px solid transparent;
+                }
+            }
+        }
+
+        // User Avatar (circular)
+        .o_user_menu {
+            display: flex !important;
+            align-items: center;
+
+            button {
+                padding: 0 2px !important;
+                border-radius: 50% !important;
+            }
+
+            .o_user_avatar {
+                width: 31px !important;
+                height: 31px !important;
+                border-radius: 50% !important;
+                object-fit: cover;
+                border: 1.5px solid rgba(255, 255, 255, 0.35);
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            }
+        }
+    }
+}
+
+// Responsive Tablet / Mobile Drawer
+.nx_mobile_drawer_backdrop {
+    position: fixed;
+    inset: 54px 0 0 0;
+    background: rgba(20, 12, 4, 0.55);
+    z-index: 1040;
+    display: flex;
+}
+
+.nx_mobile_drawer {
+    width: 280px;
+    max-width: 82vw;
+    height: 100%;
+    background: #2f1b07;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 18px rgba(0, 0, 0, 0.35);
+    overflow-y: auto;
+}
+
+.nx_mobile_drawer_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #e6c68a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nx_mobile_drawer_close {
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font-size: 16px;
+    padding: 4px 6px;
+    cursor: pointer;
+}
+
+.nx_mobile_drawer_body {
+    padding: 10px 10px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nx_mobile_nav_item,
+.nx_mobile_nav_group_title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+
+    .nx_nav_svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+
+    &.is-active {
+        background: linear-gradient(180deg, #d79c3f 0%, #bf8328 100%);
+    }
+}
+
+.nx_mobile_nav_item {
+    cursor: pointer;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+}
+
+.nx_mobile_nav_subitems {
+    display: flex;
+    flex-direction: column;
+    padding-left: 26px;
+    margin-top: 2px;
+    gap: 2px;
+}
+
+.nx_mobile_sub_header {
+    padding: 6px 10px 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #d7b278;
+    text-transform: uppercase;
+}
+
+.nx_mobile_subitem {
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+    }
+}
+
+// Responsive Breakpoints
+@media (max-width: 1366px) {
+    .o_main_navbar.nx_tailoring_navbar {
+        padding: 0 12px;
+        gap: 8px;
+
+        .nx_navbar_menus {
+            gap: 3px;
+        }
+
+        .nx_nav_item {
+            padding: 0 10px;
+            gap: 6px;
+        }
+
+        .nx_search_pill {
+            width: 180px;
+        }
+    }
+}
+
+@media (max-width: 1280px) {
+    .o_main_navbar.nx_tailoring_navbar {
+        padding: 0 10px;
+        gap: 6px;
+
+        .nx_brand_title {
+            font-size: 13.5px;
+        }
+
+        .nx_brand_subtitle {
+            font-size: 10px;
+        }
+
+        .nx_nav_item {
+            padding: 0 8px;
+            font-size: 12.5px;
+            gap: 5px;
+        }
+
+        .nx_search_pill {
+            width: 155px;
+            padding: 0 10px;
+        }
+    }
+}
+
+@media (max-width: 1024px) {
+    .o_main_navbar.nx_tailoring_navbar {
+        .nx_mobile_menu_btn {
+            display: inline-flex;
+        }
+
+        .nx_navbar_menus {
+            display: none;
+        }
+
+        .nx_search_pill {
+            width: 190px;
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_main_navbar.nx_tailoring_navbar {
+        padding: 0 10px;
+        gap: 6px;
+
+        .nx_brand_subtitle {
+            display: none;
+        }
+
+        .nx_brand_title {
+            font-size: 13px;
+        }
+
+        .nx_sewing_logo {
+            width: 30px;
+            height: 22px;
+        }
+
+        .nx_mobile_search_toggle {
+            display: inline-flex;
+        }
+
+        .nx_navbar_search:not(.is-mobile-open) .nx_search_pill {
+            display: none;
+        }
+
+        .nx_navbar_search.is-mobile-open .nx_search_pill {
+            position: fixed;
+            top: 58px;
+            left: 12px;
+            right: 12px;
+            width: auto;
+            z-index: 1055;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+        }
+
+        .nx_navbar_search.is-mobile-open .nx_search_results_dropdown {
+            position: fixed;
+            top: 96px;
+            left: 12px;
+            right: 12px;
+            width: auto;
+            max-width: none;
+        }
+
+        .o_menu_systray .o_switch_company_menu {
+            display: flex !important;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .o_main_navbar.nx_tailoring_navbar {
+        .nx_brand_text {
+            max-width: 135px;
+            overflow: hidden;
+        }
+
+        .nx_brand_title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+}

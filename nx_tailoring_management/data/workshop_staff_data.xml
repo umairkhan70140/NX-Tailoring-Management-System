@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default Workshop Tailor -->
+        <record id="tailoring_tailor_default" model="tailoring.tailor">
+            <field name="name">Workshop Stitching Unit</field>
+            <field name="specialization">both</field>
+            <field name="is_default">True</field>
+            <field name="active">True</field>
+            <field name="notes">Primary in-house workshop stitching team.</field>
+        </record>
+
+        <!-- Default Master Cutter -->
+        <record id="tailoring_cutter_default" model="tailoring.cutter">
+            <field name="name">Master Cutting Unit</field>
+            <field name="specialization">both</field>
+            <field name="active">True</field>
+            <field name="notes">Primary in-house cutting table.</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tailoring Receipt Wizard Form -->
+    <record id="view_tailoring_receipt_wizard_form" model="ir.ui.view">
+        <field name="name">tailoring.receipt.wizard.form</field>
+        <field name="model">tailoring.receipt.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Print Tailoring Receipt">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="receipt_type" readonly="1"/>
+                            <field name="order_id" options="{'no_create': True}" required="1"/>
+                            <field name="measurement_lang" widget="radio" options="{'horizontal': True}" invisible="receipt_type != 'tailor'"/>
+                        </group>
+                        <group>
+                            <field name="partner_id" readonly="1" invisible="receipt_type == 'tailor'"/>
+                            <field name="delivery_date" readonly="1"/>
+                            <field name="garment_line_id"
+                                   domain="[('order_id', '=', order_id)]"
+                                   options="{'no_create': True}"
+                                   invisible="receipt_type != 'tailor'"
+                                   placeholder="All garments in order"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_print_receipt"
+                            type="object"
+                            string="Print Thermal PDF"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

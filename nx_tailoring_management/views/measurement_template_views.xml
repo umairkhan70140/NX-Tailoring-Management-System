@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_measurement_template_list" model="ir.ui.view">
+        <field name="name">tailoring.measurement.template.list</field>
+        <field name="model">tailoring.measurement.template</field>
+        <field name="arch" type="xml">
+            <list string="Measurement Templates">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="gender"/>
+                <field name="garment_type_ids" widget="many2many_tags"/>
+                <field name="default_unit"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_measurement_template_form" model="ir.ui.view">
+        <field name="name">tailoring.measurement.template.form</field>
+        <field name="model">tailoring.measurement.template</field>
+        <field name="arch" type="xml">
+            <form string="Measurement Template">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="gender"/>
+                            <field name="garment_type_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="default_unit"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="selection_profile" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status">Each row belongs to a garment component. A Kameez Waist and Shalwar Waist remain independent even when they reuse the same measurement definition. Default Checked controls new order selections independently of Required. Existing garment lines keep their selections and values. Removing or archiving a row preserves recorded customer values. Changing a default unit affects new measurements only.</div>
+                    <field name="line_ids" context="{'active_test': False, 'default_unit': default_unit, 'default_default_checked': not selection_profile}">
+                        <list editable="bottom" decoration-muted="not active">
+                            <field name="sequence" widget="handle"/>
+                            <field name="group_id"/>
+                            <field name="measurement_type_id"/>
+                            <field name="english_label"/>
+                            <field name="urdu_label"/>
+                            <field name="unit"/>
+                            <field name="required"/>
+                            <field name="default_checked"/>
+                            <field name="active"/>
+                            <field name="help_text" optional="hide"/>
+                            <field name="classic_english_label" optional="hide"/>
+                            <field name="classic_urdu_label" optional="hide"/>
+                            <field name="classic_sequence" optional="hide"/>
+                            <field name="legacy_names" optional="hide"/>
+                        </list>
+                        <form>
+                            <group>
+                                <field name="group_id"/>
+                                <field name="measurement_type_id"/>
+                                <field name="english_label"/>
+                                <field name="urdu_label"/>
+                                <field name="unit"/>
+                                <field name="required"/>
+                                <field name="default_checked"/>
+                                <field name="active"/>
+                                <field name="sequence"/>
+                                <field name="help_text"/>
+                                <field name="classic_english_label"/>
+                                <field name="classic_urdu_label"/>
+                                <field name="classic_sequence"/>
+                                <field name="legacy_names" groups="base.group_system,nx_tailoring_management.group_tailoring_manager"/>
+                            </group>
+                        </form>
+                    </field>
+                    <group string="Automatic assignment to newly created garments">
+                        <field name="alias_names" placeholder="One exact garment name per line. Existing configured garments are not reassigned on rename."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_measurement_template_search" model="ir.ui.view">
+        <field name="name">tailoring.measurement.template.search</field>
+        <field name="model">tailoring.measurement.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="garment_type_ids"/>
+                <filter name="gents" string="Gents" domain="[('gender', 'in', ['gents', 'both'])]"/>
+                <filter name="ladies" string="Ladies" domain="[('gender', 'in', ['ladies', 'both'])]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_measurement_templates" model="ir.actions.act_window">
+        <field name="name">Measurement Templates</field>
+        <field name="res_model">tailoring.measurement.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_measurement_template_search"/>
+    </record>
+    <menuitem id="menu_measurement_templates" name="Measurement Templates" parent="menu_tailoring_config"
+              action="action_measurement_templates" groups="nx_tailoring_management.group_tailoring_manager" sequence="21"/>
+    <record id="view_measurement_group_list" model="ir.ui.view">
+        <field name="name">tailoring.measurement.group.list</field>
+        <field name="model">tailoring.measurement.group</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="urdu_label"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_measurement_groups" model="ir.actions.act_window">
+        <field name="name">Measurement Components</field>
+        <field name="res_model">tailoring.measurement.group</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_measurement_groups" name="Measurement Components" parent="menu_tailoring_config"
+              action="action_measurement_groups" groups="nx_tailoring_management.group_tailoring_manager" sequence="22"/>
+    <record id="view_measurement_definition_list" model="ir.ui.view">
+        <field name="name">tailoring.measurement.type.list</field>
+        <field name="model">tailoring.measurement.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="urdu_label"/>
+                <field name="unit"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_measurement_definition_form" model="ir.ui.view">
+        <field name="name">tailoring.measurement.type.form</field>
+        <field name="model">tailoring.measurement.type</field>
+        <field name="arch" type="xml">
+            <form><sheet><group>
+                <field name="name"/>
+                <field name="urdu_label"/>
+                <field name="unit"/>
+                <field name="active"/>
+                <field name="help_text"/>
+            </group></sheet></form>
+        </field>
+    </record>
+    <record id="view_garment_type_measurement_templates" model="ir.ui.view">
+        <field name="name">tailoring.garment.type.measurement.templates</field>
+        <field name="model">tailoring.garment.type</field>
+        <field name="inherit_id" ref="view_garment_type_form"/>
+        <field name="arch" type="xml">
+            <field name="measurement_type_ids" position="before">
+                <field name="measurement_template_ids" widget="many2many_tags" options="{'no_create': True}"
+                       domain="[('gender', 'in', [gender, 'both'])] if gender != 'both' else []"/>
+            </field>
+        </field>
+    </record>
+</odoo>

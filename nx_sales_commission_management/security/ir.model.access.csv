@@ -1,0 +1,25 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_worker_self,Commission own worker,model_nx_commission_worker,group_worker,1,0,0,0
+access_worker_manager,Commission manage worker,model_nx_commission_worker,group_manager,1,1,1,1
+access_rate_rule_self,Commission own rate_rule,model_nx_commission_rate_rule,group_worker,1,0,0,0
+access_rate_rule_manager,Commission manage rate_rule,model_nx_commission_rate_rule,group_manager,1,1,1,1
+access_policy_manager,Commission policy read,model_nx_commission_company_policy,group_manager,1,0,0,0
+access_policy_owner,Commission policy configure,model_nx_commission_company_policy,group_owner,1,1,1,1
+access_earning_worker,Own earnings,model_nx_commission_earning,group_worker,1,0,0,0
+access_earning_manager,Earning manager,model_nx_commission_earning,group_manager,1,1,1,0
+access_adjustment_manager,Adjustment requests,model_nx_commission_earning_adjustment,group_manager,1,1,1,0
+access_settlement_self,Own settlements,model_nx_commission_settlement,group_worker,1,0,0,0
+access_settlement_manager,Manage settlements,model_nx_commission_settlement,group_manager,1,1,1,0
+access_snapshot_self,Own settlement snapshots,model_nx_commission_settlement_line,group_worker,1,0,0,0
+access_snapshot_manager,Manage snapshots through actions,model_nx_commission_settlement_line,group_manager,1,1,1,0
+access_worker_payment_self,Own payment history,model_nx_commission_worker_payment,group_worker,1,0,0,0
+access_worker_payment_manager,Review internal payout history,model_nx_commission_worker_payment,group_manager,1,1,0,0
+access_worker_payment_approver,Register internal payouts,model_nx_commission_worker_payment,group_payment_approver,1,1,1,0
+access_payment_method_self,Permitted payout methods,model_nx_commission_payment_method,group_worker,1,0,0,0
+access_payment_method_owner,Configure payout methods,model_nx_commission_payment_method,group_owner,1,1,1,0
+access_settlement_review_manager,Read settlement reviews,model_nx_commission_settlement_review,group_manager,1,0,1,0
+access_settlement_review_owner,Resolve settlement reviews,model_nx_commission_settlement_review,group_owner,1,1,1,0
+access_owner_monthly_report,Owner monthly summary,model_nx_commission_monthly_report,group_owner_reporting,1,0,0,0
+access_worker_salary_owner,Configure monthly salary,model_nx_commission_worker_salary,group_owner,1,1,1,0
+access_profit_account_mapping_manager,profit.account.mapping.manager,model_nx_profit_account_mapping,group_manager,1,0,0,0
+access_profit_account_mapping_owner,profit.account.mapping.owner,model_nx_profit_account_mapping,group_owner,1,1,1,1

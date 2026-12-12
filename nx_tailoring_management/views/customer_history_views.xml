@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tailoring_customer_list" model="ir.ui.view">
+        <field name="name">res.partner.tailoring.customer.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Tailoring Customers" class="nx_tailoring_order_list" js_class="tailoring_customer_list">
+                <field name="tailoring_customer_id"/>
+                <field name="name" string="Customer Name"/>
+                <field name="phone"/>
+                <field name="tailoring_order_count"/>
+                <field name="tailoring_latest_order_id"/>
+                <field name="tailoring_latest_order_state" widget="badge"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_tailoring_customer_search" model="ir.ui.view">
+        <field name="name">res.partner.tailoring.customer.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search string="Customers">
+                <field name="name" string="Customer / Phone / Customer ID"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('phone', 'ilike', self), ('tailoring_customer_id', '=', self)]"/>
+                <field name="tailoring_customer_id"/>
+                <field name="phone"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]" context="{'active_test': False}"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_tailoring_customer_form" model="ir.ui.view">
+        <field name="name">res.partner.tailoring.customer.form</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form string="Customer Profile" class="nx_customer_profile" js_class="tailoring_customer_profile_form">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="is_tailoring_customer" invisible="1"/>
+                    <field name="tailoring_currency_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="email" invisible="1"/>
+                    <field name="street" invisible="1"/>
+                    <field name="street2" invisible="1"/>
+                    <field name="city" invisible="1"/>
+                    <field name="state_id" invisible="1"/>
+                    <field name="zip" invisible="1"/>
+                    <field name="country_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_tailoring_orders" class="oe_stat_button" icon="fa-shopping-bag">
+                            <field name="tailoring_order_count" widget="statinfo" string="All Orders"/>
+                        </button>
+                        <button type="object" name="action_tailoring_measurements" class="oe_stat_button" icon="fa-pencil-square-o">
+                            <field name="tailoring_profile_count" widget="statinfo" string="Measurements"/>
+                        </button>
+                        <button type="object" name="action_tailoring_invoices" class="oe_stat_button" icon="fa-file-text-o" groups="account.group_account_invoice,account.group_account_readonly">
+                            <field name="tailoring_invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                        <button type="object" name="action_tailoring_payments" class="oe_stat_button" icon="fa-credit-card" groups="account.group_account_invoice,account.group_account_readonly">
+                            <field name="tailoring_payment_count" widget="statinfo" string="Payments"/>
+                        </button>
+                    </div>
+                    <div class="nx_customer_reference_toolbar">
+                        <widget name="tailoring_customer_back"/>
+                        <span class="nx_customer_breadcrumb" invisible="not id">Customer: <field name="name" readonly="1"/> <span>(ID <field name="tailoring_customer_id" readonly="1"/>)</span></span>
+                        <widget name="tailoring_customer_profile_search" class="nx_customer_profile_search"/>
+                        <widget name="tailoring_customer_edit"/>
+                        <button name="action_repeat_order" type="object" string="Create Repeat Order" icon="fa-repeat" class="btn-primary nx_customer_repeat_order_btn" invisible="not active or not id or not tailoring_order_count"/>
+                        <button name="action_create_tailoring_order" type="object" string="New Tailoring Order" icon="fa-plus" class="btn-outline-primary nx_customer_new_order" invisible="not active or not id"/>
+                    </div>
+                    <div class="nx_customer_overview">
+                        <div class="nx_customer_hero">
+                            <div class="nx_customer_heading">
+                                <span class="nx_customer_avatar" aria-hidden="true"><i class="fa fa-user" title="Customer"/></span>
+                                <div class="nx_customer_title">
+                                    <div class="nx_customer_name_row">
+                                        <h1><field name="name" placeholder="Customer Name" required="1"/></h1>
+                                        <div class="nx_customer_card_actions">
+                                            <span class="nx_customer_active_badge" invisible="not active">Active Customer</span>
+                                            <span class="badge text-bg-secondary" invisible="active">Archived Customer</span>
+                                            <widget name="tailoring_customer_card_edit"/>
+                                        </div>
+                                    </div>
+                                    <div class="nx_customer_identity">
+                                        <div class="nx_customer_id_box"><label for="tailoring_customer_id"/><field name="tailoring_customer_id" readonly="1"/></div>
+                                        <div class="nx_customer_phone_box"><label for="phone"/><div><i class="fa fa-phone me-2" title="Phone" aria-hidden="true"/><field name="phone" required="1" widget="customer_phone"/></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="nx_customer_detail_row"><span><i class="fa fa-users me-2" title="Department preference" aria-hidden="true"/>Department Preference</span><field name="tailoring_department"/></div>
+                            <div class="nx_customer_detail_row" invisible="not email"><span><i class="fa fa-envelope-o me-2" title="Email" aria-hidden="true"/>Email</span><field name="email" widget="email"/></div>
+                            <div class="nx_customer_detail_row nx_customer_address"><span><i class="fa fa-map-marker me-2" title="Address" aria-hidden="true"/>Address</span><field name="contact_address" widget="tailoring_customer_address" readonly="1"/></div>
+                        </div>
+                        <div class="nx_customer_statistics">
+                            <div class="nx_customer_kpis nx_customer_count_kpis"><div class=""><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-clone" title="Total orders"/></span><div><field name="tailoring_order_count" readonly="1"/><span class="nx_customer_kpi_label">Total Orders</span></div></div>
+<div class=""><span class="nx_kpi_icon" aria-hidden="true"><svg viewBox="0 0 32 32" class="nx_customer_clothing_icon" aria-hidden="true"><path d="M10 3 4 6 2 28h8l6-16 6 16h8L28 6l-6-3-6 9-6-9Z M10 3l-1 9 5 1 M22 3l1 9-5 1 M10 27h12"/></svg></span><div><field name="tailoring_suit_count" readonly="1"/><span class="nx_customer_kpi_label">Suit Sets Ordered</span></div></div>
+<div class=""><span class="nx_kpi_icon" aria-hidden="true"><svg viewBox="0 0 32 32" class="nx_customer_clothing_icon" aria-hidden="true"><path d="m11 4-7 4-3 7 6 3 3-5v16h12V13l3 5 6-3-3-7-7-4c-1 5-9 5-10 0Z"/></svg></span><div><field name="tailoring_garment_count" readonly="1"/><span class="nx_customer_kpi_label">Total Garments</span></div></div>
+<div class="nx_customer_pending"><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-clock-o" title="Pending orders"/></span><div><field name="tailoring_pending_count" readonly="1"/><span class="nx_customer_kpi_label">Pending</span></div></div>
+<div class="nx_customer_stitching"><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-scissors" title="Stitching orders"/></span><div><field name="tailoring_stitching_count" readonly="1"/><span class="nx_customer_kpi_label">Stitching</span></div></div>
+<div class="nx_customer_done"><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-check" title="Done orders"/></span><div><field name="tailoring_done_count" readonly="1"/><span class="nx_customer_kpi_label">Done</span></div></div>
+<div class="nx_customer_success"><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-truck" title="Delivered orders"/></span><div><field name="tailoring_delivered_count" readonly="1"/><span class="nx_customer_kpi_label">Delivered</span></div></div>
+<div class="nx_customer_cancelled"><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-times-circle" title="Cancelled orders"/></span><div><field name="tailoring_cancelled_count" readonly="1"/><span class="nx_customer_kpi_label">Cancelled</span></div></div></div>
+                            <div class="nx_customer_kpis nx_customer_money_kpis" groups="account.group_account_invoice,account.group_account_readonly">
+                                <field name="tailoring_currency_id" invisible="1"/>
+                                <field name="currency_id" invisible="1"/>
+                                <div><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-database" title="Total amount ordered"/></span><div><field name="tailoring_total_ordered" readonly="1" widget="monetary" options="{'currency_field': 'tailoring_currency_id'}"/><span class="nx_customer_kpi_label">Total Amount Ordered</span></div></div>
+                                <div class="nx_customer_success"><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-credit-card" title="Total amount paid"/></span><div><field name="tailoring_cash_paid" readonly="1" widget="monetary" options="{'currency_field': 'tailoring_currency_id'}"/><span class="nx_customer_kpi_label">Total Amount Paid</span></div></div>
+                                <div class="nx_customer_balance"><span class="nx_kpi_icon" aria-hidden="true"><i class="fa fa-balance-scale" title="Remaining balance"/></span><div><field name="tailoring_remaining_balance" readonly="1" widget="monetary" options="{'currency_field': 'tailoring_currency_id'}"/><span class="nx_customer_kpi_label" title="Cumulative remaining balance across tailoring orders (Total Amount Ordered - Total Amount Paid).">Remaining Balance</span></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <notebook class="nx_customer_tabs">
+                        <page string="Order History" name="order_history">
+                            <div class="nx_customer_dashboard_body">
+                                <div class="nx_customer_history_panel">
+                                    <h3 class="nx_customer_panel_title"><i class="fa fa-list-alt me-2" title="Order history" aria-hidden="true"/>Customer Order History (<field name="tailoring_order_count" readonly="1"/>)</h3>
+                                    <field name="tailoring_order_ids" readonly="1" context="{'active_test': False, 'include_cancelled': True, 'hide_cancelled': False}">
+                                        <list default_order="order_date desc, id desc" create="0" delete="0">
+                                            <field name="currency_id" column_invisible="True"/>
+                                            <field name="name" string="Order Number" widget="tailoring_customer_order_link"/><field name="order_date" string="Order Date" widget="nx_full_date"/>
+                                            <field name="kanban_garment_summary" string="Garments"/>
+                                            <field name="customer_garment_count" string="Quantity" sum="Total Quantity"/>
+                                            <field name="customer_suit_count" string="Suit Sets" sum="Total Suit Sets"/>
+                                            <field name="amount_total" string="Order Amount" sum="Total Ordered" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                            <field name="advance_payment" string="Advance Paid" sum="Recorded Advances" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                            <field name="remaining_balance" string="Balance" sum="Order Balances" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                            <field name="state" widget="badge" decoration-info="state == 'stitching'" decoration-success="state == 'delivered'" decoration-danger="state == 'cancelled'" decoration-warning="state == 'pending'"/>
+                                            <field name="delivery_date" string="Delivery Date" widget="nx_full_date"/><field name="active" optional="hide"/>
+                                            <button name="action_repeat_order" type="object" icon="fa-repeat" title="Create Repeat Order" class="nx_customer_row_repeat_order me-2" invisible="state != 'delivered'"/>
+                                            <button name="action_open_history_order" type="object" icon="fa-external-link" title="Open Order" class="nx_customer_open_order"/>
+                                        </list>
+                                    </field>
+                                </div>
+                                <div class="nx_customer_sidebar">
+                                    <div class="nx_customer_side_card">
+                                        <h3><i class="fa fa-pencil me-2" title="Saved measurements" aria-hidden="true"/>Last Measurements <button name="action_tailoring_measurements" type="object" string="View All" class="btn-link"/></h3>
+                                        <field name="tailoring_latest_profile_ids" widget="tailoring_customer_measurement_cards" readonly="1" nolabel="1"/>
+                                    </div>
+                                    <div class="nx_customer_side_card nx_customer_quick_actions">
+                                        <h3><i class="fa fa-bolt me-2" title="Quick actions" aria-hidden="true"/>Quick Actions</h3>
+                                        <div class="nx_customer_quick_buttons">
+                                            <button name="action_repeat_order" type="object" string="Create Repeat Order" icon="fa-repeat" class="btn-primary" invisible="not active or not id or not tailoring_order_count"/>
+                                            <button name="action_create_tailoring_order" type="object" string="New Tailoring Order" icon="fa-plus" class="btn-outline-primary" invisible="not active or not id"/>
+                                            <button name="action_print_customer_measurements" type="object" string="Print Measurement Sheet" icon="fa-print" class="btn-outline-primary" invisible="not tailoring_profile_count"/>
+                                            <button name="action_tailoring_orders" type="object" string="View All Orders" icon="fa-list" class="btn-outline-primary"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </page>
+                                <page string="Measurements" name="customer_measurements">
+                                    <div class="nx-customer-measurements-card">
+                                        <div class="nx-customer-measurements-header">
+                                            <div class="nx-customer-measurements-title-box">
+                                                <span class="nx-measurement-icon">📏</span>
+                                                <div>
+                                                    <h3 class="nx-measurements-title">Customer Measurements</h3>
+                                                    <p class="nx-measurements-subtitle">Customer's saved measurements (used for future orders and repeat orders)</p>
+                                                </div>
+                                            </div>
+                                            <div class="nx-customer-measurements-actions">
+                                                <button name="action_add_customer_measurement" type="object" string="+ Add Measurement" class="btn-primary nx-btn-add-measurement"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="nx-customer-measurements-table-wrapper">
+                                            <div class="nx-customer-measurements-empty" invisible="tailoring_profile_ids">
+                                                <div class="nx-empty-icon" aria-hidden="true">📏</div>
+                                                <h4 class="nx-empty-title">No Measurements Recorded Yet</h4>
+                                                <p class="nx-empty-text">No measurement profiles have been recorded for this customer yet. Measurements recorded on customer orders will automatically appear here, or you can click "+ Record Measurements" to create an order.</p>
+                                                <button name="action_add_customer_measurement" type="object" string="+ Record Measurements" class="btn btn-outline-primary btn-sm"/>
+                                            </div>
+
+                                            <field name="tailoring_profile_ids" nolabel="1" readonly="1" class="nx-customer-measurement-field" invisible="not tailoring_profile_ids">
+                                                <list string="Customer Measurements" create="0" edit="0" delete="0" class="nx-customer-measurement-table">
+                                                    <field name="row_number" string="#"/>
+                                                    <field name="garment_type_id" string="Garment Type"/>
+                                                    <field name="style_name" string="Style"/>
+                                                    <field name="chest_val" string="Chest"/>
+                                                    <field name="length_val" string="Length"/>
+                                                    <field name="waist_val" string="Waist"/>
+                                                    <field name="last_updated" string="Last Updated"/>
+                                                    <field name="created_by_name" string="Created By"/>
+                                                    <field name="status_label" string="Status" widget="badge" decoration-warning="status_label == 'Active'"/>
+                                                    <button name="action_open_profile" type="object" icon="fa-pencil" class="btn-link nx-measurement-edit-btn" title="Edit"/>
+                                                    <button name="action_delete_profile" type="object" icon="fa-trash-o" class="btn-link nx-measurement-delete-btn" title="Delete" confirm="Are you sure you want to delete this measurement profile?"/>
+                                                </list>
+                                            </field>
+                                        </div>
+
+                                        <div class="nx-customer-measurements-footer-notice">
+                                            <i class="fa fa-info-circle me-2" title="Reusable Measurements Information" aria-hidden="true"/>
+                                            <span>These measurements are reusable for new and repeat orders for this customer.</span>
+                                        </div>
+                                    </div>
+                                </page>
+                                <page string="Invoices &amp; Payments" name="customer_finances" groups="account.group_account_invoice,account.group_account_readonly">
+                                    <group>
+                                        <field name="tailoring_currency_id" invisible="1"/>
+                                        <field name="tailoring_total_ordered" widget="monetary" options="{'currency_field': 'tailoring_currency_id'}"/>
+                                        <field name="tailoring_cash_paid" widget="monetary" options="{'currency_field': 'tailoring_currency_id'}"/>
+                                        <field name="tailoring_total_paid" widget="monetary" options="{'currency_field': 'tailoring_currency_id'}"/>
+                                        <field name="tailoring_remaining_balance" widget="monetary" options="{'currency_field': 'tailoring_currency_id'}"/>
+                                        <field name="tailoring_outstanding" widget="monetary" options="{'currency_field': 'tailoring_currency_id'}"/>
+                                    </group>
+                                    <p class="text-muted">Paid amounts use reconciled payment allocations to posted invoices, net of refunded payments. Settled amounts also include reconciled credits and write-offs. All amounts use the configured tailoring currency. Draft invoices and manually entered advances are not counted as posted payments. Cancelled orders are excluded from order and garment totals, but their retained accounting remains included.</p>
+                                    <button name="action_tailoring_invoices" type="object" string="Invoices" class="btn-primary"/>
+                                    <button name="action_tailoring_payments" type="object" string="Payments" class="btn-secondary"/>
+                                </page>
+                                <page string="Customer Information" name="customer_information">
+                                    <div class="nx-customer-info-container">
+                                        <div class="row g-4">
+                                            <!-- Left Column: Customer Details -->
+                                            <div class="col-md-6">
+                                                <div class="nx-info-card">
+                                                    <h5 class="nx-info-card-title">
+                                                        <i class="fa fa-user me-2" title="Customer Details" aria-hidden="true"/>Customer Details
+                                                    </h5>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Customer Name:</span>
+                                                        <span class="nx-info-value fw-bold"><field name="name" readonly="1"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Customer ID:</span>
+                                                        <span class="nx-info-value"><span class="badge text-bg-warning px-2 py-1"><field name="tailoring_customer_id" readonly="1"/></span></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Phone Number:</span>
+                                                        <span class="nx-info-value"><field name="phone" readonly="1" widget="phone"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Department:</span>
+                                                        <span class="nx-info-value"><field name="tailoring_department" readonly="1"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Email:</span>
+                                                        <span class="nx-info-value"><field name="email" readonly="1" widget="email"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Customer Status:</span>
+                                                        <span class="nx-info-value">
+                                                            <span class="badge text-bg-success" invisible="not active">Active</span>
+                                                            <span class="badge text-bg-secondary" invisible="active">Archived</span>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Right Column: Address Details -->
+                                            <div class="col-md-6">
+                                                <div class="nx-info-card">
+                                                    <h5 class="nx-info-card-title">
+                                                        <i class="fa fa-map-marker me-2" title="Address Details" aria-hidden="true"/>Address Details
+                                                    </h5>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Street:</span>
+                                                        <span class="nx-info-value"><field name="street" readonly="1"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Street 2:</span>
+                                                        <span class="nx-info-value"><field name="street2" readonly="1"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">City:</span>
+                                                        <span class="nx-info-value"><field name="city" readonly="1"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">State:</span>
+                                                        <span class="nx-info-value"><field name="state_id" readonly="1" options="{'no_open': True}"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">ZIP / Postal Code:</span>
+                                                        <span class="nx-info-value"><field name="zip" readonly="1"/></span>
+                                                    </div>
+                                                    <div class="nx-info-row">
+                                                        <span class="nx-info-label">Country:</span>
+                                                        <span class="nx-info-value"><field name="country_id" readonly="1" options="{'no_open': True}"/></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </page>
+
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_tailoring_customers" model="ir.actions.act_window">
+        <field name="name">Customers</field><field name="res_model">res.partner</field>
+        <field name="res_id" eval="False"/>
+        <field name="view_mode">list,form</field><field name="view_id" ref="view_tailoring_customer_list"/>
+        <field name="search_view_id" ref="view_tailoring_customer_search"/>
+        <field name="domain">[('is_tailoring_customer', '=', True)]</field>
+        <field name="context">{'default_is_tailoring_customer': True}</field>
+    </record>
+    <record id="action_tailoring_customers_list" model="ir.actions.act_window.view">
+        <field name="sequence">10</field><field name="view_mode">list</field>
+        <field name="view_id" ref="view_tailoring_customer_list"/><field name="act_window_id" ref="action_tailoring_customers"/>
+    </record>
+    <record id="action_tailoring_customers_form" model="ir.actions.act_window.view">
+        <field name="sequence">20</field><field name="view_mode">form</field>
+        <field name="view_id" ref="view_tailoring_customer_form"/><field name="act_window_id" ref="action_tailoring_customers"/>
+    </record>
+    <menuitem id="menu_tailoring_customers" name="Customers" parent="menu_tailoring_root" action="action_tailoring_customers" sequence="15"/>
+
+    <record id="view_customer_measurement_profile_list" model="ir.ui.view">
+        <field name="name">tailoring.customer.measurement.profile.list</field><field name="model">tailoring.customer.measurement.profile</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0"><field name="partner_id"/><field name="garment_type_id"/><field name="gender"/><field name="source_line_id"/><field name="create_date"/><field name="create_uid"/></list></field>
+    </record>
+    <record id="view_customer_measurement_profile_form" model="ir.ui.view">
+        <field name="name">tailoring.customer.measurement.profile.form</field><field name="model">tailoring.customer.measurement.profile</field>
+        <field name="arch" type="xml">
+            <form string="Customer Measurement Profile" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="garment_type_id"/>
+                            <field name="gender"/>
+                            <field name="style_name"/>
+                        </group>
+                        <group>
+                            <field name="source_line_id"/>
+                            <field name="create_date" string="Date Recorded"/>
+                            <field name="create_uid" string="Recorded By"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Measurement Summary" name="summary">
+                            <field name="measurement_summary" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_tailoring_customer_order" model="ir.ui.view">
+        <field name="name">tailoring.order.customer.master</field><field name="model">tailoring.order</field>
+        <field name="inherit_id" ref="view_tailoring_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_start_stitching']" position="before">
+                <button name="action_repeat_order" string="Create Repeat Order" type="object" class="btn-primary" invisible="state != 'delivered'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_customer_profile" type="object" string="Customer Profile" class="oe_stat_button" icon="fa-user" invisible="not partner_id"/>
+            </xpath>
+            <xpath expr="//group[hasclass('nx_customer_details')]/field[@name='customer_id_code']" position="before">
+                <field name="partner_id" string="Customer Profile" invisible="not id" readonly="id != False" options="{'no_quick_create': True}"
+                       domain="[('is_tailoring_customer', '=', True)]"
+                       context="{'default_is_tailoring_customer': True, 'form_view_ref': 'nx_tailoring_management.view_tailoring_customer_form', 'list_view_ref': 'nx_tailoring_management.view_tailoring_customer_list'}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_customer_search_profile_link" model="ir.ui.view">
+        <field name="name">tailoring.order.customer.search.profile</field><field name="model">tailoring.order</field>
+        <field name="inherit_id" ref="view_customer_id_order_search_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+            <button name="action_customer_profile" type="object" string="Customer Profile" icon="fa-user"/>
+        </xpath></field>
+    </record>
+    <record id="view_garment_suit_classification" model="ir.ui.view">
+        <field name="name">tailoring.garment.type.suit.classification</field><field name="model">tailoring.garment.type</field><field name="inherit_id" ref="view_garment_type_form"/>
+        <field name="arch" type="xml">
+            <field name="gender" position="after"><field name="counts_as_suit"/></field></field>
+    </record>
+    <record id="view_line_customer_measurement_publish" model="ir.ui.view">
+        <field name="name">tailoring.order.line.customer.measurement.publish</field><field name="model">tailoring.order.line</field><field name="inherit_id" ref="view_tailoring_order_line_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_save_customer_measurements" type="object" string="Save Customer Measurements" confirm="Save these measurements as a new reusable customer revision? Previous order snapshots will remain unchanged."/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

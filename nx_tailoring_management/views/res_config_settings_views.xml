@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.tailoring</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Tailoring" string="Tailoring Management" name="nx_tailoring_management">
+                    <block title="Workshop Configuration" name="tailoring_workshop_settings">
+                        <setting id="default_assigned_tailor_setting"
+                                 string="Default Assigned Tailor"
+                                 help="Automatically select this active tailor when creating garment order lines.">
+                            <field name="default_tailor_id" options="{'no_create': True, 'no_open': True}"/>
+                        </setting>
+                    </block>
+                    <block title="Payment Receiving" name="tailoring_receipt_settings">
+                        <setting id="tailoring_receipt_journal_setting" string="Automatic Receipt Journal" help="Cash or bank journal used when a completed Amount Received Now input is automatically registered.">
+                            <field name="tailoring_receipt_journal_id" options="{'no_create': True}"/>
+                        </setting>
+                    </block>
+                    <block title="Currency &amp; Pricing" name="tailoring_currency_settings">
+                        <setting id="tailoring_currency_setting"
+                                 string="Tailoring Currency"
+                                 help="Default currency for new orders in this company. Existing order and accounting currencies are preserved.">
+                            <field name="tailoring_currency_id" options="{'no_create': True, 'no_open': True}"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_tailoring_configuration" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'nx_tailoring_management', 'bin_size': False}</field>
+    </record>
+</odoo>

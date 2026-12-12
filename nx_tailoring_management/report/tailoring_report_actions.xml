@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =====================================
+         COUNTER RECEIPT (80mm Thermal)
+         ===================================== -->
+    <record id="action_report_tailoring_counter" model="ir.actions.report">
+        <field name="name">Counter Copy</field>
+        <field name="model">tailoring.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nx_tailoring_management.report_tailoring_counter_receipt</field>
+        <field name="report_file">nx_tailoring_management.report_tailoring_counter_receipt</field>
+        <field name="paperformat_id" ref="paperformat_tailoring_thermal_80mm"/>
+        <field name="binding_model_id" ref="model_tailoring_order"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Counter_Copy_%s' % (object.name.replace('/', '_'))</field>
+    </record>
+
+    <!-- =====================================
+         CUSTOMER RECEIPT (80mm Thermal)
+         ===================================== -->
+    <record id="action_report_tailoring_customer" model="ir.actions.report">
+        <field name="name">Customer Copy</field>
+        <field name="model">tailoring.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nx_tailoring_management.report_tailoring_customer_receipt</field>
+        <field name="report_file">nx_tailoring_management.report_tailoring_customer_receipt</field>
+        <field name="paperformat_id" ref="paperformat_tailoring_thermal_80mm"/>
+        <field name="binding_model_id" ref="model_tailoring_order"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Customer_Copy_%s' % (object.name.replace('/', '_'))</field>
+    </record>
+
+    <!-- =====================================
+         TAILOR WORK RECEIPT (80mm Thermal)
+         ===================================== -->
+    <record id="action_report_tailoring_tailor" model="ir.actions.report">
+        <field name="name">Tailor Work Copy</field>
+        <field name="model">tailoring.order.line</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nx_tailoring_management.report_tailoring_tailor_receipt</field>
+        <field name="report_file">nx_tailoring_management.report_tailoring_tailor_receipt</field>
+        <field name="paperformat_id" ref="paperformat_tailoring_tailor_80mm"/>
+        <field name="binding_model_id" ref="model_tailoring_order_line"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Tailor_Copy_%s' % (object.order_id.name.replace('/', '_'))</field>
+    </record>
+
+</odoo>

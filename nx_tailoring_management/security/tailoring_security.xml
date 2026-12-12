@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Module Category -->
+        <record model="ir.module.category" id="module_category_tailoring_management">
+            <field name="name">Tailoring Management</field>
+            <field name="description">Manage access levels for Tailoring operations</field>
+            <field name="sequence">25</field>
+            <field name="parent_id" ref="base.module_category_services"/>
+        </record>
+
+        <!-- Odoo 19 Groups Privilege Definition -->
+        <record model="res.groups.privilege" id="res_groups_privilege_tailoring">
+            <field name="name">Tailoring Management</field>
+            <field name="sequence">25</field>
+            <field name="category_id" ref="module_category_tailoring_management"/>
+        </record>
+
+        <!-- Tailoring User (Front-Desk / Operational Staff) -->
+        <record id="group_tailoring_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="sequence">10</field>
+            <field name="privilege_id" ref="res_groups_privilege_tailoring"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('base.group_partner_manager'))]"/>
+            <field name="comment">Operational tailoring access: manage customer contacts, create and process orders, enter customer measurements, select fabrics and styles, print thermal receipts, and confirm eligible deliveries. Users requiring invoice generation or accounting access should be granted the standard Accounting role separately.</field>
+        </record>
+
+        <!-- Tailoring Manager (Workshop Supervisor) -->
+        <!-- CRITICAL REQUIREMENT: Must NOT inherit base.group_system -->
+        <record id="group_tailoring_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="sequence">20</field>
+            <field name="privilege_id" ref="res_groups_privilege_tailoring"/>
+            <field name="implied_ids" eval="[(4, ref('group_tailoring_user'))]"/>
+            <field name="comment">Managerial tailoring access: manage master garment types, measurement templates, style options, craftsman tailors and cutters, workshop operations, and module configuration. Does not grant Odoo system administration rights.</field>
+        </record>
+
+        <!-- System Administrators inherit Tailoring Manager rights without granting group_system to Tailoring Manager -->
+        <record id="base.group_system" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('group_tailoring_manager'))]"/>
+        </record>
+    </data>
+</odoo>

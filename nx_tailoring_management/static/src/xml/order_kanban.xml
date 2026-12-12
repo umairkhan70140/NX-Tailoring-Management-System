@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.KanbanHeader" t-inherit="web.KanbanHeader" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_kanban_header_title')]" position="attributes">
+            <attribute name="t-attf-class">nx_kanban_header_title nx_header_{{ stageKey }}{{ stageKey === 'cancelled' ? ' nx_cancelled_heading' : '' }}</attribute>
+        </xpath>
+        <xpath expr="//t[@t-esc='group.displayName']" position="attributes">
+            <attribute name="t-esc">stageLabel</attribute>
+        </xpath>
+        <xpath expr="//span[@t-esc='group.displayName']" position="attributes">
+            <attribute name="t-esc">stageLabel</attribute>
+        </xpath>
+    </t>
+</templates>

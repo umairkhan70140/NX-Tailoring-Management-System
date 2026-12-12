@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <function model="tailoring.order.line" name="_initialize_earning_capture"/>
+</odoo>

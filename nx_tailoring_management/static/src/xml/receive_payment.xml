@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="nx_tailoring_management.ReceivePayment">
+ <div class="nx_finance_rows">
+  <span>Order Total</span><span class="nx_finance_amount"><t t-esc="state.currency"/> <t t-esc="money('amount_total')"/></span>
+  <span>Total Amount Paid</span><span class="nx_finance_amount"><t t-esc="state.currency"/> <t t-esc="money('amount_paid')"/></span>
+  <label t-if="canEnterAdvance" t-att-for="'nx_advance_' + props.record.id">Advance Received</label>
+  <span t-else="">Advance Received</span>
+  <div t-if="canEnterAdvance" class="nx_receive_payment nx_advance_payment">
+   <span t-esc="state.currency"/>
+   <input t-att-id="'nx_advance_' + props.record.id" type="number" min="0" step="0.01" class="o_input" inputmode="decimal" autocomplete="off"
+          t-att-value="state.advanceAmount" t-on-input="onAdvanceInput" t-on-blur="receiveAdvance" t-on-keydown="onEnter" t-att-disabled="state.busy"/>
+  </div>
+  <span t-else="" class="nx_finance_amount"><t t-esc="state.currency"/> <t t-esc="money('advance_payment')"/></span>
+  <t t-if="!['delivered','cancelled'].includes(props.record.data.state)">
+   <label t-att-for="'nx_receive_' + props.record.id">Amount Received Now</label>
+   <div class="nx_receive_payment">
+    <span t-esc="state.currency"/>
+    <input t-att-id="'nx_receive_' + props.record.id" type="number" min="0" step="0.01" class="o_input" inputmode="decimal" autocomplete="off"
+           t-att-value="state.amount" t-on-input="onInput" t-on-blur="receive" t-on-keydown="onEnter" t-att-disabled="state.busy" t-att-aria-invalid="state.error ? 'true' : 'false'"/>
+   </div>
+   <small t-if="state.busy" class="nx_receipt_message text-muted" role="status">Saving payment…</small>
+   <small t-if="state.error" class="nx_receipt_message text-danger" role="alert" t-esc="state.error"/>
+  </t>
+  <strong class="nx_finance_balance">Remaining Balance</strong>
+  <strong class="nx_finance_amount nx_finance_balance"><t t-esc="state.currency"/> <t t-esc="money('remaining_balance')"/></strong>
+ </div>
+</t>
+</templates>

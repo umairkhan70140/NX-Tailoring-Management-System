@@ -1,0 +1,42 @@
+.nx-salesperson { background: #fff9e9 !important; color: #52381c !important; border: 1px solid #c99c3a !important; white-space: normal; }
+.nx-pos-summary { padding: .75rem; background: #fff9e9; color: #52381c; border: 1px solid #c99c3a; border-radius: .4rem; }
+
+.nx_pos_salesperson_picker { min-width: 0; }
+.nx_pos_salesperson_search { position: relative; display: block; margin-bottom: 12px; }
+.nx_pos_salesperson_search i { position: absolute; inset-inline-start: 13px; top: 13px; color: #74552b; }
+.nx_pos_salesperson_search input { min-height: 44px; padding-inline-start: 38px; }
+.nx_pos_salesperson_columns, .nx_pos_salesperson_row {
+    display: grid;
+    grid-template-columns: minmax(90px, .75fr) minmax(150px, 1.35fr) minmax(70px, .55fr) minmax(155px, 1.2fr);
+    align-items: center;
+    gap: 10px;
+}
+.nx_pos_salesperson_columns { padding: 7px 12px; color: #725a3d; font-size: .78rem; font-weight: 750; }
+.nx_pos_salesperson_rows { max-height: 58vh; overflow-y: auto; }
+.nx_pos_salesperson_row {
+    width: 100%;
+    min-height: 58px;
+    padding: 9px 12px;
+    border: 1px solid #ead9b6;
+    border-radius: 9px;
+    background: #fffdf8;
+    color: #392711;
+    text-align: start;
+    & + & { margin-top: 6px; }
+    &:hover, &.selected { border-color: #c69528; background: #fff2ce; }
+}
+.nx_pos_salesperson_name strong, .nx_pos_salesperson_name small { display: block; }
+.nx_pos_salesperson_name small { color: #745b3c; }
+.nx_pos_salesperson_status { color: #2d6535; font-weight: 700; }
+.nx_pos_salesperson_rate { font-size: .9rem; white-space: pre-line; }
+.nx_pos_salesperson_row:disabled { opacity: .72; cursor: not-allowed; }
+.nx_pos_salesperson_empty { margin: 18px 8px; color: #725a3d; text-align: center; }
+
+@media (max-width: 680px) {
+    .nx_pos_salesperson_columns { display: none; }
+    .nx_pos_salesperson_row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+    .nx_pos_salesperson_reference::before { content: "ID: "; font-weight: 700; }
+    .nx_pos_salesperson_name small::before { content: "Phone: "; font-weight: 700; }
+    .nx_pos_salesperson_status::before { content: "Status: "; font-weight: 700; }
+    .nx_pos_salesperson_rate::before { content: "Estimate: "; font-weight: 700; }
+}

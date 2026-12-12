@@ -1,0 +1,7 @@
+<odoo>
+    <record id="rule_salary_company" model="ir.rule">
+        <field name="name">Worker salaries: authorized companies</field>
+        <field name="model_id" ref="model_nx_commission_worker_salary"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

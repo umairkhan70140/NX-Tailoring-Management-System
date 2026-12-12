@@ -1,0 +1,613 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="nx_tailoring_management.KpiIcon">
+        <t t-if="icon === 'scissors'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6.5" cy="7" r="2.8"/>
+                <circle cx="6.5" cy="17" r="2.8"/>
+                <line x1="19" y1="5.5" x2="8.6" y2="15"/>
+                <line x1="19" y1="18.5" x2="8.6" y2="9"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'sewing'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="17.5" width="18" height="2.8" rx="1"/>
+                <path d="M18 17.5V10.5C18 8.2 16.2 6.5 14 6.5H7.2C6 6.5 5 7.5 5 8.7V11.2C5 12 5.6 12.6 6.4 12.6H8.5C9.3 12.6 10 12 10 11.2V10.2H13.2C14.5 10.2 15.5 11.2 15.5 12.5V17.5"/>
+                <line x1="6.8" y1="12.6" x2="6.8" y2="16.2"/>
+                <ellipse cx="19.6" cy="11.5" rx="1.5" ry="2.6"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'box'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
+                <polyline points="4 7.5 12 12 20 7.5"/>
+                <line x1="12" y1="12" x2="12" y2="21"/>
+                <line x1="8" y1="5.25" x2="16" y2="9.75"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'clock'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <polyline points="12 7.5 12 12 15.2 13.8"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'customers'">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="9.5" cy="8" r="3.2"/>
+                <path d="M3.5 19c0-3.1 2.7-5.2 6-5.2s6 2.1 6 5.2H3.5z"/>
+                <circle cx="16.5" cy="9" r="2.4" opacity="0.78"/>
+                <path d="M16.5 13.5c2.4 0 4.3 1.6 4.3 4.2h-4.1c-.1-1.6-.6-3-1.4-4 .4-.1.8-.2 1.2-.2z" opacity="0.78"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'coins'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="9.5" cy="7" rx="5" ry="2.2"/>
+                <path d="M4.5 7v3.5c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2V7"/>
+                <path d="M4.5 10.5V14c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-3.5"/>
+                <path d="M14.5 12.2c2.8.2 5 1.1 5 2.3v3.2c0 1.2-2.2 2.2-5 2.2-2.4 0-4.4-.7-4.9-1.7"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'advance'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="13.5" cy="8.5" r="4"/>
+                <path d="M13.5 6.8v3.4M12.3 7.8c0-.5.5-.9 1.2-.9s1.2.4 1.2.9-.5.8-1.2.9c-.7.1-1.2.4-1.2.9s.5.9 1.2.9 1.2-.4 1.2-.9"/>
+                <path d="M3.5 15.5h4.2l2.6 1.5h5.2c.9 0 1.6.6 1.6 1.4 0 .6-.5 1.1-1.2 1.1H9.2l-3.5-1.5H3.5"/>
+            </svg>
+        </t>
+        <t t-else="">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a1.5 1.5 0 0 1 1.5 1.5V9"/>
+                <rect x="4" y="7.5" width="16" height="11.5" rx="2"/>
+                <path d="M15.5 13.2h4.5v2.6h-4.5a1.3 1.3 0 0 1 0-2.6z"/>
+            </svg>
+        </t>
+    </t>
+
+    <t t-name="nx_tailoring_management.WorkflowStageIcon">
+        <t t-if="icon === 'pending'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/>
+                <polyline points="14 3.5 14 7.5 18 7.5"/>
+                <line x1="9" y1="12" x2="15" y2="12"/>
+                <line x1="9" y1="15.5" x2="13.5" y2="15.5"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'cutting'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6.5" cy="7" r="2.7"/>
+                <circle cx="6.5" cy="17" r="2.7"/>
+                <line x1="18.5" y1="5.5" x2="8.5" y2="15"/>
+                <line x1="18.5" y1="18.5" x2="8.5" y2="9"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'stitching'">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="3" y="17.5" width="18" height="2.6" rx="1"/>
+                <path d="M18 17.5V10.5C18 8.2 16.2 6.5 14 6.5H7.2C6 6.5 5 7.5 5 8.7V11.2C5 12 5.6 12.6 6.4 12.6H8.5C9.3 12.6 10 12 10 11.2V10.2H13.2C14.5 10.2 15.5 11.2 15.5 12.5V17.5z"/>
+                <rect x="6.2" y="12.6" width="1.4" height="3.5" rx="0.5"/>
+            </svg>
+        </t>
+        <t t-elif="icon === 'ready'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <polyline points="8.5 12.2 10.8 14.5 15.8 9.5"/>
+            </svg>
+        </t>
+        <t t-else="">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="6.5" width="12.5" height="9.5" rx="1.2"/>
+                <path d="M15 9.5h3.8l2.7 3v3.5H15"/>
+                <circle cx="7" cy="17.5" r="2"/>
+                <circle cx="17.5" cy="17.5" r="2"/>
+            </svg>
+        </t>
+    </t>
+
+    <t t-name="nx_tailoring_management.Dashboard">
+        <div t-attf-class="{{props.className || 'o_action'}} nx_dashboard_action">
+            <div class="o_content nx_dashboard_page">
+                <div class="nx_dashboard_container">
+
+                <!-- Welcome Section -->
+                <div class="nx_welcome_row">
+                    <div class="nx_welcome_left">
+                        <span class="nx_welcome_accent" aria-hidden="true"/>
+                        <div class="nx_welcome_text">
+                            <h1 class="nx_welcome_title">
+                                Welcome back, <t t-esc="state.userName"/>!
+                            </h1>
+                            <p class="nx_welcome_subtitle">
+                                Here's what's happening in your tailoring business today.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="nx_welcome_controls">
+                        <div class="nx_date_pill" title="Current Date">
+                            <svg class="nx_control_icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4.5" width="14" height="12.5" rx="2"/>
+                                <line x1="3" y1="8.5" x2="17" y2="8.5"/>
+                                <line x1="6.8" y1="2.8" x2="6.8" y2="5.5"/>
+                                <line x1="13.2" y1="2.8" x2="13.2" y2="5.5"/>
+                            </svg>
+                            <span t-esc="state.currentDate"/>
+                        </div>
+
+                        <div class="nx_period_dropdown" t-ref="periodDropdown">
+                            <button type="button"
+                                    class="nx_period_btn"
+                                    t-on-click="togglePeriodMenu"
+                                    t-att-aria-expanded="state.periodMenuOpen ? 'true' : 'false'">
+                                <span t-esc="currentPeriodLabel"/>
+                                <svg class="nx_chevron_icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="4 6 8 10 12 6"/>
+                                </svg>
+                            </button>
+                            <div t-if="state.periodMenuOpen" class="nx_period_menu">
+                                <button t-foreach="periodOptions"
+                                        t-as="opt"
+                                        t-key="opt.key"
+                                        type="button"
+                                        class="nx_period_option"
+                                        t-att-class="{ 'is-selected': state.period === opt.key }"
+                                        t-on-click="() => this.selectPeriod(opt.key)">
+                                    <span t-esc="opt.label"/>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div t-if="state.error" class="alert alert-warning py-2 px-3 mb-3" role="alert">
+                    <t t-esc="state.error"/>
+                </div>
+
+                <!-- 8 KPI Cards Row -->
+                <div class="nx_kpi_grid" t-att-class="{ 'is-loading': state.loading }">
+                    <button t-foreach="state.cards"
+                            t-as="card"
+                            t-key="card.key"
+                            type="button"
+                            class="nx_kpi_card"
+                            t-att-class="{ 'is-primary': card.is_primary }"
+                            t-on-click="() => this.onCardClick(card)">
+                        <div class="nx_kpi_top">
+                            <span class="nx_kpi_icon_wrap">
+                                <t t-call="nx_tailoring_management.KpiIcon">
+                                    <t t-set="icon" t-value="card.icon"/>
+                                </t>
+                            </span>
+                            <span class="nx_kpi_title" t-esc="card.title"/>
+                        </div>
+
+                        <div class="nx_kpi_value" t-esc="card.value"/>
+
+                        <div class="nx_kpi_trend"
+                             t-att-class="{
+                                 'is-positive': card.trend.tone === 'positive',
+                                 'is-negative': card.trend.tone === 'negative',
+                                 'is-neutral': card.trend.tone === 'neutral'
+                             }">
+                            <span t-if="card.trend.direction !== 'neutral'" class="nx_trend_arrow" aria-hidden="true">
+                                <t t-if="card.trend.direction === 'down'">▼</t>
+                                <t t-else="">▲</t>
+                            </span>
+                            <span class="nx_trend_pct" t-esc="card.trend.display"/>
+                            <span t-if="card.comparison_label"
+                                  class="nx_trend_comp"
+                                  t-esc="card.comparison_label"/>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Phase 3: Order Workflow, Monthly Revenue Trend, Order Status Distribution -->
+                <div class="nx_analytics_row" t-att-class="{ 'is-loading': state.loading }">
+
+                    <!-- Left Card: Order Workflow -->
+                    <section class="nx_panel_card nx_workflow_card">
+                        <header class="nx_panel_header">
+                            <span class="nx_panel_title_group">
+                                <svg class="nx_panel_icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="10" cy="4.2" r="2"/>
+                                    <circle cx="4.5" cy="15.5" r="2"/>
+                                    <circle cx="15.5" cy="15.5" r="2"/>
+                                    <path d="M10 6.2v3.3M10 9.5l-5.5 4M10 9.5l5.5 4"/>
+                                </svg>
+                                <h2 class="nx_panel_title">Order Workflow</h2>
+                            </span>
+                        </header>
+
+                        <div class="nx_panel_body nx_workflow_body">
+                            <div class="nx_workflow_track">
+                                <t t-foreach="state.workflowStages" t-as="stage" t-key="stage.key">
+                                    <button type="button"
+                                            class="nx_wf_tile"
+                                            t-att-class="'is-' + stage.key"
+                                            t-on-click="() => this.openStageOrders(stage)">
+                                        <span class="nx_wf_icon">
+                                            <t t-call="nx_tailoring_management.WorkflowStageIcon">
+                                                <t t-set="icon" t-value="stage.icon"/>
+                                            </t>
+                                        </span>
+                                        <span class="nx_wf_label" t-esc="stage.label"/>
+                                        <span class="nx_wf_count" t-esc="stage.count"/>
+                                    </button>
+                                    <span t-if="!stage_last" class="nx_wf_chevron" aria-hidden="true">
+                                        <svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 3 9 9 3 15"/>
+                                        </svg>
+                                    </span>
+                                </t>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Center Card: Monthly Revenue Trend -->
+                    <section class="nx_panel_card nx_revenue_card">
+                        <header class="nx_panel_header">
+                            <span class="nx_panel_title_group">
+                                <svg class="nx_panel_icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <rect x="3" y="10.5" width="3.2" height="6.5" rx="0.8"/>
+                                    <rect x="8.4" y="6.8" width="3.2" height="10.2" rx="0.8"/>
+                                    <rect x="13.8" y="3.2" width="3.2" height="13.8" rx="0.8"/>
+                                </svg>
+                                <h2 class="nx_panel_title">Monthly Revenue Trend</h2>
+                            </span>
+
+                            <div class="nx_chart_legend">
+                                <span class="nx_legend_chip">
+                                    <span class="nx_legend_dot is-revenue"/>
+                                    <span>Revenue</span>
+                                </span>
+                                <span class="nx_legend_chip">
+                                    <span class="nx_legend_dot is-orders"/>
+                                    <span>Orders</span>
+                                </span>
+                            </div>
+                        </header>
+
+                        <div class="nx_panel_body nx_revenue_body">
+                            <div class="nx_chart_canvas_wrap">
+                                <canvas t-ref="revenueChartCanvas"/>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Right Card: Order Status Distribution -->
+                    <section class="nx_panel_card nx_distribution_card">
+                        <header class="nx_panel_header">
+                            <span class="nx_panel_title_group">
+                                <svg class="nx_panel_icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path d="M10 2.5a7.5 7.5 0 1 0 7.5 7.5H10V2.5z"/>
+                                    <path d="M11.4 2.6v6h6a7.5 7.5 0 0 0-6-6z" opacity="0.55"/>
+                                </svg>
+                                <h2 class="nx_panel_title">Order Status Distribution</h2>
+                            </span>
+                        </header>
+
+                        <div class="nx_panel_body nx_distribution_body">
+                            <div class="nx_donut_wrap">
+                                <canvas t-ref="statusChartCanvas"/>
+                                <div class="nx_donut_center">
+                                    <span class="nx_donut_total" t-esc="state.statusDistribution.total"/>
+                                    <span class="nx_donut_sub">Orders</span>
+                                </div>
+                            </div>
+
+                            <div class="nx_dist_legend">
+                                <button t-foreach="state.statusDistribution.items"
+                                        t-as="item"
+                                        t-key="item.key"
+                                        type="button"
+                                        class="nx_dist_row"
+                                        t-on-click="() => this.openStageOrders(item)">
+                                    <span class="nx_dist_left">
+                                        <span class="nx_dist_dot" t-att-style="'background:' + item.color"/>
+                                        <span class="nx_dist_label" t-esc="item.label"/>
+                                    </span>
+                                    <span class="nx_dist_right">
+                                        <span class="nx_dist_count" t-esc="item.count"/>
+                                        <span class="nx_dist_pct" t-esc="'(' + item.percentage_display + ')'"/>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Phase 4: Lower Dashboard Section -->
+                <div class="nx_lower_grid" t-att-class="{ 'is-loading': state.loading }">
+
+                    <!-- Left Column: Quick Actions -->
+                    <section class="nx_panel_card nx_quick_actions_card">
+                        <header class="nx_panel_header">
+                            <span class="nx_panel_title_group">
+                                <svg class="nx_panel_icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path d="M11.2 2L4.5 11h5l-1 7 7-9.2h-5L11.2 2z"/>
+                                </svg>
+                                <h2 class="nx_panel_title">Quick Actions</h2>
+                            </span>
+                        </header>
+                        <div class="nx_panel_body nx_quick_actions_body">
+                            <button t-if="state.quickActions.can_create_order"
+                                    type="button"
+                                    class="nx_qa_btn is-primary"
+                                    t-on-click="onQuickNewOrder">
+                                <i class="fa fa-plus" aria-hidden="true"/>
+                                <span>New Order</span>
+                            </button>
+                            <button t-if="state.quickActions.can_create_customer"
+                                    type="button"
+                                    class="nx_qa_btn"
+                                    t-on-click="onQuickAddCustomer">
+                                <i class="fa fa-user-plus" aria-hidden="true"/>
+                                <span>Add Customer</span>
+                            </button>
+                            <button t-if="state.quickActions.can_record_measurements"
+                                    type="button"
+                                    class="nx_qa_btn"
+                                    t-on-click="onQuickRecordMeasurements">
+                                <i class="fa fa-sliders" aria-hidden="true"/>
+                                <span>Record Measurements</span>
+                            </button>
+                            <button t-if="state.quickActions.can_create_invoice"
+                                    type="button"
+                                    class="nx_qa_btn"
+                                    t-on-click="onQuickCreateInvoice">
+                                <i class="fa fa-file-text-o" aria-hidden="true"/>
+                                <span>Create Invoice</span>
+                            </button>
+                            <button t-if="state.quickActions.can_open_pos"
+                                    type="button"
+                                    class="nx_qa_btn"
+                                    t-on-click="onQuickOpenPos">
+                                <i class="fa fa-shopping-bag" aria-hidden="true"/>
+                                <span>Open POS</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Center Column: Upper (Deliveries + Tailor Workload) & Lower (Recent Orders) -->
+                    <div class="nx_lower_center">
+                        <div class="nx_lower_upper_row">
+
+                            <!-- Today's Deliveries -->
+                            <section class="nx_panel_card nx_deliveries_card">
+                                <header class="nx_panel_header">
+                                    <span class="nx_panel_title_group">
+                                        <svg class="nx_panel_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="2" y="6.5" width="12.5" height="9.5" rx="1.2"/>
+                                            <path d="M14.5 9.5h4l2.5 3v3.5h-6.5"/>
+                                            <circle cx="6.5" cy="17.5" r="2"/>
+                                            <circle cx="17.5" cy="17.5" r="2"/>
+                                        </svg>
+                                        <h2 class="nx_panel_title">Today's Deliveries</h2>
+                                    </span>
+                                    <button type="button" class="nx_view_all_link" t-on-click="openAllTodaysDeliveries">
+                                        View All
+                                    </button>
+                                </header>
+                                <div class="nx_panel_body nx_list_body">
+                                    <div t-if="!state.todaysDeliveries.items.length" class="nx_empty_state">
+                                        No deliveries scheduled for today.
+                                    </div>
+                                    <div t-else="" class="nx_deliveries_list">
+                                        <div t-foreach="state.todaysDeliveries.items"
+                                             t-as="del"
+                                             t-key="'del-' + del.id"
+                                             class="nx_delivery_row">
+                                            <button type="button"
+                                                    class="nx_link_ref"
+                                                    t-on-click="() => this.openOrderForm(del.id)"
+                                                    t-esc="del.name"/>
+                                            <span class="nx_del_customer" t-esc="del.customer_name"/>
+                                            <span class="nx_del_garment" t-esc="del.garment_summary"/>
+                                            <span class="nx_del_status_icon"
+                                                  t-att-class="'is-' + del.state"
+                                                  t-att-title="del.state_label">
+                                                <i t-if="del.state === 'done' or del.state === 'delivered'" class="fa fa-check-circle"/>
+                                                <i t-else="" class="fa fa-clock-o"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Tailor Workload (Workshop Activity) -->
+                            <section class="nx_panel_card nx_workload_card">
+                                <header class="nx_panel_header">
+                                    <span class="nx_panel_title_group">
+                                        <svg class="nx_panel_icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="10" cy="6.2" r="3"/>
+                                            <path d="M4.2 16.5c0-3 2.6-4.8 5.8-4.8s5.8 1.8 5.8 4.8"/>
+                                        </svg>
+                                        <h2 class="nx_panel_title">Tailor Workload <span class="nx_panel_sub">(Workshop Activity)</span></h2>
+                                    </span>
+                                    <button type="button" class="nx_view_all_link" t-on-click="openAllTailors">
+                                        View All
+                                    </button>
+                                </header>
+                                <div class="nx_panel_body nx_list_body">
+                                    <div t-if="!state.tailorWorkload.items.length" class="nx_empty_state">
+                                        No active tailor assignments.
+                                    </div>
+                                    <div t-else="" class="nx_workload_list">
+                                        <div t-foreach="state.tailorWorkload.items"
+                                             t-as="tw"
+                                             t-key="'tw-' + tw.tailor_id"
+                                             class="nx_workload_row">
+                                            <button type="button"
+                                                    class="nx_tw_name"
+                                                    t-on-click="() => this.openTailorRecord(tw.tailor_id)">
+                                                <i class="fa fa-user me-1" aria-hidden="true"/>
+                                                <span t-esc="tw.name"/>
+                                            </button>
+                                            <button type="button"
+                                                    class="nx_tw_jobs"
+                                                    t-on-click="() => this.openTailorJobs(tw)"
+                                                    t-esc="tw.job_count + (tw.job_count === 1 ? ' Job' : ' Jobs')"/>
+                                            <div class="nx_tw_bar_track" t-att-title="'Relative share: ' + tw.share_pct + '% of active jobs'">
+                                                <div class="nx_tw_bar_fill" t-att-style="'width: ' + tw.bar_pct + '%'"/>
+                                            </div>
+                                            <span class="nx_tw_pct" t-esc="tw.share_pct + '%'" t-att-title="'Share of active workshop jobs'"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                        </div>
+
+                        <!-- Recent Orders Table -->
+                        <section class="nx_panel_card nx_recent_orders_card">
+                            <header class="nx_panel_header">
+                                <span class="nx_panel_title_group">
+                                    <svg class="nx_panel_icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                                        <line x1="7" y1="5.5" x2="17" y2="5.5"/>
+                                        <line x1="7" y1="10" x2="17" y2="10"/>
+                                        <line x1="7" y1="14.5" x2="17" y2="14.5"/>
+                                        <circle cx="3.5" cy="5.5" r="0.9" fill="currentColor"/>
+                                        <circle cx="3.5" cy="10" r="0.9" fill="currentColor"/>
+                                        <circle cx="3.5" cy="14.5" r="0.9" fill="currentColor"/>
+                                    </svg>
+                                    <h2 class="nx_panel_title">Recent Orders</h2>
+                                </span>
+                                <button type="button" class="nx_view_all_link" t-on-click="openAllOrders">
+                                    View All
+                                </button>
+                            </header>
+                            <div class="nx_panel_body nx_table_body">
+                                <div t-if="!state.recentOrders.length" class="nx_empty_state">
+                                    No orders found for the selected period.
+                                </div>
+                                <div t-else="" class="nx_table_scroll">
+                                    <table class="nx_recent_table">
+                                        <thead>
+                                            <tr>
+                                                <th>Order No</th>
+                                                <th>Customer</th>
+                                                <th>Garment Type</th>
+                                                <th>Order Date</th>
+                                                <th>Delivery Date</th>
+                                                <th>Status</th>
+                                                <th class="text-end">Balance</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="state.recentOrders" t-as="ord" t-key="'ord-' + ord.id">
+                                                <td>
+                                                    <button type="button"
+                                                            class="nx_link_ref"
+                                                            t-on-click="() => this.openOrderForm(ord.id)"
+                                                            t-esc="ord.name"/>
+                                                </td>
+                                                <td>
+                                                    <button t-if="ord.partner_id"
+                                                            type="button"
+                                                            class="nx_link_text"
+                                                            t-on-click="() => this.openCustomerForm(ord.partner_id)"
+                                                            t-esc="ord.customer_name"/>
+                                                    <span t-else="" t-esc="ord.customer_name"/>
+                                                </td>
+                                                <td class="nx_td_garment" t-esc="ord.garment_summary"/>
+                                                <td class="nx_td_date" t-esc="ord.order_date"/>
+                                                <td class="nx_td_date" t-esc="ord.delivery_date"/>
+                                                <td>
+                                                    <span class="nx_status_pill"
+                                                          t-att-class="'is-' + ord.state"
+                                                          t-esc="ord.state_label"/>
+                                                </td>
+                                                <td class="text-end nx_td_balance" t-esc="ord.balance_display"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Right Column: Measurements & Design Insights -->
+                    <section class="nx_panel_card nx_insights_card">
+                        <header class="nx_panel_header">
+                            <span class="nx_panel_title_group">
+                                <svg class="nx_panel_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M8 4l-4 3 2.5 3.5L8.5 9v10.5h7V9l2 1.5L20 7l-4-3a4 4 0 0 1-8 0z"/>
+                                </svg>
+                                <h2 class="nx_panel_title">Measurements &amp; Design Insights</h2>
+                            </span>
+                        </header>
+                        <div class="nx_panel_body nx_insights_body">
+                            <div class="nx_insights_tabs" role="tablist">
+                                <button type="button"
+                                        role="tab"
+                                        class="nx_insight_tab"
+                                        t-att-class="{ 'is-active': state.insightsTab === 'garments' }"
+                                        t-on-click="() => this.setInsightsTab('garments')">
+                                    Top Garments
+                                </button>
+                                <button type="button"
+                                        role="tab"
+                                        class="nx_insight_tab"
+                                        t-att-class="{ 'is-active': state.insightsTab === 'styles' }"
+                                        t-on-click="() => this.setInsightsTab('styles')">
+                                    Popular Styles
+                                </button>
+                            </div>
+
+                            <div t-if="state.insightsTab === 'garments'" class="nx_insights_content">
+                                <div t-if="!state.insights.garments.length" class="nx_empty_state">
+                                    No garment line data for this period.
+                                </div>
+                                <div t-else="" class="nx_garments_split">
+                                    <div class="nx_insight_list">
+                                        <button t-foreach="state.insights.garments"
+                                                t-as="g"
+                                                t-key="g.key"
+                                                type="button"
+                                                class="nx_insight_row"
+                                                t-on-mouseenter="() => this.onHoverGarmentInsight(g)"
+                                                t-on-click="() => this.openInsightLines(g, 'Garment')">
+                                            <span class="nx_insight_left">
+                                                <span class="nx_dist_dot" t-att-style="'background:' + g.color"/>
+                                                <span class="nx_insight_name" t-esc="g.name"/>
+                                            </span>
+                                            <span class="nx_insight_metric" t-esc="g.count + ' (' + g.percentage_display + ')'"/>
+                                        </button>
+                                    </div>
+                                    <div t-if="state.selectedInsightImage" class="nx_insight_preview">
+                                        <img t-att-src="state.selectedInsightImage" alt="Garment Illustration"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div t-else="" class="nx_insights_content">
+                                <div t-if="!state.insights.styles.length" class="nx_empty_state">
+                                    No style selections recorded for this period.
+                                </div>
+                                <div t-else="" class="nx_insight_list">
+                                    <button t-foreach="state.insights.styles"
+                                            t-as="st"
+                                            t-key="st.key"
+                                            type="button"
+                                            class="nx_insight_row"
+                                            t-on-click="() => this.openInsightLines(st, 'Style')">
+                                        <span class="nx_insight_left">
+                                            <span class="nx_dist_dot" t-att-style="'background:' + st.color"/>
+                                            <span class="nx_insight_name" t-esc="st.name"/>
+                                        </span>
+                                        <span class="nx_insight_metric" t-esc="st.count + ' (' + st.percentage_display + ')'"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+            </div>
+        </div>
+        </div>
+    </t>
+
+</templates>

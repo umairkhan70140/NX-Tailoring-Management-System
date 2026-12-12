@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Run on install and upgrade. The loader registers noupdate XML IDs and
+         preserves all existing fields, including deliberate renames/archives.
+         Aliases are exact normalized matches, never substring matches. -->
+    <function model="tailoring.garment.type" name="_ensure_default_garment_types">
+        <value eval="[
+            ('garment_shalwar_kameez_gents', 'Shalwar Kameez (Gents)', 'gents',
+             ('Shalwar Kameez', 'Shalwar Qameez', 'Shalwar Qameez (Gents)')),
+            ('garment_shalwar_kameez_ladies', 'Shalwar Kameez (Ladies)', 'ladies',
+             ('Shalwar Kameez', 'Shalwar Qameez', 'Shalwar Qameez (Ladies)')),
+            ('garment_coat', 'Coat', 'gents', ('Blazer',)),
+            ('garment_waistcoat', 'Waistcoat', 'gents', ('Waist Coat', 'Wiscoat')),
+            ('garment_pant', 'Pant', 'gents', ('Trouser', 'Trousers',)),
+            ('garment_shirt', 'Shirt', 'gents', ()),
+            ('garment_ladies_trouser', 'Ladies Trouser', 'ladies',
+             ('Ladies Trousers', 'Trouser', 'Trousers', 'Pant')),
+            ('garment_plain_ladies_shirt', 'Plain Ladies Shirt', 'ladies', ('Ladies Shirt', 'Plan ladies shirt')),
+            ('garment_ghagra', 'Ghagra', 'ladies', ('Gaagra', 'Gaggra'))
+        ]"/>
+    </function>
+</odoo>

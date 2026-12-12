@@ -1,0 +1,34 @@
+<templates xml:space="preserve">
+    <t t-name="nx_sales_commission_management.SalespersonPopup">
+        <Dialog title="props.title || 'Select Salesman'" footer="false" size="'lg'">
+            <div class="nx_pos_salesperson_picker">
+                <label class="nx_pos_salesperson_search">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <input type="search" class="form-control" t-model="state.query"
+                           placeholder="Search Salesman ID, name or phone" autofocus="autofocus"/>
+                </label>
+                <p t-if="state.preview &amp;&amp; !state.preview.strict_approval" class="text-muted small">
+                    Company policy allows checkout without approved commission.
+                </p>
+                <div class="nx_pos_salesperson_columns" aria-hidden="true">
+                    <span>Salesman ID</span><span>Name / Phone</span><span>Status</span><span>Estimated Commission</span>
+                </div>
+                <div class="nx_pos_salesperson_rows">
+                    <button t-foreach="filteredWorkers" t-as="worker" t-key="worker.id" type="button"
+                            class="nx_pos_salesperson_row"
+                            t-att-class="{ 'selected': worker.id === props.selectedId }"
+                            t-att-disabled="!canSelect(worker)" t-on-click="() => this.select(worker)">
+                        <span class="nx_pos_salesperson_reference" t-esc="worker.reference || worker.id"/>
+                        <span class="nx_pos_salesperson_name"><strong t-esc="worker.name"/><small t-esc="worker.phone || '—'"/></span>
+                        <span class="nx_pos_salesperson_status" t-esc="worker.active ? 'Active' : 'Inactive'"/>
+                        <span class="nx_pos_salesperson_rate">
+                            <strong class="d-block" t-esc="approvalStatus(worker)"/>
+                            <span t-esc="estimate(worker)"/>
+                        </span>
+                    </button>
+                    <p t-if="!filteredWorkers.length" class="nx_pos_salesperson_empty" role="status" t-esc="emptyMessage()"/>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+</templates>

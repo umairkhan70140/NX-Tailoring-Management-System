@@ -1,0 +1,561 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.StyleEditor">
+        <div class="nx_style_editor">
+            <div t-if="!lines.length" class="nx_empty_state">
+                <i class="fa fa-scissors fa-2x mb-3" title="Garment configuration" aria-hidden="true"/>
+                <p>No garment added yet. Add a garment in Garment Order Lines to configure its style and measurements.</p>
+                <button type="button" class="btn btn-outline-primary" t-on-click="openGarments">Go to Garment Order Lines</button>
+            </div>
+            <t t-else="">
+                <div class="nx_configuration_toolbar">
+                    <div class="flex-grow-1">
+                        <label t-att-for="props.id + '_line'" class="form-label fw-bold"><t t-esc="styleText('selectGarment')"/></label>
+                        <select t-att-id="props.id + '_line'" class="form-select" t-on-change="selectLine" t-att-value="line.id">
+                            <option t-foreach="lines" t-as="garment" t-key="garment.id" t-att-value="garment.id"
+                                    t-att-selected="garment.id === line.id">
+                                <t t-esc="garment.data.garment_type_id?.display_name || 'Select a garment type'"/> — Line <t t-esc="garment_index + 1"/>
+                            </option>
+                        </select>
+                    </div>
+                    <div t-if="gentsToggleAvailable" class="nx_lang_switcher" role="group" aria-label="Interface mode">
+                        <button t-foreach="['classic', 'modern']" t-as="mode" t-key="mode" type="button" class="nx_lang_btn"
+                                t-att-class="{active: interfaceMode === mode}" t-att-aria-pressed="interfaceMode === mode ? 'true' : 'false'"
+                                t-att-disabled="props.readonly || state.loading || (mode === 'classic' &amp;&amp; !classicAvailable)" t-att-title="mode === 'classic' &amp;&amp; !classicAvailable ? 'Classic is planned for this garment' : undefined" t-on-click="() => this.setInterfaceMode(mode)">
+                            <t t-esc="mode === 'classic' ? 'Classic' : 'Modern'"/>
+                        </button>
+                    </div>
+                    <div class="nx_lang_switcher" role="group" aria-label="Style and Measurement Language Switcher">
+                        <button type="button" class="nx_lang_btn"
+                                t-att-class="{ 'active': state.measurementLang === 'ur' }"
+                                t-on-click="() => this.setLanguage('ur')"
+                                t-att-aria-pressed="state.measurementLang === 'ur' ? 'true' : 'false'"
+                                title="اسٹائل اور پیمائشیں اردو میں دیکھیں">
+                            <span class="nx_lang_text">اردو</span>
+                            <i t-if="state.measurementLang === 'ur'" class="fa fa-check ms-1"/>
+                        </button>
+                        <button type="button" class="nx_lang_btn"
+                                t-att-class="{ 'active': state.measurementLang === 'en' }"
+                                t-on-click="() => this.setLanguage('en')"
+                                t-att-aria-pressed="state.measurementLang === 'en' ? 'true' : 'false'"
+                                title="View styles and measurements in English">
+                            <span class="nx_lang_text">English</span>
+                            <i t-if="state.measurementLang === 'en'" class="fa fa-check ms-1"/>
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary" t-on-click="saveCustomerMeasurements" t-att-disabled="props.readonly || state.loading">
+                        <i class="fa fa-floppy-o me-1"/> <t t-esc="styleText('saveCustomerMeasurements')"/>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" t-on-click="() => this.initialize()" t-att-disabled="props.readonly || state.loading">
+                        <i class="fa fa-refresh me-1"/> <t t-esc="styleText('refresh')"/>
+                    </button>
+                </div>
+                <div t-if="line.data.measurement_configuration_warning || line.data.measurement_profile_id" class="mb-2">
+                    <div t-if="line.data.measurement_configuration_warning" class="alert alert-warning py-2" role="status">
+                        <t t-esc="line.data.measurement_configuration_warning"/>
+                    </div>
+                    <label class="form-label" t-att-for="'nx_profile_' + line.id">Measurement Profile</label>
+                    <Field name="'measurement_profile_id'" record="line" id="'nx_profile_' + line.id" readonly="props.readonly"/>
+                </div>
+                <t t-if="isClassic" t-call="nx_tailoring_management.ClassicEditor"/>
+                <div t-if="!isClassic" class="nx_configuration_panels">
+                    <!-- Column 1: Garment Style / Design (55% width, LEFT) -->
+                    <section class="nx_style_panel" aria-label="Style / Design"
+                             t-att-dir="state.measurementLang === 'ur' ? 'rtl' : 'ltr'"
+                             t-att-lang="state.measurementLang === 'ur' ? 'ur' : 'en'">
+                        <div class="nx_style_header">
+                            <h3>
+                                <i class="fa fa-sliders me-2"/>
+                                <t t-if="state.measurementLang === 'ur'">اسٹائل / ڈیزائن (Style / Design)</t>
+                                <t t-else="">Style / Design</t>
+                            </h3>
+                        </div>
+                        <p class="nx_style_subtitle text-muted mb-3"><t t-esc="stylePanelSubtitle"/></p>
+                        <p t-if="state.loading" class="text-muted" role="status"><t t-esc="styleText('loading')"/></p>
+                        <p t-if="!answers.length &amp;&amp; !state.loading" class="text-muted"><t t-esc="styleText('noQuestions')"/></p>
+                        <div class="nx_style_cards_container">
+                            <div t-foreach="answers" t-as="answer" t-key="answer.id" class="nx_style_card"
+                                 t-att-class="{ 'nx_historical_answer': !answer.data.applicable }">
+                                <div class="nx_style_card_header">
+                                    <i t-att-class="'fa ' + styleIcon(answer) + ' me-2 text-warning'"/>
+                                    <label class="form-label fw-bold mb-0" t-att-for="'nx_choice_' + answer.id">
+                                        <t t-esc="styleQuestion(answer)"/>
+                                        <span t-if="answer.data.is_required &amp;&amp; answer.data.applicable" class="text-danger ms-1" title="Required">*</span>
+                                        <small t-elif="answer.data.applicable" class="nx_optional_badge text-muted ms-1">(Optional)</small>
+                                    </label>
+                                </div>
+                                <div class="nx_style_card_body mt-2">
+                                    <div class="d-flex align-items-center gap-2" t-if="answer.data.applicable">
+                                        <select class="form-select nx_style_choice flex-grow-1"
+                                                t-att-id="'nx_choice_' + answer.id"
+                                                t-att-value="answer.data.choice_id?.id || ''"
+                                                t-att-disabled="props.readonly || state.loading"
+                                                t-on-change="(event) => this.changeStyleChoice(answer, event)">
+                                            <option value="" t-att-selected="!answer.data.choice_id">
+                                                <t t-esc="styleChoices(answer).length ? styleText('selectOption') : styleText('noOptions')"/>
+                                            </option>
+                                            <option t-foreach="styleChoices(answer)" t-as="choice" t-key="choice.id"
+                                                    t-att-value="choice.id" t-att-disabled="!choice.active"
+                                                    t-att-selected="choice.id === answer.data.choice_id?.id">
+                                                <t t-esc="styleChoiceName(choice)"/>
+                                            </option>
+                                        </select>
+                                        <div t-if="choiceImageUrl(answer)" class="nx_style_thumbnail_wrap flex-shrink-0"
+                                             t-att-title="styleSavedChoice(answer) + ' — Click to view reference image'"
+                                             t-on-click="() => this.previewChoiceImage(answer)">
+                                            <img t-att-src="choiceImageUrl(answer)" class="nx_style_thumb_img" alt="Ref"/>
+                                        </div>
+                                    </div>
+                                    <div t-else="" class="nx_saved_answer">
+                                        <bdi><t t-esc="styleSavedChoice(answer)"/></bdi>
+                                        <small class="d-block text-muted"><t t-esc="styleText('savedConfiguration')"/> · <t t-esc="styleText('notApplicable')"/></small>
+                                    </div>
+                                    <div t-if="choiceDescription(answer)" class="nx_style_desc_tag mt-1">
+                                        <small class="text-muted fst-italic"><t t-esc="choiceDescription(answer)"/></small>
+                                    </div>
+                                    <div t-if="answer.data.applicable &amp;&amp; answer.data.choice_label" class="nx_saved_choice_tag mt-1">
+                                        <small class="text-muted"><t t-esc="styleText('savedChoice')"/>: <strong><t t-esc="styleSavedChoice(answer)"/></strong></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Column 2: Customer Measurements (25% width, CENTER) -->
+                    <section class="nx_measurement_panel" aria-label="Customer Measurements">
+                        <div class="nx_measurement_header">
+                            <h3>
+                                <i class="fa fa-tape me-2"/>
+                                <t t-if="state.measurementLang === 'ur'">پیمائشیں (Measurements)</t>
+                                <t t-else="">Measurements</t>
+                            </h3>
+                            <span t-if="totalRequiredCount > 0" class="badge nx_completion_badge"
+                                  t-att-class="{ 'nx_completion_done': missingRequiredCount === 0, 'nx_completion_pending': missingRequiredCount > 0 }">
+                                <i t-if="missingRequiredCount === 0" class="fa fa-check me-1"/>
+                                <t t-if="state.measurementLang === 'ur'">درج شدہ <t t-esc="completedRequiredCount"/>/<t t-esc="totalRequiredCount"/></t>
+                                <t t-else=""><t t-esc="completedRequiredCount"/>/<t t-esc="totalRequiredCount"/> Recorded</t>
+                            </span>
+                        </div>
+
+                        <div t-if="state.measurementErrorMessage" class="alert alert-danger py-2 mb-2" role="alert">
+                            <i class="fa fa-exclamation-triangle me-1"/> <t t-esc="state.measurementErrorMessage"/>
+                        </div>
+
+                        <p t-if="!measurements.length" class="text-muted">Assign a measurement template in Configuration → Measurement Templates, or configure this garment's additional measurements.</p>
+
+                        <!-- Required Measurements (Single Vertical Column at Top) -->
+                        <div t-if="requiredMeasurements.length" class="nx_required_section mb-3">
+                            <div class="nx_section_title">
+                                <span class="fw-bold">
+                                    <t t-if="state.measurementLang === 'ur'">لازمی پیمائشیں (Required Measurements)</t>
+                                    <t t-else="">Required Measurements</t>
+                                </span>
+                                <small class="text-muted ms-2">
+                                    (<t t-esc="completedRequiredCount"/>/<t t-esc="totalRequiredCount"/>)
+                                </small>
+                            </div>
+                            <div t-foreach="requiredMeasurementGroups" t-as="group" t-key="group.key" class="nx_measurement_group_box mb-2">
+                                <div t-if="requiredMeasurementGroups.length > 1" class="nx_group_subheading">
+                                    <bdi t-if="state.measurementLang === 'ur'" dir="rtl" lang="ur" class="nx_urdu"><t t-esc="group.urdu || group.name"/></bdi>
+                                    <span t-else="" class="nx_english"><t t-esc="group.name || group.urdu"/></span>
+                                </div>
+                                <div class="nx_measurement_rows">
+                                    <div t-foreach="group.measurements" t-as="measurement" t-key="measurement.id" class="nx_measurement_input_row"
+                                         t-att-title="measurement.data.measurement_help || ''">
+                                        <div class="nx_measurement_checkbox" t-att-title="'Include ' + (measurement.data.measurement_label || '')">
+                                            <Field name="'selected'" record="measurement" id="'nx_selected_' + measurement.id" readonly="props.readonly"/>
+                                        </div>
+                                        <label t-att-for="'nx_size_' + measurement.id" class="nx_measurement_label">
+                                            <span class="nx_label_wrap">
+                                                <bdi t-if="state.measurementLang === 'ur'" dir="rtl" lang="ur" class="nx_urdu">
+                                                    <t t-esc="measurement.data.measurement_urdu || measurement.data.measurement_label"/>
+                                                </bdi>
+                                                <span t-else="" class="nx_english">
+                                                    <t t-esc="measurement.data.measurement_label || measurement.data.measurement_urdu"/>
+                                                </span>
+                                                <span class="text-danger ms-1" title="Mandatory measurement">*</span>
+                                            </span>
+                                        </label>
+                                        <div class="nx_numeric_unit"
+                                             t-att-data-nx-required-missing="isMissingRequired(measurement) ? 'true' : undefined"
+                                             t-att-class="{ 'is-invalid': isMissingRequired(measurement) }">
+                                            <div class="o_field_widget o_field_float"
+                                                 t-att-data-nx-required-missing="isMissingRequired(measurement) ? 'true' : undefined"
+                                                 t-att-class="{ 'is-invalid': isMissingRequired(measurement) }">
+                                                <GentsInchField name="'inch_input'" t-if="showReferenceGuide" record="measurement" id="'nx_size_' + measurement.id" readonly="props.readonly" onDraft="(text) => this.measurementDraft(measurement, text)"/>
+                                                <GentsInchField t-else="" name="'value_input'" record="measurement" id="'nx_size_' + measurement.id" readonly="props.readonly" onDraft="(text) => this.measurementDraft(measurement, text)"/>
+                                            </div>
+                                            <span t-if="showReferenceGuide" class="nx_inch_label">in</span>
+                                            <button t-else="" type="button" class="nx_unit_convert" t-att-disabled="props.readonly"
+                                                    t-att-title="measurement.data.unit === 'cm' ? 'Convert to inches (انچ)' : 'Convert to centimeters'"
+                                                    t-on-click="() => this.convertUnit(measurement)"><t t-esc="measurement.data.unit === 'cm' ? 'cm' : 'in'"/></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Optional Measurements (Separately Underneath) -->
+                        <details t-if="optionalMeasurements.length" class="nx_optional_section mb-3" open="open">
+                            <summary class="nx_section_title nx_optional_summary">
+                                <span class="fw-bold">
+                                    <t t-if="state.measurementLang === 'ur'">اختیاری پیمائشیں (Optional Measurements)</t>
+                                    <t t-else="">Optional Measurements</t>
+                                </span>
+                                <span class="badge bg-light text-dark ms-2"><t t-esc="optionalMeasurements.length"/></span>
+                            </summary>
+                            <div t-foreach="optionalMeasurementGroups" t-as="group" t-key="group.key" class="nx_measurement_group_box mb-2">
+                                <div t-if="optionalMeasurementGroups.length > 1" class="nx_group_subheading">
+                                    <bdi t-if="state.measurementLang === 'ur'" dir="rtl" lang="ur" class="nx_urdu"><t t-esc="group.urdu || group.name"/></bdi>
+                                    <span t-else="" class="nx_english"><t t-esc="group.name || group.urdu"/></span>
+                                </div>
+                                <div class="nx_measurement_rows">
+                                    <div t-foreach="group.measurements" t-as="measurement" t-key="measurement.id" class="nx_measurement_input_row"
+                                         t-att-title="measurement.data.measurement_help || ''">
+                                        <div class="nx_measurement_checkbox" t-att-title="'Include ' + (measurement.data.measurement_label || '')">
+                                            <Field name="'selected'" record="measurement" id="'nx_selected_' + measurement.id" readonly="props.readonly"/>
+                                        </div>
+                                        <label t-att-for="'nx_size_' + measurement.id" class="nx_measurement_label">
+                                            <span class="nx_label_wrap">
+                                                <bdi t-if="state.measurementLang === 'ur'" dir="rtl" lang="ur" class="nx_urdu">
+                                                    <t t-esc="measurement.data.measurement_urdu || measurement.data.measurement_label"/>
+                                                </bdi>
+                                                <span t-else="" class="nx_english">
+                                                    <t t-esc="measurement.data.measurement_label || measurement.data.measurement_urdu"/>
+                                                </span>
+                                                <small class="nx_optional_badge text-muted ms-1"><t t-if="state.measurementLang === 'ur'">(اختیاری)</t><t t-else="">(Optional)</t></small>
+                                            </span>
+                                        </label>
+                                        <div class="nx_numeric_unit">
+                                            <div class="o_field_widget o_field_float">
+                                                <GentsInchField name="'inch_input'" t-if="showReferenceGuide" record="measurement" id="'nx_size_' + measurement.id" readonly="props.readonly" onDraft="(text) => this.measurementDraft(measurement, text)"/>
+                                                <GentsInchField t-else="" name="'value_input'" record="measurement" id="'nx_size_' + measurement.id" readonly="props.readonly" onDraft="(text) => this.measurementDraft(measurement, text)"/>
+                                            </div>
+                                            <span t-if="showReferenceGuide" class="nx_inch_label">in</span>
+                                            <button t-else="" type="button" class="nx_unit_convert" t-att-disabled="props.readonly"
+                                                    t-att-title="measurement.data.unit === 'cm' ? 'Convert to inches (انچ)' : 'Convert to centimeters'"
+                                                    t-on-click="() => this.convertUnit(measurement)"><t t-esc="measurement.data.unit === 'cm' ? 'cm' : 'in'"/></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Additional Measurements -->
+                        <details t-if="additionalMeasurements.length" class="nx_additional_measurements mb-3">
+                            <summary>▶ Additional Measurements <span class="badge text-bg-light"><t t-esc="additionalMeasurements.length"/></span></summary>
+                            <p class="text-muted small">Check a measurement to enter its value above. Unchecking keeps any saved value.</p>
+                            <section t-foreach="additionalMeasurementGroups" t-as="group" t-key="group.key" class="nx_additional_group">
+                                <h5><bdi t-if="state.measurementLang === 'ur'" dir="rtl" lang="ur" class="nx_urdu"><t t-esc="group.urdu || group.name"/></bdi><t t-else="" t-esc="group.name || group.urdu"/></h5>
+                                <div class="nx_additional_grid">
+                                    <div t-foreach="group.measurements" t-as="measurement" t-key="measurement.id" class="nx_additional_option">
+                                        <Field name="'selected'" record="measurement" id="'nx_extra_' + measurement.id" readonly="props.readonly"/>
+                                        <label t-att-for="'nx_extra_' + measurement.id">
+                                            <bdi t-if="state.measurementLang === 'ur'" dir="rtl" lang="ur" class="nx_urdu"><t t-esc="measurement.data.measurement_urdu || measurement.data.measurement_label"/></bdi>
+                                            <span t-else="" class="nx_english"><t t-esc="measurement.data.measurement_label || measurement.data.measurement_urdu"/></span>
+                                            <small t-if="measurement.data.measurement_required" class="nx_optional"> · Required when selected</small>
+                                            <small t-if="measurement.data.value &gt; 0" class="nx_retained_measurement">Saved value retained: <MeasurementValue text="measurement.data.value_input || formatValue(measurement.data.value)"/> <t t-esc="measurement.data.unit === 'cm' ? 'cm' : 'in'"/></small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </section>
+                        </details>
+
+                        <!-- Historical Measurements -->
+                        <details t-if="historicalMeasurements.length" class="nx_historical_measurements mb-3">
+                            <summary>Historical measurements retained (<t t-esc="historicalMeasurements.length"/>)</summary>
+                            <p class="text-muted small">These definitions are archived, removed, or cannot be assigned to a component safely. Their recorded values are preserved.</p>
+                            <p t-foreach="historicalMeasurements" t-as="measurement" t-key="measurement.id">
+                                <t t-if="state.measurementLang === 'ur'">
+                                    <bdi dir="rtl" lang="ur" class="nx_urdu"><t t-esc="measurement.data.measurement_group_urdu || measurement.data.measurement_group"/></bdi> · <bdi dir="rtl" lang="ur" class="nx_urdu"><t t-esc="measurement.data.measurement_urdu || measurement.data.measurement_label"/></bdi>:
+                                </t>
+                                <t t-else="">
+                                    <t t-esc="measurement.data.measurement_group || measurement.data.measurement_group_urdu"/> · <t t-esc="measurement.data.measurement_label || measurement.data.measurement_urdu"/>:
+                                </t>
+                                <strong><MeasurementValue text="measurement.data.value_input || formatValue(measurement.data.value)"/> <t t-esc="measurement.data.unit === 'cm' ? 'cm' : 'in'"/></strong>
+                            </p>
+                        </details>
+
+                        <div class="nx_measurement_actions">
+                            <label class="d-flex align-items-center gap-2">
+                                <Field name="'save_as_measurement_template'" record="line" readonly="props.readonly"/>
+                                <t t-esc="styleText('saveAsTemplate')"/>
+                            </label>
+                            <button type="button" class="btn btn-outline-primary" t-on-click="previewHistory" t-att-disabled="props.readonly || state.loading">
+                                <i class="fa fa-history me-1"/><t t-esc="styleText('loadLastMeasurements')"/>
+                            </button>
+                        </div>
+                        <p t-if="line.data.measurement_source_line_id" class="nx_history_notice" role="note">
+                            Historical values from <t t-esc="line.data.measurement_source_line_id.display_name"/>. Review the fit with the customer.
+                        </p>
+                        <p t-if="state.historyMessage" class="nx_history_notice" role="status"><t t-esc="state.historyMessage"/></p>
+                        <div t-if="state.history &amp;&amp; state.history.measurements.length" class="nx_history_preview">
+                            <h4>Previous Measurements — <t t-esc="state.history.order"/></h4>
+                            <p><t t-esc="state.history.date"/><t t-if="state.history.is_template"> · Saved customer template</t></p>
+                            <div class="nx_preview_values">
+                                <span t-foreach="state.history.measurements" t-as="item" t-key="item.key">
+                                    <t t-esc="item.group"/> · <t t-esc="item.label"/>: <strong><MeasurementValue text="item.value_display || formatValue(item.value)"/> <t t-esc="item.unit === 'cm' ? 'cm' : 'in'"/></strong>
+                                    <small t-if="item.source_unit !== item.unit"> (converted from <MeasurementValue text="item.source_value_display || formatValue(item.source_value)"/> <t t-esc="item.source_unit"/>)</small>
+                                </span>
+                            </div>
+                            <p class="mt-2">Only empty inputs will be filled. Existing measurements will be preserved.</p>
+                            <button type="button" class="btn btn-primary" t-on-click="applyHistory">Apply to Empty Measurements</button>
+                            <button type="button" class="btn btn-link" t-on-click="() => { this.state.history = null; }">Cancel</button>
+                        </div>
+                    </section>
+
+                    <!-- Column 3: Measurement Guide Image (20% width, RIGHT) -->
+                    <section class="nx_guide_panel" aria-label="Measurement Guide" t-att-data-garment-type-id="garmentTypeId">
+                        <div class="nx_guide_header">
+                            <h3>
+                                <i class="fa fa-image me-2"/>
+                                <t t-if="state.measurementLang === 'ur'">پیمائش کی رہنمائی (Measurement Guide)</t>
+                                <t t-else="">Measurement Guide</t>
+                            </h3>
+                        </div>
+                        <div class="nx_guide_card" t-att-data-garment-id="garmentTypeId">
+                            <figure t-if="measurementGuideImage" class="nx_measurement_guide mb-0">
+                                <img t-att-src="measurementGuideImage"
+                                     t-att-alt="measurementGuideAlt"
+                                     t-on-error="onGuideImageError"/>
+                                <figcaption class="nx_guide_caption mt-2">
+                                    <t t-esc="guideFigcaption"/>
+                                </figcaption>
+                            </figure>
+                            <div t-else="" class="nx_no_guide_placeholder">
+                                <i class="fa fa-picture-o fa-2x mb-2" aria-hidden="true"/>
+                                <p class="mb-0">
+                                    <t t-if="state.measurementLang === 'ur'">اس لباس کے لیے رہنمائی تصویر دستیاب نہیں ہے</t>
+                                    <t t-else="">No measurement diagram available for this garment.</t>
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <!-- Optional Style Reference Image Preview Modal -->
+                <div t-if="state.previewModal?.isOpen" class="nx_image_preview_overlay" t-on-click="closeImagePreview">
+                    <div class="nx_image_preview_card" t-on-click.stop="">
+                        <div class="nx_image_preview_header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 fs-6 fw-bold"><i class="fa fa-picture-o me-2 text-warning"/><t t-esc="state.previewModal.title"/></h5>
+                            <button type="button" class="btn-close" t-on-click="closeImagePreview" aria-label="Close"/>
+                        </div>
+                        <div class="nx_image_preview_body text-center p-3">
+                            <img t-att-src="state.previewModal.url" alt="Style Reference" class="img-fluid rounded" style="max-height: 70vh; max-width: 100%; object-fit: contain;"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+
+    <t t-name="nx_tailoring_management.ClassicEditor">
+        <div class="nx_classic_layout" t-att-class="{'nx_coat_classic': isCoatClassic, 'nx_shirt_classic': isShirtClassic, 'nx_pant_classic': isPantClassic}" dir="ltr" t-att-data-nx-language="state.measurementLang">
+            <section class="nx_classic_measurements nx_classic_card" aria-label="Classic measurements">
+                <h3 class="nx_classic_card_header">
+                    <i class="fa fa-arrows-v" aria-hidden="true"/>
+                    <span><t t-if="state.measurementLang === 'en'">Measurements</t><bdi t-else="" lang="ur" dir="rtl">پیمائش</bdi></span>
+                    <small class="ms-auto" dir="ltr"><t t-esc="classicDigits(completedRequiredCount)"/>/<t t-esc="classicDigits(totalRequiredCount)"/></small>
+                </h3>
+                <div class="nx_classic_card_body">
+                <div t-if="state.measurementErrorMessage" class="alert alert-danger py-2 mb-2" role="alert" t-esc="state.measurementErrorMessage"/>
+                <p t-if="state.loading" role="status"><t t-esc="styleText('loading')"/></p>
+                <div t-foreach="classicRows" t-as="row" t-key="row.key" class="nx_classic_measurement_row">
+                    <label t-att-for="'nx_classic_' + line.id + '_' + row.key + '_1'" t-att-lang="state.measurementLang" t-att-dir="state.measurementLang === 'ur' ? 'rtl' : 'ltr'">
+                        <t t-esc="classicLabel(row)"/>
+                    </label>
+                    <div class="nx_classic_boxes" t-att-style="'--nx-box-count:' + classicValueColumns">
+                        <t t-if="row.measurement">
+                            <div t-foreach="row.boxes === 1 ? ['value_input'] : row.boxes === 3 ? ['inch_input', 'measurement_2', 'measurement_3'] : ['inch_input', 'measurement_2']" t-as="field" t-key="field" class="nx_classic_box" t-att-class="{'nx_classic_box_unit': field !== 'measurement_2'}">
+                                <GentsInchField name="field" record="row.measurement" readonly="props.readonly" freeText="field === 'measurement_2'"
+                                                id="'nx_classic_' + line.id + '_' + row.key + '_' + (field_index + 1)"
+                                                onDraft="(text) => this.classicMeasurementDraft(row.measurement, field, text)"/>
+                                <span t-if="field !== 'measurement_2'" class="nx_inch_label"><t t-esc="isShirtClassic &amp;&amp; row.measurement.data.unit === 'cm' ? 'cm' : 'in'"/></span>
+                            </div>
+                        </t>
+                        <span t-elif="state.loading" class="text-muted" role="status"><t t-esc="styleText('loading')"/></span>
+                        <p t-else="" class="text-danger" role="alert"><t t-esc="row.configuration_error || 'The configured measurement has not loaded. Refresh Configuration to retry.'"/></p>
+                    </div>
+                </div>
+                <div t-if="isShirtClassic" class="nx_classic_measurement_row nx_shirt_unlabelled_row">
+                    <span aria-hidden="true"/>
+                    <div class="nx_classic_boxes" t-att-style="'--nx-box-count:' + classicValueColumns">
+                        <div class="nx_classic_box nx_classic_box_unit">
+                            <GentsInchField name="'shirt_measurement_8'" record="line" readonly="props.readonly" id="'nx_shirt_measurement_8_' + line.id"/>
+                        </div>
+                    </div>
+                </div>
+                <p t-if="isShirtClassic &amp;&amp; !classicRows.length" class="text-muted" role="status"><t t-if="state.measurementLang === 'ur'">کنفیگریشن میں شرٹ کی پیمائشیں شامل کریں۔</t><t t-else="">Configure Shirt measurements in Configuration → Measurement Templates.</t></p>
+                <label t-att-for="'nx_classic_notes_' + line.id" class="nx_classic_notes_label"><i class="fa fa-file-text-o me-1" aria-hidden="true"/><t t-if="state.measurementLang === 'ur'">نوٹس</t><t t-else="">Notes</t></label>
+                <div class="nx_classic_notes"><Field name="'suit_details'" record="props.record" id="'nx_classic_notes_' + line.id" readonly="props.readonly"/></div>
+                <div class="nx_classic_history">
+                    <label><Field name="'save_as_measurement_template'" record="line" readonly="props.readonly"/> <t t-esc="styleText('saveAsTemplate')"/></label>
+                    <button type="button" class="btn btn-outline-primary btn-sm" t-on-click="previewHistory" t-att-disabled="props.readonly || state.loading"><t t-esc="styleText('loadLastMeasurements')"/></button>
+                    <div t-if="state.history">
+                        <p><t t-esc="state.history.order"/> — <t t-esc="state.history.date"/></p>
+                        <p t-foreach="state.history.measurements" t-as="item" t-key="item.key"><t t-esc="item.label"/>: <MeasurementValue text="item.value_display"/></p>
+                        <button type="button" class="btn btn-outline-primary btn-sm" t-on-click="applyHistory">Apply to Empty Measurements</button>
+                        <button type="button" class="btn btn-link btn-sm" t-on-click="() => { this.state.history = null; }">Cancel</button>
+                    </div>
+                    <p t-if="state.historyMessage" role="status"><t t-esc="state.historyMessage"/></p>
+                </div>
+                </div>
+            </section>
+            <section class="nx_classic_styles nx_classic_card" aria-label="Classic Style / Design">
+                <h3 class="nx_classic_card_header"><i class="fa fa-scissors" aria-hidden="true"/><span><t t-if="state.measurementLang === 'en'">Style / Design</t><bdi t-else="" lang="ur" dir="rtl">اسٹائل / ڈیزائن</bdi></span></h3>
+                <div class="nx_classic_card_body">
+                <div t-if="isPantClassic" class="nx_pant_style_controls">
+                    <fieldset t-foreach="classicSchema.groups" t-as="group" t-key="group.field">
+                        <legend class="visually-hidden" lang="ur"><t t-esc="group.category_ur"/></legend>
+                        <span class="nx_pant_category_label" lang="ur" dir="rtl"><t t-esc="group.category_ur"/></span>
+                        <div class="nx_pant_radio_options" lang="en" dir="ltr">
+                        <label t-foreach="group.options" t-as="option" t-key="option.value">
+                            <input type="radio" t-att-name="'nx_' + line.id + '_' + group.field" t-att-value="option.value" t-att-checked="line.data[group.field] === option.value" t-att-disabled="props.readonly" t-on-change="() => this.setClassicSelection(group.field, option.value)"/>
+                            <t t-esc="option.en"/>
+                        </label>
+                        </div>
+                    </fieldset>
+                </div>
+                <div t-if="isCoatClassic" class="nx_coat_style_controls">
+                    <fieldset t-foreach="classicSchema.groups" t-as="group" t-key="group.field">
+                        <legend class="visually-hidden"><t t-esc="classicLabel(group)"/></legend>
+                        <span class="nx_coat_group_label"><t t-esc="classicLabel(group)"/></span>
+                        <div class="nx_coat_radio_options">
+                        <label t-foreach="group.options" t-as="option" t-key="option.value">
+                            <input type="radio" t-att-name="'nx_' + line.id + '_' + group.field" t-att-value="option.value"
+                                   t-att-checked="line.data[group.field] === option.value" t-att-disabled="props.readonly"
+                                   t-on-change="() => this.setClassicSelection(group.field, option.value)"/>
+                            <t t-esc="classicLabel(option)"/>
+                        </label>
+                        </div>
+                        <div t-if="group.field === 'coat_buttons'" class="nx_coat_button_value" t-att-title="state.measurementLang === 'ur' ? 'بٹن کی اضافی قدر' : 'Additional button value'">
+                            <Field name="'coat_button_value'" record="line" id="'nx_coat_button_value_' + line.id" readonly="props.readonly"/>
+                        </div>
+                    </fieldset>
+                </div>
+                <div t-if="isWaistcoatClassic" class="nx_wc_style_controls">
+                    <fieldset t-foreach="classicSchema.groups" t-as="group" t-key="group.field" class="nx_wc_gala_row">
+                        <legend class="visually-hidden"><t t-esc="classicLabel(group)"/></legend>
+                        <span class="nx_wc_gala_label"><t t-esc="classicLabel(group)"/></span>
+                        <label t-foreach="group.options" t-as="option" t-key="option.value">
+                            <input type="radio" t-att-name="'nx_' + line.id + '_' + group.field" t-att-value="option.value"
+                                   t-att-checked="line.data[group.field] === option.value" t-att-disabled="props.readonly"
+                                   t-on-change="() => this.setClassicSelection(group.field, option.value)"/>
+                            <t t-esc="classicLabel(option)"/>
+                        </label>
+                    </fieldset>
+                    <div class="nx_wc_checkbox_rows">
+                        <label t-foreach="classicSchema.flags" t-as="flag" t-key="flag.field">
+                            <Field name="flag.field" record="line" readonly="props.readonly"/>
+                            <span><t t-esc="classicLabel(flag)"/></span>
+                        </label>
+                    </div>
+                </div>
+                <div t-if="!isWaistcoatClassic &amp;&amp; !isCoatClassic &amp;&amp; !isPantClassic" class="nx_classic_top_checks">
+                    <label t-foreach="classicSchema.flags.slice(0, 3)" t-as="flag" t-key="flag.field"><Field name="flag.field" record="line" readonly="props.readonly"/> <t t-esc="classicLabel(flag)"/></label>
+                </div>
+                <div t-if="!isWaistcoatClassic &amp;&amp; !isCoatClassic &amp;&amp; !isPantClassic" class="nx_classic_design">
+                    <div class="nx_classic_checks">
+                        <label t-foreach="classicSchema.flags.slice(3)" t-as="flag" t-key="flag.field"><Field name="flag.field" record="line" readonly="props.readonly"/> <t t-esc="classicLabel(flag)"/></label>
+                    </div>
+                    <table class="nx_classic_design_table">
+                        <thead><tr><th>Design #</th><th>Size 1</th><th>Size 2</th><th/></tr></thead>
+                        <tbody><tr t-foreach="classicSchema.table" t-as="row" t-key="row.key">
+                            <td t-foreach="row.fields" t-as="field" t-key="field"><Field name="field" record="line" readonly="props.readonly" id="'nx_' + line.id + '_' + field"/></td>
+                            <th scope="row" t-att-lang="state.measurementLang"><t t-esc="classicLabel(row)"/></th>
+                        </tr></tbody>
+                    </table>
+                </div>
+                <div t-if="isShirtClassic" class="nx_shirt_radio_area">
+                    <fieldset t-foreach="classicSchema.groups" t-as="group" t-key="group.field" class="nx_shirt_radio_row">
+                        <legend class="visually-hidden"><t t-esc="classicLabel(group)"/></legend>
+                        <div class="nx_shirt_radio_options">
+                            <label t-foreach="group.options" t-as="option" t-key="option.value">
+                                <input type="radio" t-att-name="'nx_' + line.id + '_' + group.field" t-att-value="option.value" t-att-checked="line.data[group.field] === option.value" t-att-disabled="props.readonly" t-on-change="() => this.setClassicSelection(group.field, option.value)"/>
+                                <t t-esc="classicLabel(option)"/>
+                            </label>
+                        </div>
+                        <t t-set="dropdown" t-value="classicSchema.dropdowns[group_index]"/>
+                        <t t-if="dropdown">
+                            <t t-set="answer" t-value="classicAnswer(dropdown.option_id)"/>
+                            <select t-if="answer" class="form-select nx_shirt_detail" t-att-aria-label="classicLabel(dropdown)" t-att-title="classicLabel(dropdown)" t-att-value="answer.data.choice_id?.id || ''" t-att-disabled="props.readonly || state.loading" t-on-change="(event) => this.changeStyleChoice(answer, event)">
+                                <option value="" t-att-selected="!answer.data.choice_id"/>
+                                <option t-foreach="styleChoices(answer)" t-as="choice" t-key="choice.id" t-att-value="choice.id" t-att-selected="choice.id === answer.data.choice_id?.id" t-att-disabled="!choice.active"><t t-esc="classicDigits(styleChoiceName(choice))"/></option>
+                            </select>
+                            <span t-else="" class="text-muted"><t t-esc="styleText('loading')"/></span>
+                        </t>
+                    </fieldset>
+                </div>
+                <div t-if="!isWaistcoatClassic &amp;&amp; !isCoatClassic &amp;&amp; !isPantClassic &amp;&amp; !isShirtClassic" class="nx_classic_radio_area">
+                    <fieldset t-foreach="classicSchema.groups" t-as="group" t-key="group.field" class="nx_classic_radio_group" t-att-class="{'nx_classic_finish': group.field === 'classic_finish'}">
+                        <legend class="visually-hidden"><t t-esc="classicLabel(group)"/></legend>
+                        <label t-foreach="group.options" t-as="option" t-key="option.value">
+                            <input type="radio" t-att-name="'nx_' + line.id + '_' + group.field" t-att-value="option.value"
+                                   t-att-checked="line.data[group.field] === option.value" t-att-disabled="props.readonly"
+                                   t-on-change="() => this.setClassicSelection(group.field, option.value)"/>
+                            <t t-esc="classicLabel(option)"/>
+                        </label>
+                    </fieldset>
+                    <div t-if="!isWaistcoatClassic &amp;&amp; !isCoatClassic &amp;&amp; !isPantClassic" class="nx_classic_zip">
+                        <label><Field name="'classic_shalwar_zip'" record="line" readonly="props.readonly"/> <t t-if="state.measurementLang === 'ur'">شلوار زپ</t><t t-else="">Shalwar Zip</t></label>
+                        <div t-foreach="classicSchema.dropdowns || []" t-as="dropdown" t-key="dropdown.option_id">
+                            <t t-set="answer" t-value="classicAnswer(dropdown.option_id)"/>
+                            <label t-att-for="'nx_classic_choice_' + line.id + '_' + dropdown.option_id"><t t-esc="classicLabel(dropdown)"/></label>
+                            <select t-if="answer" class="form-select" t-att-id="'nx_classic_choice_' + line.id + '_' + dropdown.option_id"
+                                    t-att-value="answer.data.choice_id?.id || ''" t-att-disabled="props.readonly || state.loading"
+                                    t-on-change="(event) => this.changeStyleChoice(answer, event)">
+                                <option value="" t-att-selected="!answer.data.choice_id"/>
+                                <option t-foreach="styleChoices(answer)" t-as="choice" t-key="choice.id" t-att-value="choice.id" t-att-disabled="!choice.active" t-att-selected="choice.id === answer.data.choice_id?.id"><t t-esc="classicDigits(styleChoiceName(choice))"/></option>
+                            </select>
+                            <span t-else="" class="text-muted">Refresh configuration to load options.</span>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </section>
+            <section class="nx_classic_guide nx_classic_card" aria-label="Measurement Guide" t-att-data-garment-type-id="garmentTypeId">
+                <h3 class="nx_classic_card_header"><i class="fa fa-picture-o" aria-hidden="true"/><span><t t-if="state.measurementLang === 'en'"><t t-esc="isPantClassic ? 'Pant Measurement Guide' : 'Measurement Guide'"/></t><bdi t-else="" lang="ur" dir="rtl"><t t-esc="isPantClassic ? 'پینٹ کی پیمائش کی رہنمائی' : 'پیمائش کی رہنمائی'"/></bdi></span></h3>
+                <div class="nx_classic_card_body">
+                <figure t-if="classicGuideImage" class="nx_classic_guide_image">
+                    <img t-key="classicGuideSource" t-att-src="classicGuideImage" t-att-alt="measurementGuideAlt"
+                         t-on-error="onClassicGuideImageError"/>
+                </figure>
+                <div t-else="" class="nx_classic_guide_placeholder" role="status">
+                    <i class="fa fa-picture-o fa-2x" aria-hidden="true"/>
+                    <p t-if="state.measurementLang === 'ur'" lang="ur" dir="rtl">اس لباس کے لیے رہنمائی تصویر دستیاب نہیں ہے</p>
+                    <p t-else="">No measurement guide available for this garment.</p>
+                </div>
+                </div>
+            </section>
+        </div>
+    </t>
+
+    <t t-name="nx_tailoring_management.MeasurementValue">
+        <span class="nx_measurement_display" t-att-class="{nx_half_segments: !fraction, nx_measurement_aligned: alignedParts}" dir="ltr">
+            <t t-if="alignedParts">
+                <span class="nx_measurement_anchor">
+                    <span class="nx_measurement_whole"><t t-esc="alignedParts.whole"/><span class="nx_measurement_suffix"><t t-esc="alignedParts.decimal"/><span t-if="alignedParts.fraction" class="nx_stacked_fraction" t-att-aria-label="alignedParts.fraction.join('/')"><span t-esc="alignedParts.fraction[0]"/><span t-esc="alignedParts.fraction[1]"/></span><t t-esc="alignedParts.unit"/></span></span>
+                </span>
+            </t>
+            <t t-elif="fraction">
+                <span t-if="fraction.whole" t-esc="fraction.whole"/>
+                <span class="nx_stacked_fraction" t-att-aria-label="fraction.numerator + '/' + fraction.denominator">
+                    <span t-esc="fraction.numerator"/><span t-esc="fraction.denominator"/>
+                </span>
+            </t>
+            <t t-else="" t-foreach="parts" t-as="part" t-key="part_index">
+                <span t-if="part.fraction" class="nx_stacked_fraction" aria-label="1/2"><span>1</span><span>2</span></span>
+                <span t-else="" style="white-space: pre-wrap;" t-esc="part.text"/>
+            </t>
+        </span>
+    </t>
+    <t t-name="nx_tailoring_management.GentsInchField">
+        <span t-if="props.readonly" class="nx_measurement_readonly"><MeasurementValue text="formattedValue" halfOnly="props.freeText" alignWhole="true"/></span>
+        <div t-else="" class="nx_fraction_input" t-att-class="{'nx_is_editing': state.focused, 'nx_half_display': showFormattedValue}">
+            <input t-ref="input" t-att-value="state.text" type="text" inputmode="text" class="o_input" autocomplete="off"
+                   t-att-id="props.id" t-att-style="editingStyle" t-att-title="state.error || undefined" t-att-aria-invalid="state.error ? 'true' : 'false'"
+                   t-on-focus="onFocus" t-on-blur="onBlur" t-on-input="onInput"/>
+            <span t-if="showFormattedValue" class="nx_half_overlay" aria-hidden="true"><MeasurementValue text="state.text" halfOnly="props.freeText" alignWhole="true"/></span>
+        </div>
+    </t>
+</templates>

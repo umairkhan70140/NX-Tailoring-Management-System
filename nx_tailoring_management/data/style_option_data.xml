@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <!--Editable starter examples. Existing questions, choices and defaults are never overwritten.-->
+    <function model="tailoring.style.option" name="_ensure_starter_options">
+        <value eval="[
+    ('gents_collar', 'Collar Style', 'nx_tailoring_management.garment_shalwar_kameez_gents', 'gents', ['Ban Collar', 'Shirt Collar', 'Without Collar']),
+    ('gents_cuff', 'Cuff Style', 'nx_tailoring_management.garment_shalwar_kameez_gents', 'gents', ['Regular Cuff', 'Button Cuff']),
+    ('gents_front', 'Front Style', 'nx_tailoring_management.garment_shalwar_kameez_gents', 'gents', ['Button Placket', 'Concealed Placket']),
+    ('gents_side_pockets', 'Side Pockets', 'nx_tailoring_management.garment_shalwar_kameez_gents', 'gents', ['Yes', 'No']),
+    ('gents_pocket', 'Pocket', 'nx_tailoring_management.garment_shalwar_kameez_gents', 'gents', ['With Pocket', 'Without Pocket']),
+    ('gents_shalwar', 'Shalwar Style', 'nx_tailoring_management.garment_shalwar_kameez_gents', 'gents', ['Straight', 'Traditional']),
+    ('coat_lapel', 'Lapel Style', 'nx_tailoring_management.garment_coat', 'gents', ['Notch', 'Peak', 'Shawl']),
+    ('coat_button_style', 'Button Style', 'nx_tailoring_management.garment_coat', 'gents', ['Single Breasted', 'Double Breasted']),
+    ('coat_button_count', 'Button Count', 'nx_tailoring_management.garment_coat', 'gents', ['1', '2', '3', '4', '6']),
+    ('coat_pocket_style', 'Pocket Style', 'nx_tailoring_management.garment_coat', 'gents', ['Flap', 'Welt', 'Patch']),
+    ('coat_chest_pocket', 'Chest Pocket', 'nx_tailoring_management.garment_coat', 'gents', ['With', 'Without']),
+    ('coat_side_vents', 'Side Vents', 'nx_tailoring_management.garment_coat', 'gents', ['Single', 'Double', 'No Vent']),
+    ('coat_fit', 'Coat Fit', 'nx_tailoring_management.garment_coat', 'gents', ['Slim', 'Regular', 'Classic']),
+    ('coat_back_style', 'Back Style', 'nx_tailoring_management.garment_coat', 'gents', ['Plain', 'Centre Vent', 'Side Vents']),
+    ('coat_sleeve_buttons', 'Sleeve Buttons', 'nx_tailoring_management.garment_coat', 'gents', ['2', '3', '4']),
+    ('coat_lining', 'Lining', 'nx_tailoring_management.garment_coat', 'gents', ['Full', 'Half', 'Unlined']),
+    ('ladies_neck', 'Neck Design', 'nx_tailoring_management.garment_shalwar_kameez_ladies', 'ladies', ['Round Neck', 'V Neck']),
+    ('ladies_sleeve', 'Sleeve Style', 'nx_tailoring_management.garment_shalwar_kameez_ladies', 'ladies', ['Full Sleeve', 'Three Quarter Sleeve']),
+    ('ladies_daman', 'Daman Style', 'nx_tailoring_management.garment_shalwar_kameez_ladies', 'ladies', ['Straight', 'Round']),
+    ('ladies_lower', 'Trouser / Shalwar Style', 'nx_tailoring_management.garment_shalwar_kameez_ladies', 'ladies', ['Trouser', 'Traditional Shalwar']),
+    ('ladies_embroidery', 'Lace / Embroidery Preference', 'nx_tailoring_management.garment_shalwar_kameez_ladies', 'ladies', ['Plain', 'Lace', 'Embroidery']),
+    ('ladies_dupatta', 'Dupatta Style', 'nx_tailoring_management.garment_shalwar_kameez_ladies', 'ladies', ['Without Dupatta', 'Plain Dupatta']),
+    ('pant_fit', 'Fitting / Loose', 'nx_tailoring_management.garment_pant', 'both', ['Regular Fit', 'Slim Fit', 'Loose Fit']),
+    ('pant_waist', 'Waist Style', 'nx_tailoring_management.garment_pant', 'both', ['Regular Waist', 'High Waist', 'Low Waist']),
+    ('pant_back_pocket', 'Back Pocket', 'nx_tailoring_management.garment_pant', 'both', ['One Back Pocket', 'Two Back Pockets', 'No Back Pocket']),
+    ('pant_pocket', 'Front Pocket', 'nx_tailoring_management.garment_pant', 'both', ['Side Pocket', 'Cross Pocket', 'Welt Pocket']),
+    ('pant_belt', 'Belt / Waistband', 'nx_tailoring_management.garment_pant', 'both', ['With Belt Loops', 'Without Belt Loops', 'Elastic Waist']),
+    ('pant_bottom', 'Bottom Style', 'nx_tailoring_management.garment_pant', 'both', ['Straight Bottom', 'Narrow Bottom', 'Turn-up / Cuff']),
+    ('pant_side_pocket', 'Side Pocket Style', 'nx_tailoring_management.garment_pant', 'both', ['Slanted / Cross Pocket', 'Straight Pocket']),
+    ('pant_pleat', 'Pleat / Front Style', 'nx_tailoring_management.garment_pant', 'both', ['Plain / Flat Front', 'Single Pleat', 'Double Pleat']),
+    ('shirt_collar', 'Collar Style', 'nx_tailoring_management.garment_shirt', 'both', ['Classic Point', 'Button Down', 'Spread Collar', 'Mandarin / Band']),
+    ('shirt_cuff', 'Cuff Style', 'nx_tailoring_management.garment_shirt', 'both', ['Single Button', 'Double Button', 'French Cuff']),
+    ('shirt_front', 'Front Style', 'nx_tailoring_management.garment_shirt', 'both', ['Standard (Plain)', 'French Placket', 'Concealed Placket']),
+    ('shirt_pocket', 'Pocket Style', 'nx_tailoring_management.garment_shirt', 'both', ['Single Pocket', 'Double Pocket', 'Without Pocket']),
+    ('shirt_side_pocket', 'Side Pocket', 'nx_tailoring_management.garment_shirt', 'both', ['No', 'Yes']),
+    ('shirt_bottom', 'Bottom Style', 'nx_tailoring_management.garment_shirt', 'both', ['Round (Curved)', 'Straight']),
+    ('waistcoat_collar', 'Collar Style', 'nx_tailoring_management.garment_waistcoat', 'gents', ['Ban Collar', 'V-Neck (Collarless)', 'Mandarin Collar']),
+    ('waistcoat_front_cut', 'Front Cut Style', 'nx_tailoring_management.garment_waistcoat', 'gents', ['Straight Cut', 'Rounded / Curved Cut', 'Angled Cut']),
+    ('waistcoat_button_style', 'Button Style', 'nx_tailoring_management.garment_waistcoat', 'gents', ['Single Breasted', 'Double Breasted']),
+    ('waistcoat_button_count', 'Button Count', 'nx_tailoring_management.garment_waistcoat', 'gents', ['4 Buttons', '5 Buttons', '6 Buttons']),
+    ('waistcoat_pocket', 'Pocket Style', 'nx_tailoring_management.garment_waistcoat', 'gents', ['2 Lower Pockets', '3 Pockets (1 Chest + 2 Lower)', 'Flap Pockets']),
+    ('waistcoat_back_style', 'Back Style', 'nx_tailoring_management.garment_waistcoat', 'gents', ['Plain Back', 'Adjustable Strap / Belt Back']),
+    ('waistcoat_fit', 'Waistcoat Fit', 'nx_tailoring_management.garment_waistcoat', 'gents', ['Slim Fit', 'Regular Fit', 'Classic Fit']),
+    ('ghagra_silhouette', 'Ghagra Silhouette', 'nx_tailoring_management.garment_ghagra', 'ladies', [
+        'Circular / Full Flare Ghagra',
+        'A-Line Ghagra',
+        'Kalidar / Panelled Ghagra',
+        'Tiered / Layered Ghagra',
+        'Mermaid / Fishtail Ghagra',
+        'Straight-Cut Ghagra',
+        'Bridal Ghagra',
+        'Chaniya Choli',
+        'Jacket-Style Ghagra',
+        'Trail-Cut Ghagra'
+    ]),
+    ('ghagra_choli_neckline', 'Choli Neckline', 'nx_tailoring_management.garment_ghagra', 'ladies', [
+        'Round Neck',
+        'V-Neck',
+        'Sweetheart Neck',
+        'Boat Neck',
+        'Square Neck',
+        'High Neck',
+        'Halter Neck',
+        'Off-Shoulder',
+        'Deep Neck'
+    ]),
+    ('ghagra_sleeve', 'Sleeve Design', 'nx_tailoring_management.garment_ghagra', 'ladies', [
+        'Sleeveless',
+        'Cap Sleeves',
+        'Short Sleeves',
+        'Three-Quarter Sleeves',
+        'Full Sleeves',
+        'Puff Sleeves',
+        'Bell Sleeves',
+        'Sheer / Net Sleeves'
+    ]),
+    ('ghagra_back', 'Back Design', 'nx_tailoring_management.garment_ghagra', 'ladies', [
+        'Closed Back',
+        'Deep U-Back',
+        'Deep V-Back',
+        'Keyhole Back',
+        'Dori / Tie-Up Back',
+        'Cutwork Back',
+        'Button Back'
+    ]),
+    ('ghagra_embroidery', 'Embroidery &amp; Decoration', 'nx_tailoring_management.garment_ghagra', 'ladies', [
+        'Zardozi Work',
+        'Gota Patti Work',
+        'Mirror Work',
+        'Thread Embroidery',
+        'Sequin Work',
+        'Beadwork',
+        'Resham Embroidery',
+        'Banarasi / Brocade Work',
+        'Plain / Minimal Design'
+    ]),
+    ('ghagra_dupatta', 'Dupatta Style', 'nx_tailoring_management.garment_ghagra', 'ladies', [
+        'Single Dupatta',
+        'Double Dupatta',
+        'Shoulder Draping',
+        'Head Draping',
+        'Front Draping',
+        'Open Dupatta'
+    ])
+]" />
+    </function>
+    <function model="tailoring.order.line" name="_initialize_missing_style_answers"/>
+</odoo>

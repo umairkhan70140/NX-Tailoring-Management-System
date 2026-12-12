@@ -1,0 +1,210 @@
+.nx_owner_dashboard {
+    .nx_profit_open {
+        cursor: pointer;
+
+        .nx_dashboard_chevron { margin-inline-start: auto; }
+        &:hover:not(:disabled) { border-color: var(--nx-gold); }
+    }
+
+    .nx_profit_content {
+        padding-top: 16px;
+        background: #fbf7f1;
+    }
+
+    .nx_profit_header, .nx_profit_history_header, .nx_profit_toolbar, .nx_profit_pager,
+    .nx_profit_controls, .nx_profit_range {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .nx_profit_header, .nx_profit_history_header {
+        h1, h2 { margin: 0; font-weight: 800; }
+        h1 { font-size: clamp(1.4rem, 2.3vw, 2rem); }
+        h2 { font-size: clamp(1.18rem, 1.75vw, 1.55rem); }
+        p { margin: 2px 0 0; color: var(--nx-muted); }
+        > div:first-of-type { flex: 1 1 280px; }
+    }
+
+    .nx_profit_button {
+        padding: 6px 11px;
+        border: 1px solid var(--nx-border);
+        border-radius: 8px;
+        background: linear-gradient(#fff, #fbf5eb);
+        color: var(--nx-ink);
+        box-shadow: 0 2px 4px #6a48141a;
+        font-size: .85rem;
+        font-weight: 650;
+
+        i { color: var(--nx-gold); }
+        &[aria-pressed="true"], &[aria-current="page"] {
+            color: #fff;
+            border-color: #916610;
+            background: linear-gradient(#ae8018, #87610f);
+            i { color: inherit; }
+        }
+        &:hover:not(:disabled) { border-color: var(--nx-gold); }
+    }
+
+    .nx_profit_range { margin-top: 10px; }
+    .nx_profit_range label { display: flex; align-items: center; gap: 6px; }
+
+    .nx_profit_cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(9px, 1.55vw, 18px);
+        margin: 16px 0;
+    }
+
+    .nx_profit_card {
+        display: flex;
+        align-items: flex-start;
+        gap: clamp(8px, 1.55vw, 20px);
+        padding: clamp(10px, 1.3vw, 18px);
+        border: 1px solid var(--nx-border);
+        border-radius: 12px;
+        background: linear-gradient(155deg, #fff, #fbf6ed);
+        box-shadow: var(--nx-shadow);
+        overflow-wrap: anywhere;
+
+        &[data-profit-card="net"] { background: linear-gradient(155deg, #fff9e8, #ffe5a9); }
+        > div { min-width: 0; }
+        h2 { margin: 0 0 3px; font-size: .95rem; font-weight: 750; }
+        strong { display: block; font-size: clamp(1rem, 1.85vw, 1.65rem); line-height: 1.15; }
+    }
+
+    .nx_profit_card_icon { color: #a87913; font-size: clamp(1.5rem, 3vw, 2.6rem); }
+    .nx_profit_note { display: block; margin-top: 4px; color: var(--nx-muted); }
+    .nx_profit_comparison { display: block; color: #236a24; font-weight: 750; }
+    .nx_profit_comparison.nx_profit_negative { color: #9c3220; }
+    .nx_profit_comparison span { color: var(--nx-muted); font-weight: 500; }
+
+    .nx_profit_toolbar { justify-content: space-between; margin: 10px 0; }
+    .nx_profit_search {
+        display: flex;
+        flex: 0 1 355px;
+        border: 1px solid var(--nx-border);
+        border-radius: 8px;
+        background: #fff;
+        min-width: 0;
+
+        input, button { background: transparent; border: 0; padding: 6px 9px; }
+        button { color: var(--nx-ink); }
+        input { flex: 1; min-width: 0; }
+    }
+
+    .nx_profit_table_panel {
+        border: 1px solid var(--nx-border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fffcf7;
+    }
+    .nx_profit_table {
+        width: 100%;
+        min-width: 860px;
+        font-size: .84rem;
+
+        th, td { padding: 5px 9px; border-bottom: 1px solid #f0e4d3; }
+        th { background: #f7ecd6; white-space: nowrap; }
+        th button, .nx_profit_reference { padding: 0; border: 0; background: transparent; color: inherit; font-weight: 700; }
+        .nx_profit_reference:hover { text-decoration: underline; }
+        .nx_profit_transaction { cursor: pointer; }
+        .nx_profit_transaction:hover, .nx_profit_transaction:focus-within { background: #fff5de; }
+        .nx_profit_number { text-align: end; white-space: nowrap; }
+    }
+    .nx_profit_source, .nx_profit_gain, .nx_profit_loss {
+        display: inline-block;
+        padding: 0 6px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    .nx_profit_source { background: #ffedc6; color: #70460b; }
+    .nx_profit_gain { background: #ddf6d8; color: #205e24; font-weight: 750; }
+    .nx_profit_loss { background: #fbe5df; color: #92301d; font-weight: 750; }
+    .nx_profit_pager { justify-content: space-between; padding: 8px 11px; }
+    .nx_profit_status { padding: 8px 10px; }
+
+    @media (max-width: 760px) {
+        .nx_profit_cards { grid-template-columns: minmax(0, 1fr); }
+    }
+}
+
+.nx_profit_transaction_detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+    overflow-wrap: anywhere;
+
+    dd { margin: 0; }
+}
+
+.nx_owner_dashboard .nx_profit_content {
+    .nx_pl_title { background: #fffcf7; color: var(--nx-ink); border: 1px solid var(--nx-border); padding: 12px; border-radius: 12px; }
+    .nx_pl_subtitle { margin: 12px 0; color: var(--nx-muted); }
+    .nx_pl_filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+    .nx_pl_filters label { font-weight: 650; flex: 0 1 185px; }
+    .nx_pl_dates, .nx_pl_filters > span { padding: 7px; }
+    .nx_pl_export { margin-inline-start: auto; position: relative; }
+    .nx_pl_export_options { display: flex; gap: 4px; }
+    .nx_pl_cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .nx_pl_cards .nx_profit_card { align-items: center; gap: 10px; padding: 11px 12px; overflow-wrap: normal; }
+    .nx_pl_cards .nx_profit_card strong { font-size: clamp(1rem, 1.5vw, 1.45rem); }
+    .nx_pl_cards .nx_profit_card_icon {
+        flex: 0 0 38px;
+        display: grid;
+        place-items: center;
+        height: 38px;
+        border-radius: 50%;
+        background: #fdecc5;
+        font-size: 1.35rem;
+    }
+    .nx_pl_cards .nx_pl_revenue .nx_profit_card_icon { background: #d6f2cc; }
+    .nx_pl_cards .nx_pl_card_cost .nx_profit_card_icon,
+    .nx_pl_cards .nx_pl_negative .nx_profit_card_icon { background: #f8dcd7; }
+    .nx_pl_export > summary { background: linear-gradient(115deg, #ae8018, #87610f); color: #fff; }
+    .nx_pl_export > summary i { color: inherit; }
+    .nx_pl_revenue { background: linear-gradient(140deg, #f5ffed, #e3f2d2); }
+    .nx_pl_revenue .nx_profit_card_icon, .nx_pl_revenue strong { color: #286a25; }
+    .nx_pl_negative { background: #fff1eb; }
+    .nx_pl_negative .nx_profit_card_icon, .nx_pl_negative strong { color: #a03025; }
+    .nx_pl_panel { border: 1px solid var(--nx-border); border-radius: 12px; padding: 12px; background: #fffcf5; min-width: 0; box-shadow: var(--nx-shadow); }
+    .nx_pl_panel h2 { font-size: 1rem; font-weight: 800; margin: 0 0 8px; }
+    .nx_pl_breakdown_line { display: flex; justify-content: space-between; gap: 8px; padding: 4px; border-bottom: 1px solid #eee0c7; }
+    .nx_pl_breakdown_line button { border: 0; padding: 0; background: none; color: inherit; text-align: start; }
+    .nx_pl_breakdown_line button:hover { text-decoration: underline; }
+    .nx_pl_breakdown_amount { text-align: end; white-space: nowrap; }
+    .nx_pl_breakdown_amount > * { display: block; }
+    .nx_pl_notes { background: #fff3d9; border: 1px solid #e9d09b; border-radius: 8px; margin: 12px 0; padding: 7px 11px; }
+    .nx_pl_notes ul { margin: 6px 0; }
+    .nx_profit_history { margin-top: 12px; }
+    @media (max-width: 1000px) { .nx_pl_cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}
+
+.nx_owner_dashboard .nx_profit_content {
+    .nx_pl_statement_grid, .nx_pl_history_grid { display: grid; gap: 14px; }
+    .nx_pl_statement_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nx_pl_history_grid { grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); margin-top: 14px; align-items: start; }
+    .nx_pl_statement h2 { background: linear-gradient(110deg, #986807, #b78924); color: white; padding: 8px 10px; border-radius: 7px; }
+    .nx_pl_statement h3 { background: #f4ecd9; font-size: .86rem; margin: 7px 0 0; padding: 4px 8px; border-radius: 6px; }
+    .nx_pl_statement_total { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; padding: 4px 8px; border-radius: 6px; }
+    .nx_pl_total_revenue { background: #f8e7a6; }
+    .nx_pl_total_cost { background: #fae5df; color: #762e24; }
+    .nx_pl_total_net { background: #e2f4d9; color: #275924; }
+    .nx_pl_history_grid .nx_profit_history { margin-top: 0; }
+    .nx_pl_chart_labels { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+    .nx_pl_bar_chart { display: flex; align-items: stretch; height: 164px; gap: 8px; padding: 6px 8px; background: repeating-linear-gradient(to top,#f0e5cb 0 1px,transparent 1px 30px); }
+    .nx_pl_bar_month { flex: 1; min-width: 0; display: grid; grid-template-rows: 1fr auto; text-align: center; }
+    .nx_pl_bars { display: flex; align-items: end; gap: 3px; }
+    .nx_pl_bars span { width: 50%; background: #ae7d27; border-radius: 3px 3px 0 0; }
+    .nx_pl_bars span + span { background: #e8cb8e; }
+    @media (max-width: 820px) { .nx_pl_statement_grid, .nx_pl_history_grid { grid-template-columns: minmax(0, 1fr); } }
+}
+
+.nx_owner_dashboard .nx_profit_content {
+    .nx_pl_title button { background: linear-gradient(135deg,#c79b30,#9e6e17); color: #fff; }
+    .nx_pl_title button i { color: inherit; }
+    .nx_pl_card_income { background: linear-gradient(155deg,#fff,#f8ebcc); }
+    .nx_pl_card_cost { background: linear-gradient(155deg,#fff,#f9e4df); }
+    .nx_pl_card_cost .nx_profit_card_icon, .nx_pl_card_cost strong { color: #882e25; }
+}

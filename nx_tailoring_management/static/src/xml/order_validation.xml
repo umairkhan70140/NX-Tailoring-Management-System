@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- The extra feedback is inert for every model except this form's scoped model. -->
+    <t t-name="nx_tailoring_management.RequiredFieldFeedback" t-inherit="web.Field" t-inherit-mode="extension">
+        <xpath expr="//div[@t-att-name='props.name']" position="attributes">
+            <attribute name="t-att-data-nx-validation-key">props.record.model.nxRequiredFeedback ? props.record.id + ':' + props.name : undefined</attribute>
+            <attribute name="t-att-data-nx-required-missing">props.record.model.nxRequiredFeedback &amp;&amp; props.record.model.nxMissingRequired(props.record, props.name) ? 'true' : undefined</attribute>
+        </xpath>
+        <xpath expr="//div[@t-att-name='props.name']" position="inside">
+            <span t-if="props.record.model.nxRequiredFeedback &amp;&amp; props.record.model.nxMissingRequired(props.record, props.name)"
+                  class="nx_required_feedback" role="status">
+                <t t-if="props.record.resModel === 'tailoring.order' &amp;&amp; props.name === 'order_line_ids'">Select a garment type.</t>
+                <t t-else="">This field is required.</t>
+            </span>
+        </xpath>
+    </t>
+    <t t-name="nx_tailoring_management.OrderForm" t-inherit="web.FormView" t-inherit-mode="primary">
+        <xpath expr="//Layout/t[@t-component='props.Renderer'][@record='model.root']" position="before">
+            <div t-if="missingRequiredFields.length" class="nx_validation_summary mx-3 mt-2" role="status">
+                <span>Please complete the required fields:</span>
+                <ul class="mb-0">
+                    <li t-foreach="missingRequiredFields" t-as="issue" t-key="issue.key">
+                        <button type="button" class="btn btn-link p-0 text-danger text-start"
+                                t-on-click="() => this.focusRequiredField(issue)"><t t-esc="issue.label"/></button>
+                    </li>
+                </ul>
+            </div>
+        </xpath>
+    </t>
+</templates>

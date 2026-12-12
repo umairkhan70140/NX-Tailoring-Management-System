@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- =========================================
+         GARMENT ORDER LINE LIST VIEW
+         ========================================= -->
+    <record id="view_tailoring_order_line_list" model="ir.ui.view">
+        <field name="name">tailoring.order.line.list</field>
+        <field name="model">tailoring.order.line</field>
+        <field name="arch" type="xml">
+            <list string="Garment Order Lines">
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="garment_type_id"/>
+                <field name="tailor_id" domain="[('active', '=', True)]"/>
+                <field name="quantity"/>
+                <field name="price_unit" widget="tailoring_stitching_price"/>
+                <field name="price_subtotal"/>
+                <field name="is_custom_price" column_invisible="True"/>
+                <field name="delivery_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- =========================================
+         GARMENT ORDER LINE FORM VIEW
+         ========================================= -->
+    <record id="view_tailoring_order_line_form" model="ir.ui.view">
+        <field name="name">tailoring.order.line.form</field>
+        <field name="model">tailoring.order.line</field>
+        <field name="arch" type="xml">
+            <form string="Garment Order Line">
+                <header>
+                    <button name="action_preview_measurements"
+                            string="Load Customer Measurements"
+                            type="object"
+                            class="btn-primary"
+                            invisible="not id"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Order &amp; Customer">
+                            <field name="order_id" options="{'no_create': True}"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="order_gender" invisible="1"/>
+                            <field name="auto_garment_filter" invisible="1"/>
+                            <field name="garment_type_id" widget="tailoring_garment_many2one" options="{'no_quick_create': True}"
+                                   domain="([('active', '=', True)] + ([('gender', 'in', [order_gender, 'both'])] if order_gender in ('gents', 'ladies') else [])) if order_gender else [('id', '=', False)]"
+                                   context="{'nx_order_department': order_gender, 'list_view_ref': 'nx_tailoring_management.view_garment_type_list', 'search_view_ref': 'nx_tailoring_management.view_garment_type_search', 'form_view_ref': 'nx_tailoring_management.view_garment_type_form'}"/>
+                            <field name="measurement_effective_gender" invisible="1"/>
+                            <field name="available_measurement_profile_ids" invisible="1"/>
+                            <field name="measurement_profile_id" domain="[('id', 'in', available_measurement_profile_ids)]" options="{'no_create': True}"/>
+                            <field name="measurement_configuration_warning" readonly="1" invisible="not measurement_configuration_warning"/>
+                            <field name="tailor_id" domain="[('active', '=', True)]" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Pricing &amp; Delivery">
+                            <field name="delivery_date" readonly="1"/>
+                            <field name="quantity" widget="tailoring_garment_quantity"/>
+                            <field name="price_unit" widget="tailoring_stitching_price"/>
+                            <field name="price_subtotal" readonly="1"/>
+                            <field name="is_custom_price" invisible="1"/>
+                            <field name="product_id" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Style Options" name="style_options">
+                            <field name="style_setup_requested" invisible="1"/>
+                            <field name="style_answer_ids">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="question_label" readonly="1"/>
+                                    <field name="option_id" column_invisible="True"/>
+                                    <field name="is_required" column_invisible="True"/>
+                                    <field name="applicable" column_invisible="True"/>
+                                    <field name="choice_id" required="is_required and applicable" readonly="not applicable" options="{'no_create': True}"/>
+                                    <field name="choice_label" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Garment Measurements" name="measurements_page">
+                            <field name="save_as_measurement_template"/>
+                            <field name="measurement_source_line_id" readonly="1"/>
+                            <field name="measurement_line_ids">
+                                <list editable="bottom">
+                                    <field name="selected"/>
+                                    <field name="measurement_type_id"/>
+                                    <field name="measurement_group" readonly="1"/>
+                                    <field name="measurement_label" readonly="1"/>
+                                    <field name="measurement_urdu" readonly="1" optional="hide"/>
+                                    <field name="unit" readonly="1"/>
+                                    <field name="value_input" widget="gents_inch"/>
+                                    <field name="value" column_invisible="True"/>
+                                    <field name="inch_input" column_invisible="True"/>
+                                    <field name="input_text" column_invisible="True"/>
+                                    <field name="input_unit" column_invisible="True"/>
+                                    <button name="action_convert_unit" type="object" string="Convert Unit" icon="fa-exchange"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- =========================================
+         GARMENT ORDER LINE SEARCH VIEW
+         ========================================= -->
+    <record id="view_tailoring_order_line_search" model="ir.ui.view">
+        <field name="name">tailoring.order.line.search</field>
+        <field name="model">tailoring.order.line</field>
+        <field name="arch" type="xml">
+            <search string="Search Garment Lines">
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="garment_type_id"/>
+                <field name="tailor_id"/>
+                <separator/>
+                <filter name="filter_pending" string="Pending" domain="[('order_id.state', '=', 'pending')]"/>
+                <filter name="filter_stitching" string="In Stitching" domain="[('order_id.state', '=', 'stitching')]"/>
+                <filter name="filter_done" string="Done" domain="[('order_id.state', '=', 'done')]"/>
+                <filter name="filter_delivered" string="Delivered" domain="[('order_id.state', '=', 'delivered')]"/>
+                <separator/>
+                <filter name="filter_unassigned" string="Unassigned Tailor" domain="[('tailor_id', '=', False)]"/>
+                <group>
+                    <filter name="group_by_order" string="Order" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_by_tailor" string="Tailor" context="{'group_by': 'tailor_id'}"/>
+                    <filter name="group_by_garment" string="Garment Type" context="{'group_by': 'garment_type_id'}"/>
+                    <filter name="group_by_delivery" string="Delivery Date" context="{'group_by': 'delivery_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

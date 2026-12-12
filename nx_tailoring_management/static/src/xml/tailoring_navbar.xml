@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="nx_tailoring_management.SewingMachineLogo">
+        <svg class="nx_sewing_logo" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Base plate -->
+            <rect x="6" y="34" width="52" height="5.5" rx="2" stroke="currentColor" stroke-width="2.1"/>
+            <line x1="8" y1="36.8" x2="56" y2="36.8" stroke="currentColor" stroke-width="1" opacity="0.45"/>
+            <!-- Main body arm -->
+            <path d="M46 34V18.5C46 13.8 42.2 10 37.5 10H16C13.8 10 12 11.8 12 14V21.5C12 22.9 13.1 24 14.5 24H18.5C19.9 24 21 22.9 21 21.5V19H31.5C34.5 19 37 21.5 37 24.5V34" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Needle bar & needle -->
+            <line x1="15.5" y1="24" x2="15.5" y2="28.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="15.5" y1="28.5" x2="15.5" y2="33" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M12.5 31.5H18.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Hand wheel on right -->
+            <ellipse cx="50.5" cy="21" rx="4.2" ry="7.2" stroke="currentColor" stroke-width="2.1"/>
+            <line x1="46" y1="21" x2="48.5" y2="21" stroke="currentColor" stroke-width="2"/>
+            <!-- Spool on top -->
+            <rect x="35" y="4.5" width="6" height="5.5" rx="1" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="38" y1="2.5" x2="38" y2="4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Tension dial & decorative detail -->
+            <circle cx="24" cy="14.5" r="1.8" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="41.5" cy="24" r="2.2" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+    </t>
+
+    <t t-name="nx_tailoring_management.NavIcon">
+        <t t-if="iconKey === 'dashboard'">
+            <svg class="nx_nav_svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="4" height="4" rx="0.9"/>
+                <rect x="8" y="2.5" width="4" height="4" rx="0.9"/>
+                <rect x="13.5" y="2.5" width="4" height="4" rx="0.9"/>
+                <rect x="2.5" y="8" width="4" height="4" rx="0.9"/>
+                <rect x="8" y="8" width="4" height="4" rx="0.9"/>
+                <rect x="13.5" y="8" width="4" height="4" rx="0.9"/>
+                <rect x="2.5" y="13.5" width="4" height="4" rx="0.9"/>
+                <rect x="8" y="13.5" width="4" height="4" rx="0.9"/>
+                <rect x="13.5" y="13.5" width="4" height="4" rx="0.9"/>
+            </svg>
+        </t>
+        <t t-elif="iconKey === 'orders'">
+            <svg class="nx_nav_svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="5.5" cy="5.5" r="2.5"/>
+                <circle cx="5.5" cy="14.5" r="2.5"/>
+                <line x1="16.5" y1="4" x2="7.5" y2="12.7"/>
+                <line x1="16.5" y1="16" x2="7.5" y2="7.3"/>
+            </svg>
+        </t>
+        <t t-elif="iconKey === 'customers'">
+            <svg class="nx_nav_svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="7.5" cy="6.2" r="2.7"/>
+                <path d="M2.5 16.5c0-2.6 2.2-4.3 5-4.3s5 1.7 5 4.3"/>
+                <path d="M13.5 4.2a2.4 2.4 0 0 1 0 4.6"/>
+                <path d="M14.5 12.4c1.9.4 3.2 1.7 3.2 4.1"/>
+            </svg>
+        </t>
+        <t t-elif="iconKey === 'workshop'">
+            <svg class="nx_nav_svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 7.5L5.2 4h9.6l1.7 3.5"/>
+                <rect x="3.5" y="7.5" width="13" height="8.5" rx="2"/>
+                <path d="M7.5 10.5a2.5 2.5 0 0 0 5 0"/>
+            </svg>
+        </t>
+        <t t-elif="iconKey === 'reports'">
+            <svg class="nx_nav_svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <rect x="3.2" y="10.5" width="3" height="6.2" rx="0.8"/>
+                <rect x="8.5" y="6.8" width="3" height="9.9" rx="0.8"/>
+                <rect x="13.8" y="3.3" width="3" height="13.4" rx="0.8"/>
+            </svg>
+        </t>
+        <t t-else="">
+            <svg class="nx_nav_svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10" cy="10" r="2.6"/>
+                <path d="M10 2.5v2M10 15.5v2M3.8 5.2l1.6 1.1M14.6 13.7l1.6 1.1M2.5 10h2M15.5 10h2M3.8 14.8l1.6-1.1M14.6 6.3l1.6-1.1"/>
+                <circle cx="10" cy="10" r="5.6" stroke-dasharray="2.6 1.8"/>
+            </svg>
+        </t>
+    </t>
+
+    <t t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//header[hasclass('o_navbar')]" position="attributes">
+            <attribute name="t-att-class">isTailoringApp ? 'o_navbar nx_tailoring_navbar_host' : 'o_navbar'</attribute>
+        </xpath>
+
+        <xpath expr="//nav[hasclass('o_main_navbar')]" position="attributes">
+            <attribute name="t-if">!isTailoringApp</attribute>
+        </xpath>
+
+        <xpath expr="//nav[hasclass('o_main_navbar')]" position="after">
+            <nav t-if="isTailoringApp"
+                 class="o_main_navbar nx_tailoring_navbar d-print-none"
+                 data-command-category="disabled">
+
+                <!-- Left: Mobile toggle + Apps switcher + Brand -->
+                <div class="nx_navbar_left">
+                    <button type="button"
+                            class="nx_mobile_menu_btn"
+                            aria-label="Toggle Navigation"
+                            t-on-click="toggleTailoringMobileDrawer">
+                        <i t-att-class="tailoringState.mobileDrawerOpen ? 'fa fa-times' : 'fa fa-bars'"/>
+                    </button>
+
+                    <div t-if="!isScopedApp" class="o_navbar_apps_menu nx_apps_switcher">
+                        <Dropdown>
+                            <button data-hotkey="h" title="Switch Application" aria-label="Home Menu">
+                                <i class="oi oi-apps"/>
+                            </button>
+                            <t t-set-slot="content">
+                                <DropdownItem
+                                    t-foreach="menuService.getApps()"
+                                    t-as="app"
+                                    t-key="app.id"
+                                    class="{ 'o_app': true, focus: menuService.getCurrentApp() === app }"
+                                    onSelected="() => this.onNavBarDropdownItemSelection(app)"
+                                    t-esc="app.name"
+                                    attrs="{ href: getMenuItemHref(app), 'data-menu-xmlid': app.xmlid, 'data-section': app.id }"
+                                />
+                            </t>
+                        </Dropdown>
+                    </div>
+
+                    <a class="nx_navbar_brand"
+                       href="#"
+                       t-on-click.prevent="onTailoringBrandClick"
+                       title="NX Tailoring Management">
+                        <t t-call="nx_tailoring_management.SewingMachineLogo"/>
+                        <div class="nx_brand_text">
+                            <span class="nx_brand_title">NX Tailoring Management</span>
+                            <span class="nx_brand_subtitle">Tailoring Management System</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Center: 6 Navigation Menus -->
+                <div class="nx_navbar_menus" role="menubar">
+                    <DropdownGroup group="'web-navbar-group'">
+                        <t t-foreach="tailoringSections" t-as="section" t-key="section.id">
+                            <t t-if="!section.childrenTree.length">
+                                <DropdownItem
+                                    class="{ 'nx_nav_item': true, 'is-active': isTailoringSectionActive(section) }"
+                                    onSelected="() => this.onNavBarDropdownItemSelection(section)"
+                                    attrs="{
+                                        href: getMenuItemHref(section),
+                                        'data-menu-xmlid': section.xmlid,
+                                        'data-section': section.id,
+                                    }">
+                                    <t t-call="nx_tailoring_management.NavIcon">
+                                        <t t-set="iconKey" t-value="section.iconKey"/>
+                                    </t>
+                                    <span class="nx_nav_label" t-esc="section.name"/>
+                                </DropdownItem>
+                            </t>
+                            <t t-else="">
+                                <Dropdown menuClass="'nx_nav_dropdown_menu'">
+                                    <button type="button"
+                                            t-att-class="{ 'nx_nav_item': true, 'is-active': isTailoringSectionActive(section) }"
+                                            t-att-data-menu-xmlid="section.xmlid"
+                                            t-att-data-section="section.id">
+                                        <t t-call="nx_tailoring_management.NavIcon">
+                                            <t t-set="iconKey" t-value="section.iconKey"/>
+                                        </t>
+                                        <span class="nx_nav_label" t-esc="section.name"/>
+                                    </button>
+                                    <t t-set-slot="content">
+                                        <t t-call="web.NavBar.SectionsMenu.Dropdown.MenuSlot">
+                                            <t t-set="items" t-value="section.childrenTree"/>
+                                            <t t-set="decalage" t-value="16"/>
+                                        </t>
+                                    </t>
+                                </Dropdown>
+                            </t>
+                        </t>
+                    </DropdownGroup>
+                </div>
+
+                <!-- Right: Search + Native Systray -->
+                <div class="nx_navbar_right">
+                    <div class="nx_navbar_search"
+                         t-att-class="{ 'is-mobile-open': tailoringState.mobileSearchOpen }"
+                         t-ref="tailoringSearchRoot">
+                        <button type="button"
+                                class="nx_mobile_search_toggle"
+                                aria-label="Search"
+                                t-on-click="toggleTailoringMobileSearch">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="9" cy="9" r="5.5"/>
+                                <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+                            </svg>
+                        </button>
+
+                        <div class="nx_search_pill">
+                            <svg class="nx_search_icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="9" cy="9" r="5.5"/>
+                                <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+                            </svg>
+                            <input type="text"
+                                   class="nx_search_input"
+                                   placeholder="Search (Order No, Customer...)"
+                                   t-att-value="tailoringState.searchQuery"
+                                   t-on-focus="onTailoringSearchFocus"
+                                   t-on-input="onTailoringSearchInput"
+                                   t-on-keydown="onTailoringSearchKeydown"
+                                   aria-label="Search tailoring orders and customers"/>
+                        </div>
+
+                        <div t-if="tailoringState.searchOpen" class="nx_search_results_dropdown">
+                            <div t-if="tailoringState.searchLoading" class="nx_search_status">
+                                <i class="fa fa-spinner fa-spin me-2"/>Searching...
+                            </div>
+                            <t t-elif="!flatSearchResults.length">
+                                <div class="nx_search_status">No matching orders or customers found.</div>
+                            </t>
+                            <t t-else="">
+                                <t t-if="tailoringState.searchOrders.length">
+                                    <div class="nx_search_group_label">Tailoring Orders</div>
+                                    <t t-foreach="tailoringState.searchOrders" t-as="item" t-key="'ord-' + item.id">
+                                        <button type="button"
+                                                class="nx_search_result_item"
+                                                t-att-class="{ 'is-highlighted': tailoringState.searchActiveIndex === item_index }"
+                                                t-on-click="() => this.onSelectSearchResult(item)">
+                                            <div class="nx_search_result_main">
+                                                <span class="nx_search_result_title" t-esc="item.title"/>
+                                                <span t-if="item.subtitle" class="nx_search_result_sub" t-esc="item.subtitle"/>
+                                            </div>
+                                            <span t-if="item.badge" class="nx_search_result_badge" t-esc="item.badge"/>
+                                        </button>
+                                    </t>
+                                </t>
+                                <t t-if="tailoringState.searchCustomers.length">
+                                    <div class="nx_search_group_label">Customers</div>
+                                    <t t-foreach="tailoringState.searchCustomers" t-as="item" t-key="'cust-' + item.id">
+                                        <button type="button"
+                                                class="nx_search_result_item"
+                                                t-att-class="{ 'is-highlighted': tailoringState.searchActiveIndex === (tailoringState.searchOrders.length + item_index) }"
+                                                t-on-click="() => this.onSelectSearchResult(item)">
+                                            <div class="nx_search_result_main">
+                                                <span class="nx_search_result_title" t-esc="item.title"/>
+                                                <span t-if="item.subtitle" class="nx_search_result_sub" t-esc="item.subtitle"/>
+                                            </div>
+                                            <span t-if="item.badge" class="nx_search_result_badge is-customer" t-esc="item.badge"/>
+                                        </button>
+                                    </t>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Native Odoo Systray -->
+                    <div class="o_menu_systray d-flex flex-shrink-0 align-items-center bg-inherit" role="menu">
+                        <t t-foreach="systrayItems" t-as="item" t-key="item.key">
+                            <div t-att-data-index="item.index"/>
+                            <ErrorHandler onError="error => this.handleItemError(error, item)">
+                                <t t-component="item.Component" t-props="item.props"/>
+                            </ErrorHandler>
+                        </t>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Responsive Tablet/Mobile Navigation Drawer -->
+            <div t-if="isTailoringApp and tailoringState.mobileDrawerOpen"
+                 class="nx_mobile_drawer_backdrop d-print-none"
+                 t-on-click="closeTailoringMobileDrawer">
+                <div class="nx_mobile_drawer" t-on-click.stop="">
+                    <div class="nx_mobile_drawer_header">
+                        <span>Navigation</span>
+                        <button type="button" class="nx_mobile_drawer_close" t-on-click="closeTailoringMobileDrawer">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                    <div class="nx_mobile_drawer_body">
+                        <t t-foreach="tailoringSections" t-as="section" t-key="'mob-' + section.id">
+                            <t t-if="!section.childrenTree.length">
+                                <button type="button"
+                                        class="nx_mobile_nav_item"
+                                        t-att-class="{ 'is-active': isTailoringSectionActive(section) }"
+                                        t-on-click="() => this.onNavBarDropdownItemSelection(section)">
+                                    <t t-call="nx_tailoring_management.NavIcon">
+                                        <t t-set="iconKey" t-value="section.iconKey"/>
+                                    </t>
+                                    <span t-esc="section.name"/>
+                                </button>
+                            </t>
+                            <t t-else="">
+                                <div class="nx_mobile_nav_group">
+                                    <div class="nx_mobile_nav_group_title"
+                                         t-att-class="{ 'is-active': isTailoringSectionActive(section) }">
+                                        <t t-call="nx_tailoring_management.NavIcon">
+                                            <t t-set="iconKey" t-value="section.iconKey"/>
+                                        </t>
+                                        <span t-esc="section.name"/>
+                                    </div>
+                                    <div class="nx_mobile_nav_subitems">
+                                        <t t-foreach="section.childrenTree" t-as="sub" t-key="'sub-' + sub.id">
+                                            <button t-if="!sub.childrenTree.length"
+                                                    type="button"
+                                                    class="nx_mobile_subitem"
+                                                    t-on-click="() => this.onNavBarDropdownItemSelection(sub)">
+                                                <t t-esc="sub.name"/>
+                                            </button>
+                                            <t t-else="">
+                                                <div class="nx_mobile_sub_header" t-esc="sub.name"/>
+                                                <button t-foreach="sub.childrenTree"
+                                                        t-as="leaf"
+                                                        t-key="'leaf-' + leaf.id"
+                                                        type="button"
+                                                        class="nx_mobile_subitem ps-4"
+                                                        t-on-click="() => this.onNavBarDropdownItemSelection(leaf)">
+                                                    <t t-esc="leaf.name"/>
+                                                </button>
+                                            </t>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

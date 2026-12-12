@@ -1,0 +1,801 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==========================================
+         TAILORING ORDER LIST VIEW (PRIMARY)
+         ========================================== -->
+    <record id="view_tailoring_order_list" model="ir.ui.view">
+        <field name="name">tailoring.order.list</field>
+        <field name="model">tailoring.order</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list string="Tailoring Orders" class="nx_tailoring_order_list"
+                  decoration-info="state == 'pending'"
+                  decoration-warning="state == 'stitching'"
+                  decoration-success="state == 'done'"
+                  decoration-muted="state == 'delivered'">
+                <field name="active" column_invisible="True"/>
+
+                <!-- Primary identifier (always visible) -->
+                <field name="name"/>
+
+                <field name="currency_id" column_invisible="True"/>
+                <!-- Important core fields (visible by default, toggleable off) -->
+                <field name="customer_id_code" optional="show"/>
+                <field name="customer_name" optional="show"/>
+                <field name="customer_phone" optional="show"/>
+                <field name="order_date" optional="show"/>
+                <field name="delivery_date" optional="show"
+                       decoration-danger="delivery_date &lt; current_date and state not in ('done', 'delivered')"/>
+                <field name="amount_total" optional="show" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="remaining_balance" optional="show" widget="monetary" options="{'currency_field': 'currency_id'}"
+                       decoration-danger="remaining_balance &gt; 0"/>
+                <field name="state"
+                       widget="badge"
+                       optional="show"
+                       decoration-info="state == 'pending'"
+                       decoration-warning="state == 'stitching'"
+                       decoration-success="state in ('done', 'delivered')"/>
+
+                <!-- Additional fields available to toggle on demand -->
+                <field name="gender" optional="hide"/>
+                <field name="order_line_count" string="Items" optional="hide"/>
+                <field name="kanban_garment_summary" string="Garments" optional="hide"/>
+                <field name="tailor_id" optional="hide"/>
+                <field name="advance_payment" optional="hide" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="amount_paid" optional="hide" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="measurement_readiness" widget="badge" optional="hide"
+                       decoration-success="measurement_readiness == 'ready'"
+                       decoration-warning="measurement_readiness == 'pending'"/>
+                <field name="fabric_readiness" widget="badge" optional="hide"
+                       decoration-success="fabric_readiness == 'ready'"
+                       decoration-danger="fabric_readiness == 'short'"
+                       decoration-warning="fabric_readiness in ('review', 'unconfigured')"/>
+                <field name="cutting_readiness" widget="badge" optional="hide"
+                       decoration-success="cutting_readiness == 'ready'"
+                       decoration-warning="cutting_readiness == 'pending'"/>
+                <field name="invoice_status" widget="badge" optional="hide"/>
+                <field name="delivered_at" optional="hide"/>
+                <field name="is_overdue" widget="boolean" optional="hide"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="measurement_lang" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Used only by the Customer ID header search; row clicks use the existing order form. -->
+    <record id="view_customer_id_order_search_list" model="ir.ui.view">
+        <field name="name">tailoring.order.customer.id.search.list</field>
+        <field name="model">tailoring.order</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Matching Tailoring Orders" create="0" class="nx_tailoring_order_list">
+                <field name="name"/>
+                <field name="customer_id_code"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="state" widget="badge"/>
+                <field name="order_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==========================================
+         TAILORING ORDER KANBAN VIEW (CRM-STYLE)
+         ========================================== -->
+    <record id="view_tailoring_order_kanban" model="ir.ui.view">
+        <field name="name">tailoring.order.kanban</field>
+        <field name="model">tailoring.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state"
+                    class="nx_tailoring_kanban"
+                    js_class="nx_tailoring_kanban"
+                    records_draggable="false"
+                    groups_draggable="false"
+                    quick_create="false"
+                    sample="0">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="garment_type_id"/>
+                <field name="quantity"/>
+                <field name="tailor_name"/>
+                <field name="delivery_date"/>
+                <field name="is_overdue"/>
+                <field name="state"/>
+                <field name="amount_total"/>
+                <field name="remaining_balance"/>
+                <field name="currency_id"/>
+                <field name="kanban_garment_summary"/>
+                <field name="invoice_id"/>
+                <field name="invoice_status"/>
+                <field name="kanban_invoice_state"/>
+                <field name="active"/>
+                <templates>
+                    <t t-name="menu" groups="base.group_system,nx_tailoring_management.group_tailoring_manager">
+                        <a t-if="widget.deletable" type="delete" class="dropdown-item text-danger" role="menuitem">Delete</a>
+                    </t>
+                    <t t-name="card">
+                      <!-- Scoped Kanban: Pending, Stitching, Stitched Suits, Delivered, Cancelled -->
+                      <div t-attf-class="nx_order_card nx_card_border_{{ record.state.raw_value }}">
+                        <!-- 1. Top Section: Order Ref & Status Badge -->
+                        <div class="nx_card_top_row">
+                            <span class="nx_card_reference">
+                                <field name="name"/>
+                            </span>
+                            <span t-attf-class="nx_card_stage nx_stage_{{ record.state.raw_value }}">
+                                <t t-if="record.state.raw_value === 'done'">Stitched</t>
+                                <field t-else="" name="state"/>
+                            </span>
+                        </div>
+
+                        <!-- 2. Customer Section -->
+                        <div class="nx_card_customer_row">
+                            <i class="fa fa-user nx_card_icon" aria-hidden="true" title="Customer"/>
+                            <span class="nx_card_customer_name"><field name="customer_name"/></span>
+                        </div>
+
+                        <!-- 3. Garment Section: Type + Quantity -->
+                        <div class="nx_card_garment_row">
+                            <div class="nx_garment_left">
+                                <i class="fa fa-scissors nx_card_icon" title="Garments" aria-hidden="true"/>
+                                <span class="nx_garment_names" t-att-title="record.kanban_garment_summary.value">
+                                    <field name="kanban_garment_summary"/>
+                                </span>
+                            </div>
+                            <span class="badge nx_card_quantity" title="Total garment quantity">
+                                Qty: <field name="quantity"/>
+                            </span>
+                        </div>
+
+                        <!-- 4. Date & Tailor Section -->
+                        <div class="nx_card_meta_row">
+                            <span class="nx_card_delivery" t-att-class="record.is_overdue.raw_value ? 'text-danger fw-bold' : ''">
+                                <i class="fa fa-calendar nx_card_icon" aria-hidden="true" title="Delivery Date"/>
+                                <field name="delivery_date" options="{'numeric': True}"/>
+                                <span t-if="record.is_overdue.raw_value" class="badge nx_overdue_badge">Overdue</span>
+                            </span>
+                            <span t-if="record.tailor_name.raw_value" class="nx_card_tailor" title="Assigned Tailor">
+                                <i class="fa fa-user-circle-o nx_card_icon" title="Assigned Tailor" aria-hidden="true"/>
+                                <field name="tailor_name"/>
+                            </span>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="nx_card_divider"/>
+
+                        <!-- 5. Financial Section: Balance & Payment Status -->
+                        <div class="nx_card_financial_row">
+                            <span class="nx_card_balance" title="Remaining balance">
+                                Balance: <field name="remaining_balance" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </span>
+                            <div class="nx_card_payment_badge">
+                                <span t-if="!record.invoice_id.raw_value" class="badge nx_pay_badge nx_pay_no_invoice">No Invoice</span>
+                                <span t-elif="record.kanban_invoice_state.raw_value === 'draft'" class="badge nx_pay_badge nx_pay_draft">Draft Invoice</span>
+                                <span t-elif="record.kanban_invoice_state.raw_value === 'cancel'" class="badge nx_pay_badge nx_pay_cancel">Invoice Cancelled</span>
+                                <span t-elif="record.invoice_status.raw_value === 'paid'" class="badge nx_pay_badge nx_pay_paid" title="Invoice payment status">Paid</span>
+                                <span t-else="" class="badge nx_pay_badge nx_pay_status" title="Invoice payment status"><field name="invoice_status"/></span>
+                            </div>
+                        </div>
+                      </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ==========================================
+         TAILORING ORDER FORM VIEW
+         ========================================== -->
+    <record id="view_tailoring_order_form" model="ir.ui.view">
+        <field name="name">tailoring.order.form</field>
+        <field name="model">tailoring.order</field>
+        <field name="arch" type="xml">
+            <form string="Tailoring Order" class="nx_tailoring_order" js_class="tailoring_order_form">
+                <field name="active" invisible="1"/>
+                <field name="garment_type_id" invisible="1"/>
+                <!-- PROGRESS, INVOICE & PRINT BUTTONS -->
+                <header>
+                    <button name="action_start_stitching"
+                            type="object"
+                            string="Start Stitching"
+                            icon="fa-scissors"
+                            class="btn-primary"
+                            invisible="state != 'pending'"/>
+
+                    <button name="action_open_cancel_wizard" type="object" string="Cancel Order"
+                            icon="fa-ban" class="btn-outline-danger" groups="base.group_user"
+                            invisible="state not in ('pending', 'stitching')"/>
+
+                    <button name="action_mark_done"
+                            type="object"
+                            string="Mark Done"
+                            class="btn-primary"
+                            invisible="state != 'stitching'"/>
+
+                    <button name="action_mark_delivered"
+                            type="object"
+                            string="Mark Delivered"
+                            class="btn-primary"
+                            invisible="state != 'done'"/>
+
+                    <button name="action_create_invoice"
+                            type="object"
+                            string="Create Invoice"
+                            class="btn-secondary"
+                            invisible="invoice_id or state == 'cancelled'"/>
+
+
+
+                    <!-- Thermal Receipt Printing Actions -->
+                    <button name="action_print_counter_receipt"
+                            type="object"
+                            string="Print Counter Copy"
+                            icon="fa-print"
+                            class="btn-secondary"/>
+
+                    <button name="action_print_customer_receipt"
+                            type="object"
+                            string="Print Customer Copy"
+                            icon="fa-print"
+                            class="btn-secondary"/>
+
+                    <button name="action_print_tailor_receipt"
+                            type="object"
+                            string="Print Tailor Copy"
+                            icon="fa-print"
+                            class="btn-secondary"/>
+
+                    <button name="action_print_all_receipts"
+                            type="object"
+                            string="Print All 3"
+                            icon="fa-clone"
+                            class="btn-secondary"/>
+
+                </header>
+
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-pencil-square-o"
+                                invisible="not invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Invoice</span>
+                                <field name="invoice_status" widget="badge"/>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="nx_order_hero">
+                        <div class="nx_order_identity">
+                            <span class="nx_order_emblem" aria-hidden="true"><i class="fa fa-scissors" title="Tailoring Order"/></span>
+                            <div class="oe_title">
+                                <span class="o_form_label">Tailoring Order</span>
+                                <h1><field name="name" readonly="1"/></h1>
+                            </div>
+                        </div>
+                        <widget name="tailoring_customer_search" class="nx_order_customer_search"/>
+                        <field name="state" widget="statusbar" statusbar_visible="pending,stitching,done,delivered"
+                               invisible="state == 'cancelled'"/>
+                        <span class="badge text-bg-danger" role="status" invisible="state != 'cancelled'">
+                            <i class="fa fa-ban me-1" title="Cancelled Order" aria-hidden="true"/>Cancelled
+                        </span>
+                    </div>
+
+                    <!-- ORDER INFORMATION -->
+                    <div class="nx_order_overview">
+                        <!-- LEFT COLUMN: Customer Info -->
+                        <group string="Customer Details" class="nx_customer_details">
+                            <field name="customer_id_code" readonly="1"/>
+                            <field name="customer_name"
+                                   placeholder="Customer Full Name"
+                                   required="1"/>
+
+                            <field name="customer_phone"
+                                   placeholder="0300-0000000"
+                                   required="1"
+                                   widget="customer_phone"/>
+                            <field name="gender"
+                                   string="Department / Suit Type" widget="radio" options="{'horizontal': True}" class="nx_department"/>
+                        </group>
+
+                        <!-- RIGHT COLUMN: Order & Delivery Schedule -->
+                        <div class="nx_order_schedule">
+                            <div class="o_horizontal_separator"><i class="fa fa-calendar me-2" title="Order Schedule" aria-hidden="true"/>Order Schedule</div>
+                            <div class="nx_schedule_content">
+                                <group class="nx_schedule_dates">
+                                    <field name="order_date" widget="nx_full_date"/>
+                                    <field name="delivery_date" widget="nx_full_date" required="1"
+                                           decoration-danger="delivery_date &lt; current_date and state not in ('done', 'delivered')"/>
+                                </group>
+                            </div>
+                        </div>
+                    </div>
+                    <field name="order_line_count" invisible="1"/>
+                    <field name="measurement_lang" invisible="1"/>
+                    <field name="measurement_summary_details" invisible="1"/>
+                    <field name="fabric_summary_details" invisible="1"/>
+                    <field name="cutting_summary_details" invisible="1"/>
+
+                    <field name="department_warning" invisible="1"/>
+                    <div class="alert alert-warning" role="status" invisible="not department_warning">
+                        <field name="department_warning" nolabel="1" readonly="1"/>
+                    </div>
+                    <!-- GARMENT LINES & DETAILS -->
+                    <notebook>
+                        <page string="Garment Order Lines" name="garment_order_lines_page">
+                            <div class="nx_garment_lines_header d-flex justify-content-between align-items-center">
+                                <div class="nx_header_left d-flex align-items-center">
+                                    <i class="fa fa-scissors nx_header_icon me-2" title="Garment Order Lines"/>
+                                    <span class="nx_header_title">Garment Order Lines</span>
+                                </div>
+                                <div class="nx_header_right d-flex align-items-center" invisible="not id">
+                                    <i class="fa fa-ruler me-1" title="Measurement Readiness" aria-hidden="true"/>
+                                    <span class="nx_toggle_label me-2">Measurements:</span>
+                                    <field name="measurement_readiness" widget="badge" readonly="1"
+                                           decoration-success="measurement_readiness == 'ready'"
+                                           decoration-warning="measurement_readiness == 'pending'"
+                                           class="me-3"/>
+                                    <i class="fa fa-cubes me-1" title="Fabric Readiness" aria-hidden="true"/>
+                                    <span class="nx_toggle_label me-2">Fabric:</span>
+                                    <field name="fabric_readiness" widget="badge" readonly="1"
+                                           decoration-success="fabric_readiness == 'ready'"
+                                           decoration-danger="fabric_readiness == 'short'"
+                                           decoration-warning="fabric_readiness in ('review', 'unconfigured')"
+                                           class="me-3"/>
+                                    <i class="fa fa-scissors me-1" title="Cutting Readiness" aria-hidden="true"/>
+                                    <span class="nx_toggle_label me-2">Cutting:</span>
+                                    <field name="cutting_readiness" widget="badge" readonly="1"
+                                           decoration-success="cutting_readiness == 'ready'"
+                                           decoration-warning="cutting_readiness == 'pending'"/>
+                                </div>
+                                <field name="auto_garment_filter" invisible="1"/>
+                            </div>
+                            <field name="order_line_ids" mode="list,form" class="nx_garment_order_lines_field">
+                                <list editable="bottom" class="nx_garment_table">
+                                    <field name="sequence" string="#" class="nx_col_sequence" readonly="1"/>
+                                    <field name="garment_type_id" widget="tailoring_garment_many2one"
+                                           domain="([('active', '=', True)] + ([('gender', 'in', [parent.gender, 'both'])] if parent.gender in ('gents', 'ladies') else [])) if parent.gender else [('id', '=', False)]"
+                                           context="{'nx_order_department': parent.gender, 'list_view_ref': 'nx_tailoring_management.view_garment_type_list', 'search_view_ref': 'nx_tailoring_management.view_garment_type_search', 'form_view_ref': 'nx_tailoring_management.view_garment_type_form'}"
+                                           options="{'no_quick_create': True, 'no_open': True}"
+                                           placeholder="Select Garment Type..."
+                                           class="nx_col_garment_type"/>
+                                    <field name="measurement_effective_gender" column_invisible="True"/>
+                                    <field name="available_measurement_profile_ids" column_invisible="True"/>
+                                    <field name="measurement_profile_id" domain="[('id', 'in', available_measurement_profile_ids)]" options="{'no_create': True}" optional="hide"/>
+                                    <field name="measurement_configuration_warning" column_invisible="True"/>
+                                    <field name="tailor_id" domain="[('active', '=', True)]" options="{'no_create': True, 'no_open': True}" placeholder="Select Tailor..." class="nx_col_tailor"/>
+                                    <field name="quantity" widget="tailoring_garment_quantity" class="nx_col_quantity"/>
+                                    <field name="price_unit" widget="tailoring_stitching_price" class="nx_col_price"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="price_subtotal" readonly="1" class="nx_col_subtotal" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="is_custom_price" column_invisible="True"/>
+                                    <field name="style_setup_requested" column_invisible="True"/>
+                                    <field name="show_measurement_guide" column_invisible="True"/>
+                                    <field name="order_gender" column_invisible="True"/>
+                                    <field name="measurement_lang" column_invisible="True"/>
+                                    <field name="gents_measurement_input" column_invisible="True"/>
+                                    <field name="classic_available" column_invisible="True"/>
+                                    <field name="coat_gala" column_invisible="True"/>
+                                    <field name="coat_damn" column_invisible="True"/>
+                                    <field name="coat_style" column_invisible="True"/>
+                                    <field name="coat_buttons" column_invisible="True"/>
+                                    <field name="coat_button_value" column_invisible="True"/>
+                                    <field name="shirt_dobat" column_invisible="True"/>
+                                    <field name="pant_type" column_invisible="True"/>
+                                    <field name="pant_bottom_style" column_invisible="True"/>
+                                    <field name="pant_cutting" column_invisible="True"/>
+                                    <field name="pant_quantity_style" column_invisible="True"/>
+                                    <field name="pant_opening_style" column_invisible="True"/>
+                                    <field name="pant_classic_initialized" column_invisible="True"/>
+                                    <field name="shirt_measurement_8" column_invisible="True"/>
+                                    <field name="shirt_classic_initialized" column_invisible="True"/>
+
+                                    <field name="gents_toggle_available" column_invisible="True"/>
+                                    <field name="wc_gala" column_invisible="True"/>
+                                    <field name="wc_link_button" column_invisible="True"/>
+                                    <field name="wc_fusing" column_invisible="True"/>
+                                    <field name="wc_sanja_back" column_invisible="True"/>
+                                    <field name="wc_inner_pocket" column_invisible="True"/>
+                                    <field name="wc_zip_pocket" column_invisible="True"/>
+
+                                    <field name="classic_schema" column_invisible="True"/>
+                                    <field name="interface_mode" column_invisible="True"/>
+                                    <field name="classic_nokdar_tera" column_invisible="True"/>
+                                    <field name="classic_chalk_asteen" column_invisible="True"/>
+                                    <field name="classic_kuf_dbl_kaj" column_invisible="True"/>
+                                    <field name="classic_large_buttons" column_invisible="True"/>
+                                    <field name="classic_kaf_dboty" column_invisible="True"/>
+                                    <field name="classic_kaj_patti" column_invisible="True"/>
+                                    <field name="classic_btn_dboty" column_invisible="True"/>
+                                    <field name="classic_five_btn" column_invisible="True"/>
+                                    <field name="classic_no_lbl" column_invisible="True"/>
+                                    <field name="classic_two_jeb" column_invisible="True"/>
+                                    <field name="classic_no_jeb" column_invisible="True"/>
+                                    <field name="classic_shalwar_zip" column_invisible="True"/>
+                                    <field name="classic_pocket" column_invisible="True"/>
+                                    <field name="classic_gala" column_invisible="True"/>
+                                    <field name="classic_cut" column_invisible="True"/>
+                                    <field name="classic_finish" column_invisible="True"/>
+                                    <field name="classic_sleeve_design" column_invisible="True"/>
+                                    <field name="classic_sleeve_size_1" column_invisible="True"/>
+                                    <field name="classic_sleeve_size_2" column_invisible="True"/>
+                                    <field name="classic_cuff_design" column_invisible="True"/>
+                                    <field name="classic_cuff_size_1" column_invisible="True"/>
+                                    <field name="classic_cuff_size_2" column_invisible="True"/>
+                                    <field name="classic_button_patti_design" column_invisible="True"/>
+                                    <field name="classic_button_patti_size_1" column_invisible="True"/>
+                                    <field name="classic_button_patti_size_2" column_invisible="True"/>
+                                    <field name="classic_pocket_design" column_invisible="True"/>
+                                    <field name="classic_pocket_size_1" column_invisible="True"/>
+                                    <field name="classic_pocket_size_2" column_invisible="True"/>
+
+                                    <field name="coat_measurement_input" column_invisible="True"/>
+                                    <field name="pant_measurement_input" column_invisible="True"/>
+                                    <field name="shirt_measurement_input" column_invisible="True"/>
+                                    <field name="garment_has_custom_diagram" column_invisible="True"/>
+                                    <field name="has_configured_guide_image" column_invisible="True"/>
+                                    <field name="garment_guide_image" column_invisible="True"/>
+                                    <field name="garment_write_date" column_invisible="True"/>
+                                    <field name="measurement_diagram" column_invisible="True"/>
+                                    <field name="measurement_guide_image" column_invisible="True"/>
+                                    <field name="configured_measurement_type_ids" column_invisible="True" class="nx_configuration_data"/>
+                                    <field name="save_as_measurement_template" column_invisible="True"/>
+                                    <field name="measurement_source_line_id" column_invisible="True" class="nx_configuration_data"/>
+                                    <field name="style_answer_ids" column_invisible="True" class="nx_configuration_data">
+                                        <list editable="bottom">
+                                            <field name="option_id"/>
+                                            <field name="question_label"/>
+                                            <field name="choice_id" options="{'no_create': True}"/>
+                                            <field name="choice_label"/>
+                                            <field name="bilingual_style" column_invisible="True"/>
+                                            <field name="is_required"/>
+                                            <field name="applicable"/>
+                                        </list>
+                                    </field>
+                                    <field name="measurement_line_ids" column_invisible="True" class="nx_configuration_data">
+                                        <list editable="bottom">
+                                            <field name="measurement_type_id"/>
+                                            <field name="template_line_id" column_invisible="True"/>
+                                            <field name="selected" column_invisible="True"/>
+                                            <field name="group_id" column_invisible="True"/>
+                                            <field name="measurement_label" column_invisible="True"/>
+                                            <field name="measurement_urdu" column_invisible="True"/>
+                                            <field name="measurement_group" column_invisible="True"/>
+                                            <field name="measurement_group_urdu" column_invisible="True"/>
+                                            <field name="measurement_required" column_invisible="True"/>
+                                            <field name="measurement_help" column_invisible="True"/>
+                                            <field name="measurement_sequence" column_invisible="True"/>
+                                            <field name="measurement_key" column_invisible="True"/>
+                                            <field name="classic_row" column_invisible="True"/>
+                                            <field name="classic_english_label" column_invisible="True"/>
+                                            <field name="classic_urdu_label" column_invisible="True"/>
+                                            <field name="classic_sequence" column_invisible="True"/>
+                                            <field name="measurement_2" column_invisible="True"/>
+                                            <field name="measurement_3" column_invisible="True"/>
+
+                                            <field name="measurement_applicable" column_invisible="True"/>
+
+                                            <field name="unit"/>
+                                            <field name="value_input" widget="gents_inch"/>
+                                            <field name="value" column_invisible="True"/>
+                                            <field name="inch_input" column_invisible="True"/>
+                                            <field name="input_text" column_invisible="True"/>
+                                            <field name="input_unit" column_invisible="True"/>
+                                            <field name="inch_value" column_invisible="True" readonly="1"/>
+                                        </list>
+                                    </field>
+                                </list>
+
+                                <!-- GARMENT POPUP FORM WITH MEASUREMENTS -->
+                                <form string="Garment Line">
+                                    <sheet>
+                                        <field name="measurement_diagram" widget="image" class="oe_avatar float-end" options="{'size': [80, 80]}" readonly="1" invisible="not measurement_diagram"/>
+                                        <group>
+                                            <group>
+                                                <field name="garment_type_id" widget="tailoring_garment_many2one"
+                                                       domain="([('active', '=', True)] + ([('gender', 'in', [parent.gender, 'both'])] if parent.gender in ('gents', 'ladies') else [])) if parent.gender else [('id', '=', False)]"
+                                                       context="{'nx_order_department': parent.gender, 'list_view_ref': 'nx_tailoring_management.view_garment_type_list', 'search_view_ref': 'nx_tailoring_management.view_garment_type_search', 'form_view_ref': 'nx_tailoring_management.view_garment_type_form'}"
+                                                       options="{'no_quick_create': True}"
+                                                       placeholder="Select Garment Type..."/>
+                                                <field name="measurement_effective_gender" invisible="1"/>
+                                                <field name="available_measurement_profile_ids" invisible="1"/>
+                                                <field name="measurement_profile_id" domain="[('id', 'in', available_measurement_profile_ids)]" options="{'no_create': True}"/>
+                                                <field name="measurement_configuration_warning" readonly="1" invisible="not measurement_configuration_warning"/>
+                                                <field name="tailor_id" domain="[('active', '=', True)]" options="{'no_create': True}"/>
+                                                <field name="quantity" widget="tailoring_garment_quantity"/>
+                                            </group>
+                                            <group>
+                                                <field name="price_unit" widget="tailoring_stitching_price"/>
+                                                <field name="price_subtotal" readonly="1"/>
+                                                <field name="is_custom_price" invisible="1"/>
+                                                <field name="delivery_date" readonly="1"/>
+                                            </group>
+                                        </group>
+                                        <notebook>
+                                            <page string="Measurements">
+                                                <field name="measurement_line_ids">
+                                                    <list editable="bottom">
+                                                        <field name="measurement_type_id"/>
+                                            <field name="template_line_id" column_invisible="True"/>
+                                            <field name="selected" column_invisible="True"/>
+                                            <field name="measurement_label" column_invisible="True"/>
+                                            <field name="measurement_urdu" column_invisible="True"/>
+                                            <field name="measurement_group" column_invisible="True"/>
+                                            <field name="measurement_group_urdu" column_invisible="True"/>
+                                            <field name="measurement_required" column_invisible="True"/>
+                                            <field name="measurement_help" column_invisible="True"/>
+                                            <field name="measurement_sequence" column_invisible="True"/>
+                                            <field name="measurement_key" column_invisible="True"/>
+                                            <field name="classic_row" column_invisible="True"/>
+                                            <field name="classic_english_label" column_invisible="True"/>
+                                            <field name="classic_urdu_label" column_invisible="True"/>
+                                            <field name="classic_sequence" column_invisible="True"/>
+                                            <field name="measurement_2" column_invisible="True"/>
+                                            <field name="measurement_3" column_invisible="True"/>
+
+                                            <field name="measurement_applicable" column_invisible="True"/>
+
+                                                        <field name="unit" readonly="1"/>
+                                                        <field name="value_input" widget="gents_inch"/>
+                                                        <field name="value" column_invisible="True"/>
+                                                        <field name="inch_input" column_invisible="True"/>
+                                                        <field name="input_text" column_invisible="True"/>
+                                                        <field name="input_unit" column_invisible="True"/>
+                                            <field name="inch_value" column_invisible="True" readonly="1"/>
+                                                    </list>
+                                                </field>
+                                            </page>
+                                        </notebook>
+                                    </sheet>
+                                </form>
+                            </field>
+
+                            <!-- PAYMENT SUMMARY (Inside Garment Order Lines tab) -->
+                            <div name="payment_summary_group" class="nx_payment_cards">
+                                <div class="nx_finance_card nx_auto_finance">
+                                    <div class="o_horizontal_separator">Financial Breakdown</div>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="amount_total" invisible="1"/>
+                                    <field name="amount_paid" invisible="1"/>
+                                    <field name="advance_payment" invisible="1"/>
+                                    <field name="remaining_balance" invisible="1"/>
+                                    <widget name="tailoring_receive_payment"/>
+                                </div>
+                                <group string="Payment Status" class="nx_payment_card">
+                                    <field name="invoice_id" readonly="1"/>
+                                    <field name="invoice_status" widget="badge"/>
+                                </group>
+                            </div>
+                        </page>
+
+                        <page string="Measurements" name="suit_details_page">
+                            <field name="order_line_ids" widget="tailoring_style_editor" nolabel="1" mode="list">
+                                <list editable="bottom">
+                                    <field name="available_measurement_profile_ids" column_invisible="True"/>
+                                    <field name="measurement_profile_id" column_invisible="True" options="{'no_create': True}"/>
+                                    <field name="measurement_configuration_warning" column_invisible="True"/>
+                                    <field name="measurement_effective_gender" column_invisible="True"/>
+                                    <field name="garment_type_id"/>
+                                    <field name="tailor_id" column_invisible="True"/>
+                                    <field name="quantity" column_invisible="True"/>
+                                    <field name="price_unit" column_invisible="True"/>
+                                    <field name="price_subtotal" column_invisible="True"/>
+                                    <field name="delivery_date" column_invisible="True"/>
+                                    <field name="style_setup_requested" column_invisible="True"/>
+                                    <field name="show_measurement_guide" column_invisible="True"/>
+                                    <field name="order_gender" column_invisible="True"/>
+                                    <field name="measurement_lang" column_invisible="True"/>
+                                    <field name="gents_measurement_input" column_invisible="True"/>
+                                    <field name="classic_available" column_invisible="True"/>
+                                    <field name="coat_gala" column_invisible="True"/>
+                                    <field name="coat_damn" column_invisible="True"/>
+                                    <field name="coat_style" column_invisible="True"/>
+                                    <field name="coat_buttons" column_invisible="True"/>
+                                    <field name="coat_button_value" column_invisible="True"/>
+                                    <field name="shirt_dobat" column_invisible="True"/>
+                                    <field name="pant_type" column_invisible="True"/>
+                                    <field name="pant_bottom_style" column_invisible="True"/>
+                                    <field name="pant_cutting" column_invisible="True"/>
+                                    <field name="pant_quantity_style" column_invisible="True"/>
+                                    <field name="pant_opening_style" column_invisible="True"/>
+                                    <field name="pant_classic_initialized" column_invisible="True"/>
+                                    <field name="shirt_measurement_8" column_invisible="True"/>
+                                    <field name="shirt_classic_initialized" column_invisible="True"/>
+
+                                    <field name="gents_toggle_available" column_invisible="True"/>
+                                    <field name="wc_gala" column_invisible="True"/>
+                                    <field name="wc_link_button" column_invisible="True"/>
+                                    <field name="wc_fusing" column_invisible="True"/>
+                                    <field name="wc_sanja_back" column_invisible="True"/>
+                                    <field name="wc_inner_pocket" column_invisible="True"/>
+                                    <field name="wc_zip_pocket" column_invisible="True"/>
+
+                                    <field name="classic_schema" column_invisible="True"/>
+                                    <field name="interface_mode" column_invisible="True"/>
+                                    <field name="classic_nokdar_tera" column_invisible="True"/>
+                                    <field name="classic_chalk_asteen" column_invisible="True"/>
+                                    <field name="classic_kuf_dbl_kaj" column_invisible="True"/>
+                                    <field name="classic_large_buttons" column_invisible="True"/>
+                                    <field name="classic_kaf_dboty" column_invisible="True"/>
+                                    <field name="classic_kaj_patti" column_invisible="True"/>
+                                    <field name="classic_btn_dboty" column_invisible="True"/>
+                                    <field name="classic_five_btn" column_invisible="True"/>
+                                    <field name="classic_no_lbl" column_invisible="True"/>
+                                    <field name="classic_two_jeb" column_invisible="True"/>
+                                    <field name="classic_no_jeb" column_invisible="True"/>
+                                    <field name="classic_shalwar_zip" column_invisible="True"/>
+                                    <field name="classic_pocket" column_invisible="True"/>
+                                    <field name="classic_gala" column_invisible="True"/>
+                                    <field name="classic_cut" column_invisible="True"/>
+                                    <field name="classic_finish" column_invisible="True"/>
+                                    <field name="classic_sleeve_design" column_invisible="True"/>
+                                    <field name="classic_sleeve_size_1" column_invisible="True"/>
+                                    <field name="classic_sleeve_size_2" column_invisible="True"/>
+                                    <field name="classic_cuff_design" column_invisible="True"/>
+                                    <field name="classic_cuff_size_1" column_invisible="True"/>
+                                    <field name="classic_cuff_size_2" column_invisible="True"/>
+                                    <field name="classic_button_patti_design" column_invisible="True"/>
+                                    <field name="classic_button_patti_size_1" column_invisible="True"/>
+                                    <field name="classic_button_patti_size_2" column_invisible="True"/>
+                                    <field name="classic_pocket_design" column_invisible="True"/>
+                                    <field name="classic_pocket_size_1" column_invisible="True"/>
+                                    <field name="classic_pocket_size_2" column_invisible="True"/>
+
+                                    <field name="coat_measurement_input" column_invisible="True"/>
+                                    <field name="pant_measurement_input" column_invisible="True"/>
+                                    <field name="shirt_measurement_input" column_invisible="True"/>
+                                    <field name="garment_has_custom_diagram" column_invisible="True"/>
+                                    <field name="has_configured_guide_image" column_invisible="True"/>
+                                    <field name="garment_guide_image" column_invisible="True"/>
+                                    <field name="garment_write_date" column_invisible="True"/>
+                                    <field name="measurement_diagram" column_invisible="True"/>
+                                    <field name="measurement_guide_image" column_invisible="True"/>
+                                    <field name="configured_measurement_type_ids" class="nx_configuration_data"/>
+                                    <field name="save_as_measurement_template" column_invisible="True"/>
+                                    <field name="measurement_source_line_id" class="nx_configuration_data"/>
+                                    <field name="style_answer_ids" class="nx_configuration_data">
+                                        <list editable="bottom">
+                                            <field name="option_id"/>
+                                            <field name="question_label"/>
+                                            <field name="choice_id" options="{'no_create': True}"/>
+                                            <field name="choice_label"/>
+                                            <field name="bilingual_style" column_invisible="True"/>
+                                            <field name="is_required"/>
+                                            <field name="applicable"/>
+                                        </list>
+                                    </field>
+                                    <field name="measurement_line_ids" class="nx_configuration_data">
+                                        <list editable="bottom">
+                                            <field name="measurement_type_id"/>
+                                            <field name="template_line_id" column_invisible="True"/>
+                                            <field name="selected" column_invisible="True"/>
+                                            <field name="group_id" column_invisible="True"/>
+                                            <field name="measurement_label" column_invisible="True"/>
+                                            <field name="measurement_urdu" column_invisible="True"/>
+                                            <field name="measurement_group" column_invisible="True"/>
+                                            <field name="measurement_group_urdu" column_invisible="True"/>
+                                            <field name="measurement_required" column_invisible="True"/>
+                                            <field name="measurement_help" column_invisible="True"/>
+                                            <field name="measurement_sequence" column_invisible="True"/>
+                                            <field name="measurement_key" column_invisible="True"/>
+                                            <field name="classic_row" column_invisible="True"/>
+                                            <field name="classic_english_label" column_invisible="True"/>
+                                            <field name="classic_urdu_label" column_invisible="True"/>
+                                            <field name="classic_sequence" column_invisible="True"/>
+                                            <field name="measurement_2" column_invisible="True"/>
+                                            <field name="measurement_3" column_invisible="True"/>
+
+                                            <field name="measurement_applicable" column_invisible="True"/>
+
+                                            <field name="unit"/>
+                                            <field name="value_input" widget="gents_inch"/>
+                                            <field name="value" column_invisible="True"/>
+                                            <field name="inch_input" column_invisible="True"/>
+                                            <field name="input_text" column_invisible="True"/>
+                                            <field name="input_unit" column_invisible="True"/>
+                                            <field name="inch_value" column_invisible="True" readonly="1"/>
+                                        </list>
+                                    </field>
+                                </list>
+                            </field>
+                            <separator string="Additional Style Instructions"/>
+                            <field name="suit_details" nolabel="1" placeholder="Enter any special customer requests, fabric details, design preferences, or stitching instructions..."/>
+                        </page>
+                    </notebook>
+
+                    <group string="Order Management History" groups="base.group_system,nx_tailoring_management.group_tailoring_manager" invisible="not reset_log_ids">
+                        <field name="reset_log_ids" nolabel="1" readonly="1">
+                            <list create="0" edit="0" delete="0">
+                                <field name="operation"/>
+                                <field name="previous_state"/>
+                                <field name="administrator_id"/>
+                                <field name="performed_at"/>
+                                <field name="reason"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==========================================
+         TAILORING ORDER SEARCH & FILTER VIEW
+         ========================================== -->
+    <record id="view_tailoring_order_search" model="ir.ui.view">
+        <field name="name">tailoring.order.search</field>
+        <field name="model">tailoring.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Tailoring Orders">
+                <field name="name" string="Order / Customer / Customer ID / Phone"
+                       filter_domain="['|', '|', '|', ('name', 'ilike', self), ('customer_name', 'ilike', self), ('customer_id_code', '=', self), ('customer_phone', 'ilike', self)]"/>
+                <field name="customer_id_code" filter_domain="[('customer_id_code', '=', self)]"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="delivery_date"/>
+
+                <!-- DEADLINE & PAYMENT FILTERS -->
+                <separator/>
+                <filter name="filter_due_today"
+                        string="Due Today"
+                        domain="[('delivery_date', '=', 'today'), ('state', 'not in', ('done', 'delivered'))]"/>
+
+                <filter name="filter_overdue"
+                        string="Overdue Delivery"
+                        domain="[('delivery_date', '&lt;', 'today'), ('state', 'not in', ('done', 'delivered'))]"/>
+
+                <separator/>
+                <filter name="filter_balance_due"
+                        string="Balance Due"
+                        domain="[('remaining_balance', '&gt;', 0)]"/>
+
+                <filter name="filter_paid"
+                        string="Fully Paid"
+                        domain="[('remaining_balance', '&lt;=', 0)]"/>
+
+                <!-- STATUS FILTERS -->
+                <separator/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"
+                        context="{'include_cancelled': True}"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"
+                        context="{'active_test': False, 'include_cancelled': True}"/>
+                <separator/>
+                <filter name="pending"
+                        string="Pending"
+                        domain="[('state', '=', 'pending')]"/>
+
+                <filter name="stitching"
+                        string="In Stitching"
+                        domain="[('state', '=', 'stitching')]"/>
+
+                <filter name="done"
+                        string="Ready / Done"
+                        domain="[('state', '=', 'done')]"/>
+
+                <filter name="delivered"
+                        string="Delivered"
+                        domain="[('state', '=', 'delivered')]"/>
+
+                <!-- GROUP BY FILTERS -->
+                <group>
+                    <filter name="group_by_status"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_by_delivery"
+                            string="Delivery Date"
+                            context="{'group_by': 'delivery_date'}"/>
+
+                    <filter name="group_by_department"
+                            string="Department / Suit Type"
+                            context="{'group_by': 'gender'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

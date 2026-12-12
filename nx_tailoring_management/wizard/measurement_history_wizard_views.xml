@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_measurement_history_wizard_form" model="ir.ui.view">
+        <field name="name">tailoring.measurement.history.wizard.form</field>
+        <field name="model">tailoring.measurement.history.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Previous Customer Measurements" class="nx_measurement_history">
+                <group>
+                    <field name="order_line_id" readonly="1"/>
+                    <field name="source_line_id" readonly="1"/>
+                </group>
+                <div class="alert alert-info" role="status">These are historical values. Apply fills empty measurements only; review and confirm the fit with the customer.</div>
+                <field name="measurement_line_ids" readonly="1">
+                    <list create="0" delete="0">
+                        <field name="measurement_type_id"/>
+                        <field name="measurement_group"/>
+                        <field name="measurement_label"/>
+                        <field name="value_display" string="Size / Value" widget="gents_inch"/>
+                        <field name="value" column_invisible="True"/>
+                        <field name="unit"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply to Empty Measurements" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fabric_brand_list" model="ir.ui.view">
+        <field name="name">tailoring.fabric.brand.list</field>
+        <field name="model">tailoring.fabric.brand</field>
+        <field name="arch" type="xml">
+            <list string="Fabric Brands"><field name="name" string="Fabric Brand"/><field name="gender_suitability"/><field name="aliases" optional="hide"/><field name="active"/></list></field>
+    </record>
+    <record id="view_fabric_brand_form" model="ir.ui.view">
+        <field name="name">tailoring.fabric.brand.form</field>
+        <field name="model">tailoring.fabric.brand</field>
+        <field name="arch" type="xml">
+            <form string="Fabric Brand"><sheet><widget name="web_ribbon" title="Archived" invisible="active"/><group><field name="name" string="Fabric Brand"/><field name="gender_suitability"/><field name="aliases"/><field name="active"/></group></sheet></form></field>
+    </record>
+    <record id="view_fabric_brand_search" model="ir.ui.view">
+        <field name="name">tailoring.fabric.brand.search</field>
+        <field name="model">tailoring.fabric.brand</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Fabric Brand" filter_domain="['|', ('name', 'ilike', self), ('aliases', 'ilike', self)]"/>
+                <field name="gender_suitability"/>
+                <separator/>
+                <filter name="filter_gents" string="Gents" domain="[('gender_suitability', 'in', ['male', 'both'])]"/>
+                <filter name="filter_ladies" string="Ladies" domain="[('gender_suitability', 'in', ['female', 'both'])]"/>
+                <filter name="filter_both" string="Both" domain="[('gender_suitability', '=', 'both')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_gender_suitability" string="Gender Suitability" context="{'group_by': 'gender_suitability'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_fabric_brand" model="ir.actions.act_window">
+        <field name="name">Fabric Brands</field><field name="res_model">tailoring.fabric.brand</field><field name="view_mode">list,form</field><field name="search_view_id" ref="view_fabric_brand_search"/>
+    </record>
+    <menuitem id="menu_fabric_brands" name="Fabric Brands" parent="menu_tailoring_config" action="action_fabric_brand" sequence="39"/>
+</odoo>

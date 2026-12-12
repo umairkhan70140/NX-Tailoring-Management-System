@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tailoring_style_option_list" model="ir.ui.view">
+        <field name="name">tailoring.style.option.list</field>
+        <field name="model">tailoring.style.option</field>
+        <field name="arch" type="xml">
+            <list string="Style Options">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="name_urdu" optional="show"/>
+                <field name="garment_type_ids" widget="many2many_tags"/>
+                <field name="gender"/>
+                <field name="default_choice_id"/>
+                <field name="required"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_tailoring_style_option_form" model="ir.ui.view">
+        <field name="name">tailoring.style.option.form</field>
+        <field name="model">tailoring.style.option</field>
+        <field name="arch" type="xml">
+            <form string="Style Question">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" invisible="active"/>
+                    <field name="reference_image" widget="image" class="oe_avatar float-end" options="{'size': [110, 110]}"/>
+                    <group>
+                        <group string="Basic Information">
+                            <field name="name"/>
+                            <field name="name_urdu" placeholder="اردو سوال"/>
+                            <field name="garment_type_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="gender"/>
+                        </group>
+                        <group string="Settings &amp; Default">
+                            <field name="sequence"/>
+                            <field name="required"/>
+                            <field name="active"/>
+                            <field name="default_choice_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group string="Description / Guidance">
+                        <field name="description" placeholder="Optional notes or instructions for this style category..."/>
+                    </group>
+                    <div class="alert alert-info" role="status">Defaults initialize unanswered questions. Existing order answers retain their saved labels and choices. Archive used questions or choices instead of deleting them.</div>
+                    <field name="choice_ids" context="{'active_test': False, 'default_option_id': id}">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="reference_image" widget="image" options="{'size': [36, 36]}" optional="show"/>
+                            <field name="name"/>
+                            <field name="name_urdu" placeholder="اردو انتخاب"/>
+                            <field name="description" optional="hide"/>
+                            <field name="active"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tailoring_style_choice_form" model="ir.ui.view">
+        <field name="name">tailoring.style.choice.form</field>
+        <field name="model">tailoring.style.choice</field>
+        <field name="arch" type="xml">
+            <form string="Style Choice">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" invisible="active"/>
+                    <field name="reference_image" widget="image" class="oe_avatar float-end" options="{'size': [120, 120]}"/>
+                    <group>
+                        <group string="Basic Information">
+                            <field name="name"/>
+                            <field name="name_urdu" placeholder="اردو انتخاب"/>
+                            <field name="option_id" readonly="context.get('default_option_id')"/>
+                        </group>
+                        <group string="Settings">
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Description / Styling Details">
+                        <field name="description" placeholder="Optional styling notes or details for this choice..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tailoring_style_option_search" model="ir.ui.view">
+        <field name="name">tailoring.style.option.search</field>
+        <field name="model">tailoring.style.option</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="garment_type_ids"/>
+                <filter name="gents" string="Gents" domain="[('gender', 'in', ['gents', 'both'])]"/>
+                <filter name="ladies" string="Ladies" domain="[('gender', 'in', ['ladies', 'both'])]"/>
+                <filter name="ghagra" string="Ghagra" domain="[('garment_type_ids.name', 'ilike', 'Ghagra')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_garment" string="Garment Type" context="{'group_by': 'garment_type_ids'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_tailoring_style_option" model="ir.actions.act_window">
+        <field name="name">Style Options</field>
+        <field name="res_model">tailoring.style.option</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tailoring_style_option_search"/>
+    </record>
+    <menuitem id="menu_tailoring_style_options" name="Style Options" parent="menu_tailoring_config"
+              action="action_tailoring_style_option" groups="nx_tailoring_management.group_tailoring_manager" sequence="30"/>
+</odoo>

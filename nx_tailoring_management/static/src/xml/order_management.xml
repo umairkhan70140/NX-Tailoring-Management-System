@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.StitchingReadinessDialog">
+        <Dialog size="'md'" title="props.title || 'Order Not Ready for Stitching'" contentClass="'nx_stitching_readiness_modal'">
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-outline-secondary" t-on-click="props.close">
+                    Cancel
+                </button>
+                <button t-if="props.confirmLabel" type="button" class="btn btn-primary" t-on-click="() => this.onConfirm()">
+                    <i t-if="props.confirmIcon" t-attf-class="fa #{props.confirmIcon} me-1" aria-hidden="true"/>
+                    <t t-esc="props.confirmLabel"/>
+                </button>
+            </t>
+
+            <div class="nx_stitching_readiness_dialog p-2">
+                <!-- Status Table -->
+                <table class="table table-bordered align-middle mb-3 nx_stitching_status_table">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="py-2 px-3" style="width: 60%; font-size: 0.95rem;">Requirement</th>
+                            <th class="py-2 px-3 text-center" style="width: 40%; font-size: 0.95rem;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="props.requirements" t-as="req" t-key="req.name">
+                            <td class="py-2 px-3 fw-medium">
+                                <i t-attf-class="fa #{req.icon} me-2 text-muted" aria-hidden="true"/>
+                                <t t-esc="req.label"/>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                                <span t-if="req.status === 'complete'" class="badge bg-success text-white px-2 py-1">
+                                    <i class="fa fa-check me-1" aria-hidden="true"/>Complete
+                                </span>
+                                <span t-elif="req.status === 'missing'" class="badge bg-danger text-white px-2 py-1">
+                                    <i class="fa fa-times me-1" aria-hidden="true"/>Missing
+                                </span>
+                                <span t-elif="req.status === 'incomplete'" class="badge bg-danger text-white px-2 py-1">
+                                    <i class="fa fa-times me-1" aria-hidden="true"/>Incomplete
+                                </span>
+                                <span t-else="" class="badge bg-warning text-dark px-2 py-1">
+                                    <i class="fa fa-clock-o me-1" aria-hidden="true"/>Pending
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Message Alert -->
+                <div class="alert alert-warning d-flex align-items-center mb-3 py-2 px-3" role="alert">
+                    <i class="fa fa-exclamation-triangle fa-lg me-2 text-warning" aria-hidden="true"/>
+                    <div class="small fw-medium"><t t-esc="props.message"/></div>
+                </div>
+
+                <!-- Specific Issues List -->
+                <div t-if="props.issues &amp;&amp; props.issues.length" class="nx_stitching_issues border rounded p-2 bg-light">
+                    <div class="small fw-semibold text-secondary mb-1">
+                        <i class="fa fa-info-circle me-1" aria-hidden="true"/>Action required:
+                    </div>
+                    <ul class="mb-0 ps-3 small text-danger">
+                        <li t-foreach="props.issues" t-as="issue" t-key="issue_index">
+                            <t t-esc="issue"/>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+</templates>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.GarmentQuantity">
+        <IntegerField t-if="props.readonly" t-props="props"/>
+        <div t-else="" class="d-flex align-items-center gap-1 nx_garment_quantity" style="min-width: 0;">
+            <select class="o_input flex-grow-1" t-att-id="isCustom ? undefined : props.id"
+                    aria-label="Garment quantity" t-on-change="select" style="min-width: 0;">
+                <option t-foreach="choices" t-as="preset" t-key="preset" t-att-value="preset"
+                        t-att-selected="selection === preset + ''"><t t-esc="preset"/></option>
+                <option value="custom" t-att-selected="selection === 'custom'">Custom…</option>
+            </select>
+            <div t-if="isCustom" class="flex-grow-1" style="min-width: 3rem;">
+                <IntegerField t-props="props"/>
+            </div>
+        </div>
+    </t>
+</templates>

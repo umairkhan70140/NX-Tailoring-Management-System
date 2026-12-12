@@ -1,0 +1,73 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="garment_rate_form" model="ir.ui.view">
+    <field name="name">garment_rate_form</field>
+    <field name="model">nx.commission.rate.rule</field>
+    <field name="inherit_id" ref="nx_sales_commission_management.rate_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='operation']" position="after">
+        <field name="workshop_cutter_id" groups="nx_sales_commission_management.group_integration_manager"
+               readonly="1" invisible="not workshop_cutter_id"/>
+        <field name="workshop_tailor_id" groups="nx_sales_commission_management.group_integration_manager"
+               readonly="1" invisible="not workshop_tailor_id"/>
+        <field name="workshop_garment_category" groups="nx_sales_commission_management.group_integration_manager"
+               invisible="not garment_type_id and not context.get('nx_workshop_garment_rates')"
+               readonly="state == 'approved' or previous_version_id"/>
+        <field name="garment_type_id" string="Garment Type" groups="nx_sales_commission_management.group_integration_manager"
+               domain="[('active', '=', True)] + ([('gender', 'in', [workshop_garment_category, 'both'])] if workshop_garment_category in ('gents', 'ladies') else [])"
+               options="{'no_create': True, 'no_open': True}"
+               readonly="state == 'approved' or previous_version_id" required="context.get('nx_workshop_garment_rates')"/>
+      </xpath>
+      <xpath expr="//field[@name='company_id']" position="attributes">
+        <attribute name="readonly" add="context.get('nx_workshop_garment_rates')" separator=" or "/>
+        <attribute name="force_save">1</attribute>
+      </xpath>
+      <xpath expr="//field[@name='operation']" position="attributes">
+        <attribute name="readonly" add="context.get('nx_workshop_garment_rates')" separator=" or "/>
+        <attribute name="force_save">1</attribute>
+      </xpath>
+      <xpath expr="//field[@name='worker_id']" position="attributes">
+        <attribute name="readonly" add="context.get('nx_workshop_garment_rates')" separator=" or "/>
+        <attribute name="force_save">1</attribute>
+      </xpath>
+      <xpath expr="//field[@name='method']" position="attributes">
+        <attribute name="readonly" add="context.get('nx_workshop_garment_rates')" separator=" or "/>
+        <attribute name="force_save">1</attribute>
+      </xpath>
+      <xpath expr="//field[@name='currency_id']" position="attributes">
+        <attribute name="readonly" add="context.get('nx_workshop_garment_rates')" separator=" or "/>
+        <attribute name="force_save">1</attribute>
+      </xpath>
+      <xpath expr="//field[@name='basis']" position="attributes">
+        <attribute name="readonly" add="context.get('nx_workshop_garment_rates')" separator=" or "/>
+        <attribute name="force_save">1</attribute>
+      </xpath>
+      <xpath expr="//field[@name='product_id']" position="attributes">
+        <attribute name="invisible">context.get('nx_workshop_garment_rates')</attribute>
+      </xpath>
+      <xpath expr="//field[@name='category_id']" position="attributes">
+        <attribute name="invisible">context.get('nx_workshop_garment_rates')</attribute>
+      </xpath>
+    </field>
+  </record>
+  <record id="garment_rate_list" model="ir.ui.view">
+    <field name="name">garment_rate_list</field>
+    <field name="model">nx.commission.rate.rule</field>
+    <field name="inherit_id" ref="nx_sales_commission_management.rate_list"/>
+    <field name="arch" type="xml">
+      <field name="operation" position="after">
+        <field name="garment_type_id" optional="show" groups="nx_sales_commission_management.group_integration_manager"/>
+      </field>
+    </field>
+  </record>
+  <record id="garment_rate_search" model="ir.ui.view">
+    <field name="name">garment_rate_search</field>
+    <field name="model">nx.commission.rate.rule</field>
+    <field name="inherit_id" ref="nx_sales_commission_management.rate_search"/>
+    <field name="arch" type="xml">
+      <field name="name" position="after">
+        <field name="garment_type_id" groups="nx_sales_commission_management.group_integration_manager"/>
+      </field>
+    </field>
+  </record>
+</odoo>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+<record id="group_integration_manager" model="res.groups"><field name="name">Tailoring Cost Manager</field><field name="privilege_id" ref="nx_sales_commission_management.privilege_commission"/><field name="sequence">45</field><field name="implied_ids" eval="[(4, ref('nx_sales_commission_management.group_manager')), (4, ref('nx_tailoring_management.group_tailoring_user'))]"/></record>
+<record id="nx_sales_commission_management.group_owner" model="res.groups"><field name="implied_ids" eval="[(4, ref('group_integration_manager'))]"/></record>
+<record id="rule_assignment_company" model="ir.rule"><field name="name">Tailoring estimates: allowed companies</field><field name="model_id" ref="model_nx_tailoring_work_assignment"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_worker_link_company" model="ir.rule"><field name="name">Tailoring worker mappings: allowed companies</field><field name="model_id" ref="model_nx_tailoring_worker_link"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+</odoo>

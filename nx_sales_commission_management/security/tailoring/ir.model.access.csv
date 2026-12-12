@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_worker_link_manager,Tailoring worker mappings,model_nx_tailoring_worker_link,group_integration_manager,1,1,1,1
+access_assignment_manager,Tailoring labor estimates,model_nx_tailoring_work_assignment,group_integration_manager,1,1,1,1
+access_earning_review_manager,Earning review manager,model_nx_tailoring_earning_review,group_integration_manager,1,1,1,0

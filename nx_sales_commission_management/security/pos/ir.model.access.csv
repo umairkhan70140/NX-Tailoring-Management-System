@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_review_manager,POS commission reviews,model_nx_pos_commission_review,nx_sales_commission_management.group_manager,1,1,1,0

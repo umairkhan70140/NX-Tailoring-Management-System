@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Tailor List View -->
+    <record id="view_tailoring_tailor_list" model="ir.ui.view">
+        <field name="name">tailoring.tailor.list</field>
+        <field name="model">tailoring.tailor</field>
+        <field name="arch" type="xml">
+            <list string="Tailors">
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="specialization"/>
+                <field name="is_default" widget="boolean_toggle"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Tailor Form View -->
+    <record id="view_tailoring_tailor_form" model="ir.ui.view">
+        <field name="name">tailoring.tailor.form</field>
+        <field name="model">tailoring.tailor</field>
+        <field name="arch" type="xml">
+            <form string="Tailor">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group string="Personal Information">
+                            <field name="name" placeholder="Tailor Name"/>
+                            <field name="phone" widget="phone"/>
+                        </group>
+                        <group string="Professional Details">
+                            <field name="specialization"/>
+                            <field name="is_default"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notes" name="page_notes">
+                            <field name="notes" placeholder="Notes regarding skills, commission rate, availability..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tailor Search View -->
+    <record id="view_tailoring_tailor_search" model="ir.ui.view">
+        <field name="name">tailoring.tailor.search</field>
+        <field name="model">tailoring.tailor</field>
+        <field name="arch" type="xml">
+            <search string="Search Tailors">
+                <field name="name"/>
+                <field name="phone"/>
+                <filter name="filter_gents" string="Gents Specialists" domain="[('specialization', 'in', ('gents', 'both'))]"/>
+                <filter name="filter_ladies" string="Ladies Specialists" domain="[('specialization', 'in', ('ladies', 'both'))]"/>
+                <separator/>
+                <filter name="filter_default" string="Default Tailor" domain="[('is_default', '=', True)]"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_specialization" string="Specialization" context="{'group_by': 'specialization'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,366 @@
+// Tailoring Order presentation only. All widgets and actions remain native Odoo.
+.nx_tailoring_order {
+    --nx-gold: #B87D18;
+    --nx-purple: var(--nx-gold);
+    --nx-header-border: #E5D9C2;
+    color: #2D241A;
+
+    .o_form_renderer { max-width: none; }
+    .o_form_sheet_bg {
+        padding: 6px 18px 8px !important;
+        max-width: none;
+        min-width: 0;
+        flex: 1 1 0;
+        background: #FBF9F4;
+    }
+    .o_form_sheet {
+        width: 100%; max-width: none;
+        padding: 0; margin: 0; border: 0; box-shadow: none;
+        background: transparent;
+    }
+    .o_form_statusbar {
+        padding: 4px 0 !important;
+        border: 0; background: #FBF9F4;
+        .o_statusbar_buttons { gap: 6px; padding: 0; flex-wrap: wrap; }
+        .o_statusbar_buttons > .btn {
+            min-height: 34px; padding: 6px 12px; margin: 0;
+            border: 1px solid var(--nx-header-border); border-radius: 7px;
+            background: linear-gradient(#FFFFFF, #FAF5EA); color: #2D241A;
+            box-shadow: 0 2px 3px rgba(74, 50, 30, 0.08); font-size: 13px; font-weight: 600;
+            &.btn-primary {
+                background: linear-gradient(110deg, #D49B28, #B87D18);
+                border-color: #B87D18;
+                color: #fff;
+                &:hover { background: linear-gradient(110deg, #C58E20, #A86E12); border-color: #A86E12; }
+            }
+            &:hover { filter: brightness(.97); }
+            &:focus-visible { outline: 2px solid var(--nx-gold); outline-offset: 2px; }
+        }
+    }
+    .nx_order_hero {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+        gap: 12px; padding: 11px 16px; margin-bottom: 9px;
+        border: 1px solid var(--nx-header-border); border-radius: 11px;
+        background: linear-gradient(110deg, #FDFCF9, #F7F1E3);
+        position: relative; isolation: isolate;
+        &::before { content: ''; position: absolute; left: -3px; top: 14px; bottom: 14px; width: 5px; border-radius: 4px; background: linear-gradient(180deg, #D49B28, #B87D18); }
+        &::after {
+            content: ''; position: absolute; inset: 0; z-index: 0;
+            background: url('/nx_tailoring_management/static/src/img/order_header_measuring_tape.png') center / clamp(160px, 24vw, 280px) auto no-repeat;
+            opacity: .14; mix-blend-mode: multiply; border-radius: inherit;
+            pointer-events: none;
+        }
+        > * { position: relative; z-index: 1; }
+    }
+    .nx_order_identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .nx_order_emblem { display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 46px; border-radius: 10px; background: linear-gradient(135deg, #FDF4DE 0%, #F5E2B3 100%); border: 1px solid #DFC488; color: #8F5B0C; font-size: 25px; box-shadow: 0 2px 6px rgba(184, 125, 24, 0.18); }
+    .nx_order_hero .oe_title {
+        margin: 0; min-width: 0;
+        .o_form_label { display: block; font-size: 13px; font-weight: 500; line-height: 1.3; color: #4A3A2A; }
+        h1 { margin: 2px 0 0; min-height: 0; font-size: 28px; line-height: 1.1; font-weight: 750; color: #2D241A; }
+        h1 .o_field_widget { margin: 0; line-height: inherit; }
+    }
+    .nx_order_hero .o_field_statusbar {
+        margin: 0; width: auto; max-width: 100%;
+        .o_statusbar_status { flex-wrap: wrap; gap: 0; }
+        .o_arrow_button { min-width: 100px; min-height: 34px; padding-top: 5px; padding-bottom: 5px; color: #2D241A; background: #F3EBDC; border-color: #E2D5BD; font-size: 13px; }
+        .o_statusbar_status .o_arrow_button { min-width: clamp(65px, 7vw, 120px); opacity: 1; }
+        .o_arrow_button_current { --o-statusbar-background-active: #B87D18; background: linear-gradient(110deg, #D49B28, #B87D18); color: #fff; }
+    }
+    .nx_order_overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; align-items: stretch; }
+    .nx_customer_details, .nx_order_schedule, .nx_finance_card, .nx_payment_card {
+        min-width: 0; border: 1px solid var(--nx-header-border); border-radius: 11px;
+        background: linear-gradient(120deg, #FFFFFF, #FAF7F0); box-shadow: 0 2px 3px rgba(74, 50, 30, 0.05);
+    }
+    .nx_customer_details, .nx_finance_card, .nx_payment_card {
+        padding: 0 12px 10px; margin: 0; align-content: start; grid-template-rows: none; grid-auto-rows: min-content;
+        grid-template-columns: 175px minmax(0, 1fr); gap: 0 10px;
+        .o_horizontal_separator {
+            width: calc(100% + 24px); margin: 0 -12px 4px !important; padding: 5px 12px; line-height: 20px;
+            border-radius: 10px 10px 0 0; border: 0; background: linear-gradient(100deg, #FBF2DC, #F6E7C4);
+            color: #734B12; font-size: 16px; font-weight: 700; text-transform: none !important;
+            &::before { font-family: FontAwesome; margin-right: 12px; font-weight: 400; content: '\f007'; }
+        }
+        .o_wrap_label { align-self: center; padding-bottom: 0; }
+        .o_form_label { font-size: 14px; font-weight: 500; color: #2D241A; }
+        .o_cell { padding-top: 0; padding-bottom: 2px; min-width: 0; }
+        .o_field_widget { margin-bottom: 0; min-height: 24px; font-size: 14px; }
+        input { padding-top: 2px; padding-bottom: 2px; }
+    }
+    .nx_department {
+        .o_radio_item {
+            margin: 0 6px 0 0; padding: 0; border: 1px solid #E2D5BD; border-radius: 6px; background: linear-gradient(#FFFFFF, #FAF6ED);
+            &:has(input:checked) { border-color: #C68A1E; background: #F8EED6; color: #734B12; }
+            &:focus-within { outline: 2px solid var(--nx-gold); outline-offset: 2px; }
+            .form-check-label { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 82px; padding: 5px 9px; font-size: 13px; line-height: 20px; }
+            .form-check-label::before { content: '\f007'; font-family: FontAwesome; }
+            &:has(input:checked) .form-check-label::before { content: '\f192'; }
+        }
+    }
+    .nx_order_schedule > .o_horizontal_separator {
+        padding: 5px 12px; margin: 0 0 5px !important; line-height: 20px; border: 0; border-radius: 10px 10px 0 0;
+        background: linear-gradient(100deg, #FBF2DC, #F6E7C4); color: #734B12; font-size: 16px; font-weight: 700; text-transform: none !important;
+    }
+    .nx_schedule_content { padding: 0 12px 10px; }
+    .nx_schedule_dates {
+        margin: 0; grid-template-columns: 160px minmax(0, 1fr); gap: 0 10px;
+        .o_form_label { color: #2D241A; font-size: 14px; font-weight: 500; }
+        .o_cell { padding: 0 0 3px; align-self: center; min-width: 0; }
+        .o_field_widget { margin-bottom: 0; width: 100%; }
+        .o_field_nx_full_date { position: relative; max-width: 410px; }
+        .o_field_nx_full_date .o_input { min-height: 34px; border: 1px solid #E2D5BD; border-radius: 6px; padding: 5px 30px 5px 10px; font-size: 14px; box-shadow: 0 1px 2px rgba(45, 36, 26, 0.08); background: #fff; }
+        .o_field_nx_full_date::after { content: '\f133'; font-family: FontAwesome; position: absolute; right: 10px; top: 6px; pointer-events: none; }
+    }
+    // Target only the main notebook, leaving embedded measurement/style tabs alone.
+    .o_form_sheet > .alert { padding: 5px 10px; margin-bottom: 4px; font-size: 13px; line-height: 18px; }
+    .o_form_sheet > .o_notebook { margin-top: 2px; }
+    .o_form_sheet > .o_notebook > .o_notebook_headers { margin-left: 0; margin-right: 0; }
+    .o_form_sheet > .o_notebook > .o_notebook_content > .tab-pane { padding: 4px 0 !important; }
+    .o_form_sheet > .o_notebook > .o_notebook_headers .nav-tabs { border-color: #E5D9C2; gap: 8px; }
+    .o_form_sheet > .o_notebook > .o_notebook_headers .nav-link {
+        padding: 7px 13px; border: 1px solid transparent; border-bottom: 3px solid transparent; border-radius: 9px 9px 0 0;
+        font-size: 14px; color: #2D241A;
+        &.active { border-color: #E2D5BD; border-bottom: 3px solid var(--nx-gold); color: #8F5B0C; background: #FDFBF7; }
+        &[name='fabric_details_page']::before { content: '\f1b2\00a0\00a0'; font-family: FontAwesome; }
+    }
+    .nx_garment_lines_header {
+        padding: 6px 12px; border-color: var(--nx-header-border); border-radius: 11px 11px 0 0;
+        background: linear-gradient(100deg, #FBF2DC, #F6E7C4);
+        .nx_header_left .nx_header_title { font-size: 16px; color: #734B12; }
+        .nx_header_left .nx_header_icon { font-size: 17px; color: #734B12; }
+        .nx_header_right { gap: 4px; font-size: 13px; }
+        .o_field_badge { margin: 0; }
+        .badge { border: 1px solid #E2D5BD; background: #FAF3E0; color: #734B12; padding: 5px 12px; border-radius: 20px; }
+    }
+    .nx_garment_order_lines_field {
+        margin-bottom: 0 !important;
+        .o_list_renderer { margin-bottom: 0; border-color: var(--nx-header-border); border-radius: 0 0 11px 11px; box-shadow: 0 2px 4px rgba(74, 50, 30, 0.06); }
+        table.o_list_table {
+            border-spacing: 4px 3px !important;
+            thead th { padding: 5px 6px; font-size: 13px; background: #FAF6ED; color: #2D241A; }
+            tbody tr.o_data_row { height: 36px !important; }
+            tbody tr.o_data_row td:not(.o_list_record_remove) { height: 34px !important; padding: 4px 8px !important; font-size: 14px; }
+            tbody tr.o_data_row td.o_list_many2one {
+                position: relative;
+                padding-right: 24px !important;
+                &::after { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); float: none; }
+            }
+            tbody tr.o_data_row td[data-name='garment_type_id'] { width: 27% !important; }
+            tbody tr.o_data_row td[data-name='tailor_id'] { width: 24% !important; }
+            thead th[data-name='garment_type_id'] { width: 27% !important; }
+            thead th[data-name='tailor_id'] { width: 24% !important; }
+            tbody tr td.o_field_x2many_list_row_add { padding: 3px 6px !important; }
+            tbody tr td.o_field_x2many_list_row_add a {
+                padding: 5px 10px !important; min-height: 32px;
+                border: 1px solid #C68A1E; border-radius: 7px; background: #fff; color: #8F5B0C;
+                font-size: 13px !important; line-height: 18px; font-weight: 600;
+                &:hover { background: #FAF4E6; }
+            }
+        }
+    }
+    .nx_payment_cards {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px; margin: 6px 0 0; padding: 0; border: 0; align-items: stretch !important;
+        > .o_inner_group { width: auto; max-width: none; margin: 0; align-content: start; }
+        .nx_finance_card .o_horizontal_separator::before { content: '\f1c0'; }
+        .nx_payment_card .o_horizontal_separator::before { content: '\f09d'; }
+        .nx_finance_card .o_cell:has([name='remaining_balance']),
+        .nx_finance_card .o_wrap_label:has(label[for^='remaining_balance']) { background: #F8EED6; padding-top: 3px; padding-bottom: 3px; border-radius: 5px; font-weight: 700; }
+        .nx_finance_card .o_wrap_label:has(label[for^='remaining_balance']) {
+            margin-right: -10px; padding-left: 8px; border-radius: 5px 0 0 5px;
+            label { font-weight: 700; color: #734B12; }
+        }
+        .nx_finance_card .o_field_widget { text-align: right; }
+        .nx_finance_card .o_field_widget input { text-align: right; }
+        .nx_payment_card a { color: #9E6710; overflow-wrap: anywhere; }
+        .nx_payment_card .badge { padding: 5px 12px; border-radius: 20px; color: #382B1B; background: #F0E5D0; }
+    }
+    @media (max-width: 1199px) {
+        .nx_customer_details, .nx_finance_card, .nx_payment_card { grid-template-columns: 150px minmax(0, 1fr); }
+        .nx_schedule_dates { grid-template-columns: 125px minmax(0, 1fr); }
+        .nx_department .o_radio_item .form-check-label { min-width: 65px; padding: 5px 7px; }
+    }
+    @media (max-width: 767px) {
+        .o_form_sheet_bg { padding: 8px !important; }
+        .o_form_statusbar { padding: 8px !important; }
+        .nx_order_hero { padding: 12px; }
+        .nx_order_hero .oe_title h1 { font-size: 28px; }
+        .nx_order_emblem { width: 44px; height: 44px; flex-basis: 44px; font-size: 24px; }
+        .nx_order_hero .o_field_statusbar { width: 100%; }
+        .nx_order_hero .o_field_statusbar .o_arrow_button { min-width: 65px; font-size: 12px; }
+        .nx_order_overview { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+        .nx_payment_cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+        .nx_schedule_content { padding: 0 14px 10px; }
+        .nx_customer_details, .nx_finance_card, .nx_payment_card { grid-template-columns: 135px minmax(0, 1fr); }
+        .nx_schedule_dates { grid-template-columns: 125px minmax(0, 1fr); }
+        .o_form_sheet > .o_notebook > .o_notebook_headers .nav-link { padding: 8px 10px; font-size: 13px; }
+    }
+}
+
+// Premium Golden & Warm Bronze gradient navbar across Tailoring Management
+.o_web_client:has(
+    .nx_tailoring_order,
+    .nx_tailoring_order_list,
+    .nx_tailoring_kanban,
+    .nx_customer_profile,
+    .nx_customer_history,
+    .nx-fabric-panel,
+    .nx-fabric-component-form,
+    .nx_style_editor,
+    .nx_measurement_panel,
+    [data-model^="tailoring."],
+    [data-menu-xmlid*="tailoring"]
+) .o_main_navbar,
+.o_main_navbar:has(.nx_customer_id_search),
+.o_main_navbar:has([data-menu-xmlid*="tailoring"]),
+.o_main_navbar:has([data-section*="tailoring"]) {
+    --NavBar-entry-color: #ffffff;
+    --NavBar-brand-color: #ffffff;
+    --NavBar-entry-backgroundColor: transparent;
+    --NavBar-entry-backgroundColor--hover: rgba(255, 255, 255, 0.16);
+    --NavBar-entry-backgroundColor--focus: rgba(255, 255, 255, 0.16);
+    --NavBar-entry-backgroundColor--active: rgba(255, 215, 100, 0.25);
+    --NavBar-entry-color--active: #FFE8A3;
+    background: linear-gradient(110deg, #2D1606 0%, #4E2E0F 14%, #7E4F18 30%, #B88226 48%, #D4A23A 55%, #B37D22 66%, #683E12 84%, #331C07 100%) !important;
+    border-bottom: 2px solid #C8963E !important;
+    box-shadow: 0 3px 12px rgba(35, 18, 5, 0.35), inset 0 1px 0 rgba(255, 235, 160, 0.38) !important;
+    color: #ffffff !important;
+
+    .o_menu_brand {
+        font-weight: 750 !important;
+        color: #ffffff !important;
+        text-shadow: 0 1px 3px rgba(20, 10, 3, 0.9) !important;
+        letter-spacing: 0.2px;
+    }
+
+    .o_menu_toggle,
+    .o_menu_sections > .o_nav_entry,
+    .o_menu_sections > .dropdown-toggle,
+    .o_menu_sections > .o-dropdown > .dropdown-toggle,
+    .o_menu_systray .o_nav_entry,
+    .o_menu_systray i,
+    .o_menu_systray button {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        text-shadow: 0 1px 2px rgba(20, 10, 4, 0.85) !important;
+    }
+
+    .o_menu_sections button:hover,
+    .o_menu_toggle:hover,
+    .o_menu_sections > .o_nav_entry:hover,
+    .o_menu_sections > .dropdown-toggle:hover {
+        background: rgba(255, 255, 255, 0.16) !important;
+        color: #FFF9E6 !important;
+    }
+
+    .o_menu_sections > .o_nav_entry.active,
+    .o_menu_sections > .dropdown-toggle.active {
+        background: rgba(255, 215, 100, 0.25) !important;
+        color: #FFE699 !important;
+        border-bottom: 2px solid #FFD966 !important;
+    }
+
+    .dropdown-menu {
+        background: #FAF7F0 !important;
+        border: 1px solid #E5D9C2 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 8px 24px rgba(45, 25, 10, 0.2) !important;
+        padding: 6px !important;
+
+        .dropdown-item {
+            color: #2D241A !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            border-radius: 6px !important;
+            padding: 6px 12px !important;
+            text-shadow: none !important;
+
+            &:hover, &:focus, &.active {
+                background: linear-gradient(110deg, #FBF2DC, #F6E7C4) !important;
+                color: #734B12 !important;
+                font-weight: 600 !important;
+            }
+        }
+    }
+}
+
+.o_web_client:has(
+    .nx_tailoring_order,
+    .nx_tailoring_order_list,
+    .nx_tailoring_kanban,
+    .nx_customer_profile,
+    .nx_customer_history,
+    [data-model^="tailoring."]
+) {
+    .o_control_panel {
+        padding: 4px 18px !important;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E8DEC8;
+        .breadcrumb a, .breadcrumb-item a, .o_back_button {
+            color: #8F5B0C !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+            &:hover { color: #B87D18 !important; }
+        }
+        .oe_stat_button {
+            border: 1px solid #D8C3A0;
+            border-radius: 7px;
+            background: #fff;
+            &:hover { background: #FAF5EA; border-color: #B87D18; }
+        }
+        .oe_stat_button .o_stat_info { display: flex; flex-direction: row; align-items: center; gap: 5px; }
+        .btn-primary {
+            background: linear-gradient(110deg, #D49B28, #B87D18) !important;
+            border-color: #B87D18 !important;
+            color: #fff !important;
+            text-shadow: 0 1px 2px rgba(60, 35, 10, 0.4) !important;
+            box-shadow: 0 2px 6px rgba(184, 125, 24, 0.3) !important;
+            &:hover {
+                background: linear-gradient(110deg, #C58E20, #A86E12) !important;
+                border-color: #A86E12 !important;
+                box-shadow: 0 3px 8px rgba(184, 125, 24, 0.4) !important;
+            }
+        }
+        .btn-secondary {
+            background: linear-gradient(#FFFFFF, #FAF5EA) !important;
+            border-color: #E2D5BD !important;
+            color: #2D241A !important;
+            &:hover {
+                background: #F3EBDC !important;
+                border-color: #D8C3A0 !important;
+            }
+        }
+        @media (min-width: 992px) {
+            .o_control_panel_actions { width: auto !important; justify-content: flex-end !important; }
+            .o_control_panel_navigation { flex: 0 0 auto !important; }
+        }
+    }
+}
+
+// Generic golden theme styling for tailoring views (Garment types, Cutters, Tailors, Measurements, Settings, Wizards)
+:is(.o_form_view, .o_list_view, .o_kanban_view):has([data-model^="tailoring."]),
+.o_action_manager:has([data-model^="tailoring."]) {
+    .btn-primary {
+        background: linear-gradient(110deg, #D49B28, #B87D18);
+        border-color: #B87D18;
+        color: #fff;
+        &:hover {
+            background: linear-gradient(110deg, #C58E20, #A86E12);
+            border-color: #A86E12;
+        }
+    }
+    .btn-outline-primary {
+        color: #8F5B0C;
+        border-color: #D8A93E;
+        background: #fff;
+        &:hover {
+            background: #FAF4E6;
+            color: #734B12;
+            border-color: #B87D18;
+        }
+    }
+    .nav-tabs .nav-link.active {
+        border-bottom: 3px solid #C68A1E;
+        color: #8F5B0C;
+    }
+}

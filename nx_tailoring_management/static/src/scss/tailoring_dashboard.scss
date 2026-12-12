@@ -1,0 +1,1291 @@
+// Scoped strictly to NX Tailoring Management Dashboard
+.o_action_manager:has(> .nx_dashboard_action) {
+    min-height: 0;
+}
+
+.nx_dashboard_action {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.nx_dashboard_page {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    height: 100%;
+    width: 100%;
+    background: #faf5ec;
+    padding: 16px 20px 28px;
+    color: #2d241a;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+
+    .nx_dashboard_container {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        flex-shrink: 0;
+        margin: 0 auto;
+    }
+
+    // Welcome Section
+    .nx_welcome_row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+
+    .nx_welcome_left {
+        display: flex;
+        align-items: stretch;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .nx_welcome_accent {
+        width: 3.5px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, #b5be4a 0%, #9ca63b 100%);
+        flex-shrink: 0;
+        margin: 2px 0;
+    }
+
+    .nx_welcome_text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .nx_welcome_title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #3d2614;
+        letter-spacing: -0.01em;
+    }
+
+    .nx_welcome_subtitle {
+        margin: 3px 0 0;
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.3;
+        color: #6d5c4e;
+    }
+
+    .nx_welcome_controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .nx_date_pill,
+    .nx_period_btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 12px;
+        background: #ffffff;
+        border: 1px solid #e6dac6;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #3d2614;
+        box-shadow: 0 1px 3px rgba(61, 38, 20, 0.05);
+        white-space: nowrap;
+    }
+
+    .nx_control_icon {
+        width: 15px;
+        height: 15px;
+        color: #8f6b3a;
+        flex-shrink: 0;
+    }
+
+    .nx_period_dropdown {
+        position: relative;
+    }
+
+    .nx_period_btn {
+        cursor: pointer;
+        gap: 10px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &:hover,
+        &[aria-expanded="true"] {
+            border-color: #c9a462;
+            box-shadow: 0 2px 6px rgba(61, 38, 20, 0.08);
+        }
+    }
+
+    .nx_chevron_icon {
+        width: 13px;
+        height: 13px;
+        color: #6d5c4e;
+        flex-shrink: 0;
+    }
+
+    .nx_period_menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 150px;
+        background: #ffffff;
+        border: 1px solid #e6dac6;
+        border-radius: 9px;
+        box-shadow: 0 8px 22px rgba(45, 36, 26, 0.14);
+        padding: 5px;
+        z-index: 1020;
+    }
+
+    .nx_period_option {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 7px 10px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #3d2614;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: #faf3e4;
+        }
+
+        &.is-selected {
+            background: #f5e6c8;
+            font-weight: 600;
+            color: #7c4d0f;
+        }
+    }
+
+    // 8 KPI Cards Grid (Single Horizontal Row on Desktop)
+    .nx_kpi_grid {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 10px;
+        transition: opacity 0.15s ease;
+
+        &.is-loading {
+            opacity: 0.7;
+        }
+    }
+
+    .nx_kpi_card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+        padding: 11px 11px 10px;
+        background: #ffffff;
+        border: 1px solid #eae0cf;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(61, 38, 20, 0.04);
+        text-align: left;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+        &:hover {
+            transform: translateY(-1px);
+            border-color: #d8c39d;
+            box-shadow: 0 4px 12px rgba(61, 38, 20, 0.08);
+        }
+
+        &.is-primary {
+            border-bottom: 3px solid #d49b28;
+        }
+    }
+
+    .nx_kpi_top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .nx_kpi_icon_wrap {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #fbf2de;
+        color: #9c6b19;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .nx_kpi_title {
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #4a3828;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .nx_kpi_value {
+        margin: 8px 0 6px;
+        font-size: clamp(15px, 1.25vw, 20px);
+        font-weight: 700;
+        line-height: 1.15;
+        color: #1e140a;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nx_kpi_trend {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        &.is-positive {
+            color: #1e8e3e;
+        }
+
+        &.is-negative {
+            color: #c93b3b;
+        }
+
+        &.is-neutral {
+            color: #7c6d5e;
+            font-weight: 500;
+        }
+    }
+
+    .nx_trend_arrow {
+        font-size: 8.5px;
+        line-height: 1;
+    }
+
+        .nx_trend_comp {
+        color: #7c6d5e;
+        font-weight: 400;
+        margin-left: 2px;
+    }
+
+    // Phase 3: Order Workflow, Monthly Revenue Trend, Order Status Distribution
+    .nx_analytics_row {
+        display: grid;
+        grid-template-columns: 1.22fr 1.12fr 0.96fr;
+        gap: 12px;
+        margin-top: 12px;
+        align-items: stretch;
+        transition: opacity 0.15s ease;
+
+        &.is-loading {
+            opacity: 0.72;
+        }
+    }
+
+    .nx_panel_card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: #ffffff;
+        border: 1px solid #eae0cf;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(61, 38, 20, 0.04);
+        overflow: hidden;
+    }
+
+    .nx_panel_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 14px;
+        background: #faf4e8;
+        border-bottom: 1px solid #ede2ce;
+    }
+
+    .nx_panel_title_group {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .nx_panel_icon {
+        width: 16px;
+        height: 16px;
+        color: #8f6224;
+        flex-shrink: 0;
+    }
+
+    .nx_panel_title {
+        margin: 0;
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #4a2b08;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nx_panel_body {
+        flex: 1 1 auto;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+    }
+
+    // Left Card: Order Workflow
+    .nx_workflow_body {
+        padding: 14px 12px;
+    }
+
+    .nx_workflow_track {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .nx_wf_tile {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 14px 6px 12px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(74, 43, 8, 0.1);
+            border-color: #d6b67d;
+        }
+
+        &.is-pending {
+            background: #faf0de;
+            .nx_wf_icon { color: #9c6b19; }
+        }
+
+        &.is-cutting {
+            background: #fbf6ea;
+            .nx_wf_icon { color: #8c6423; }
+        }
+
+        &.is-stitching {
+            background: linear-gradient(180deg, #fae8c4 0%, #f4d9a2 100%);
+            border-color: #e5c17d;
+            .nx_wf_icon { color: #6e450e; }
+        }
+
+        &.is-ready,
+        &.is-done {
+            background: #eff7e5;
+            .nx_wf_icon { color: #4e8029; }
+        }
+
+        &.is-delivered {
+            background: #e3f1d6;
+            .nx_wf_icon { color: #3d731e; }
+        }
+    }
+
+    .nx_wf_icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+
+        svg {
+            width: 21px;
+            height: 21px;
+        }
+    }
+
+    .nx_wf_label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #3d2614;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+
+    .nx_wf_count {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1e140a;
+        line-height: 1.1;
+    }
+
+    .nx_wf_chevron {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 12px;
+        color: #a68b6b;
+        flex-shrink: 0;
+
+        svg {
+            width: 10px;
+            height: 15px;
+        }
+    }
+
+    // Center Card: Monthly Revenue Trend
+    .nx_chart_legend {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+    }
+
+    .nx_legend_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #4a3828;
+    }
+
+    .nx_legend_dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+
+        &.is-revenue {
+            background: #b8862b;
+        }
+
+        &.is-orders {
+            background: #f2dcb3;
+            border: 1.5px solid #d4b06a;
+        }
+    }
+
+    .nx_revenue_body {
+        padding: 10px 12px 8px;
+    }
+
+    .nx_chart_canvas_wrap {
+        position: relative;
+        width: 100%;
+        height: 156px;
+    }
+
+    // Right Card: Order Status Distribution
+    .nx_distribution_body {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 10px 14px;
+    }
+
+    .nx_donut_wrap {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        flex-shrink: 0;
+    }
+
+    .nx_donut_center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    .nx_donut_total {
+        font-size: 20px;
+        font-weight: 750;
+        line-height: 1.1;
+        color: #1e140a;
+    }
+
+    .nx_donut_sub {
+        font-size: 11px;
+        font-weight: 500;
+        color: #6d5c4e;
+    }
+
+    .nx_dist_legend {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .nx_dist_row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        padding: 4px 6px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        font-size: 12px;
+        color: #3d2614;
+        cursor: pointer;
+        transition: background 0.12s ease;
+
+        &:hover {
+            background: #faf3e4;
+        }
+    }
+
+    .nx_dist_left {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .nx_dist_dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .nx_dist_label {
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nx_dist_right {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .nx_dist_count {
+        font-weight: 700;
+        color: #1e140a;
+    }
+
+    .nx_dist_pct {
+        font-size: 11.5px;
+        color: #6d5c4e;
+    }
+
+    // Phase 4: Lower Dashboard Section
+    .nx_lower_grid {
+        display: grid;
+        grid-template-columns: 205px minmax(0, 1fr) 315px;
+        gap: 12px;
+        margin-top: 12px;
+        align-items: stretch;
+        transition: opacity 0.15s ease;
+
+        &.is-loading {
+            opacity: 0.72;
+        }
+    }
+
+    .nx_lower_center {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .nx_lower_upper_row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .nx_panel_sub {
+        font-size: 11.5px;
+        font-weight: 500;
+        color: #7c6d5e;
+    }
+
+    .nx_view_all_link {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: #8f6224;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+        flex-shrink: 0;
+
+        &:hover {
+            color: #4a2b08;
+        }
+    }
+
+    .nx_empty_state {
+        width: 100%;
+        padding: 18px 10px;
+        text-align: center;
+        font-size: 12.5px;
+        color: #7c6d5e;
+    }
+
+    // Quick Actions
+    .nx_quick_actions_body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        padding: 12px;
+    }
+
+    .nx_qa_btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        height: 37px;
+        padding: 0 12px;
+        border: 1px solid #e3d5bd;
+        border-radius: 8px;
+        background: #fdfaf3;
+        color: #3d2614;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+
+        i {
+            width: 15px;
+            text-align: center;
+            color: #8f6224;
+            font-size: 13px;
+        }
+
+        &:hover {
+            background: #f8efdc;
+            border-color: #c9a462;
+        }
+
+        &.is-primary {
+            background: linear-gradient(180deg, #b8842a 0%, #9b6b1c 100%);
+            border-color: #8e5f14;
+            color: #ffffff;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(139, 91, 18, 0.25);
+
+            i {
+                color: #ffffff;
+            }
+
+            &:hover {
+                background: linear-gradient(180deg, #a87621 0%, #8c5f15 100%);
+            }
+        }
+    }
+
+    // Today's Deliveries & Tailor Workload Lists
+    .nx_list_body {
+        padding: 8px 14px;
+        align-items: flex-start;
+    }
+
+    .nx_deliveries_list,
+    .nx_workload_list {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .nx_delivery_row {
+        display: grid;
+        grid-template-columns: auto 1fr 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px solid #f2e9d8;
+        font-size: 12.5px;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .nx_link_ref {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #a66d18;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover {
+            color: #6b4209;
+        }
+    }
+
+    .nx_link_text {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-size: 12.5px;
+        color: #2d241a;
+        text-align: left;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        &:hover {
+            color: #8f6224;
+            text-decoration: underline;
+        }
+    }
+
+    .nx_del_customer,
+    .nx_del_garment {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #3d2614;
+    }
+
+    .nx_del_garment {
+        color: #5d4a39;
+    }
+
+    .nx_del_status_icon {
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+
+        &.is-done,
+        &.is-delivered {
+            color: #4a8d2c;
+        }
+
+        &.is-stitching {
+            color: #c58b25;
+        }
+
+        &.is-pending {
+            color: #b89f7d;
+        }
+    }
+
+    // Tailor Workload
+    .nx_workload_row {
+        display: grid;
+        grid-template-columns: minmax(85px, 1.15fr) auto 1fr 34px;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 0;
+        border-bottom: 1px solid #f2e9d8;
+        font-size: 12px;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .nx_tw_name {
+        border: none;
+        background: transparent;
+        padding: 0;
+        text-align: left;
+        font-weight: 600;
+        color: #3d2614;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+
+        i {
+            color: #8f6224;
+        }
+
+        &:hover {
+            color: #8f6224;
+        }
+    }
+
+    .nx_tw_jobs {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-weight: 600;
+        color: #5d4a39;
+        white-space: nowrap;
+        cursor: pointer;
+
+        &:hover {
+            color: #8f6224;
+            text-decoration: underline;
+        }
+    }
+
+    .nx_tw_bar_track {
+        height: 8px;
+        background: #f2e9d8;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .nx_tw_bar_fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #d79c3f 0%, #9b6b1c 100%);
+        transition: width 0.25s ease;
+    }
+
+    .nx_tw_pct {
+        text-align: right;
+        font-weight: 600;
+        color: #5d4a39;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Recent Orders Table
+    .nx_table_body {
+        padding: 6px 14px 10px;
+        align-items: flex-start;
+    }
+
+    .nx_table_scroll {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .nx_recent_table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+
+        th {
+            padding: 7px 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #5d4a39;
+            border-bottom: 1px solid #e8dcc8;
+            white-space: nowrap;
+            text-align: left;
+        }
+
+        td {
+            padding: 7px 8px;
+            border-bottom: 1px solid #f4ece0;
+            color: #2d241a;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #fdf9f0;
+        }
+    }
+
+    .nx_td_garment {
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nx_td_date {
+        color: #5d4a39;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .nx_td_balance {
+        font-weight: 700;
+        color: #1e140a;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .nx_status_pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 72px;
+        padding: 2px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+
+        &.is-pending {
+            background: #faf0de;
+            color: #8c5f18;
+        }
+
+        &.is-stitching {
+            background: #f5dfb2;
+            color: #7c4d0f;
+        }
+
+        &.is-done {
+            background: #e5f3d4;
+            color: #3f7221;
+        }
+
+        &.is-delivered {
+            background: #d5ecc0;
+            color: #2c6216;
+        }
+
+        &.is-cancelled {
+            background: #f8e2e2;
+            color: #9f2d2d;
+        }
+    }
+
+    // Measurements & Design Insights
+    .nx_insights_body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 12px 14px;
+    }
+
+    .nx_insights_tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: #faf4e8;
+        border: 1px solid #e6dac6;
+        border-radius: 8px;
+        padding: 3px;
+        gap: 4px;
+    }
+
+    .nx_insight_tab {
+        padding: 6px 8px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 600;
+        color: #6d5c4e;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease;
+
+        &.is-active {
+            background: linear-gradient(180deg, #b8842a 0%, #9b6b1c 100%);
+            color: #ffffff;
+            box-shadow: 0 1px 3px rgba(74, 43, 8, 0.2);
+        }
+    }
+
+    .nx_insights_content {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .nx_garments_split {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1 1 auto;
+    }
+
+    .nx_insight_list {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .nx_insight_row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+        padding: 5px 6px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        font-size: 12px;
+        color: #3d2614;
+        cursor: pointer;
+        text-align: left;
+
+        &:hover {
+            background: #faf3e4;
+        }
+    }
+
+    .nx_insight_left {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .nx_insight_name {
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nx_insight_metric {
+        flex-shrink: 0;
+        font-weight: 700;
+        color: #1e140a;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .nx_insight_preview {
+        width: 92px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        background: #fdfaf3;
+        border: 1px solid #efe4d0;
+        border-radius: 8px;
+
+        img {
+            width: 100%;
+            max-height: 145px;
+            object-fit: contain;
+        }
+    }
+}
+
+// Responsive Breakpoints
+// Preserve original 1-row desktop layout at 1366px (compact spacing only)
+@media (max-width: 1366px) {
+    .nx_dashboard_page {
+        padding: 14px 14px 20px;
+
+        .nx_kpi_grid {
+            gap: 8px;
+        }
+
+        .nx_kpi_card {
+            padding: 10px 9px 9px;
+        }
+
+        .nx_kpi_icon_wrap {
+            width: 26px;
+            height: 26px;
+
+            svg {
+                width: 14px;
+                height: 14px;
+            }
+        }
+
+        .nx_kpi_title {
+            font-size: 11px;
+        }
+
+        .nx_analytics_row {
+            gap: 10px;
+        }
+
+        .nx_wf_tile {
+            padding: 12px 4px 10px;
+        }
+
+        .nx_wf_label {
+            font-size: 11px;
+        }
+
+        .nx_wf_count {
+            font-size: 16px;
+        }
+
+        .nx_donut_wrap {
+            width: 116px;
+            height: 116px;
+        }
+
+        .nx_lower_grid {
+            grid-template-columns: 185px minmax(0, 1fr) 280px;
+            gap: 10px;
+        }
+
+        .nx_insight_preview {
+            width: 76px;
+        }
+    }
+}
+
+// Compact laptop & tablet (< 1200px)
+@media (max-width: 1199.98px) {
+    .nx_dashboard_page {
+        .nx_kpi_grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .nx_kpi_value {
+            font-size: 18px;
+        }
+
+        .nx_analytics_row {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .nx_workflow_card {
+            grid-column: 1 / -1;
+        }
+
+        .nx_lower_grid {
+            grid-template-columns: 1fr;
+        }
+
+        .nx_quick_actions_body {
+            flex-direction: row;
+            flex-wrap: wrap;
+
+            .nx_qa_btn {
+                flex: 1 1 165px;
+            }
+        }
+    }
+}
+
+// Tablet (768px - 991px)
+@media (max-width: 991.98px) {
+    .nx_dashboard_page {
+        // On <= md, Odoo's .o_action handles scrolling natively via webclient_layout.scss
+        overflow-y: visible;
+
+        .nx_kpi_grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .nx_analytics_row {
+            grid-template-columns: 1fr;
+        }
+
+        .nx_donut_wrap {
+            width: 124px;
+            height: 124px;
+        }
+    }
+}
+
+// Mobile (< 768px, including 390x844)
+@media (max-width: 767.98px) {
+    .nx_dashboard_page {
+        padding: 12px 12px 22px;
+
+        .nx_welcome_title {
+            font-size: 18px;
+        }
+
+        .nx_welcome_controls {
+            width: 100%;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .nx_kpi_grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .nx_lower_upper_row {
+            grid-template-columns: 1fr;
+        }
+
+        .nx_workflow_track {
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .nx_wf_tile {
+            flex: 0 1 calc(50% - 8px);
+            min-width: 110px;
+        }
+
+        .nx_wf_chevron {
+            display: none;
+        }
+
+        .nx_distribution_body {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .nx_dist_legend {
+            width: 100%;
+        }
+
+        .nx_garments_split {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .nx_insight_preview {
+            width: 100%;
+        }
+    }
+}
+
+@media (max-width: 359.98px) {
+    .nx_dashboard_page {
+        .nx_kpi_grid {
+            grid-template-columns: 1fr;
+        }
+    }
+}

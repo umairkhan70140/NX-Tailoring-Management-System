@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="group_earning_approver" model="res.groups">
+    <field name="name">Earning Adjustment Approver</field>
+    <field name="privilege_id" ref="privilege_commission"/>
+    <field name="sequence">48</field>
+    <field name="implied_ids" eval="[(4, ref('group_manager'))]"/>
+  </record>
+  <record id="group_owner" model="res.groups">
+    <field name="implied_ids" eval="[(4, ref('group_earning_approver'))]"/>
+  </record>
+  <record id="rule_company_earning" model="ir.rule">
+    <field name="name">Earnings: authorized companies</field>
+    <field name="model_id" ref="model_nx_commission_earning"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_company_earning_adjustment" model="ir.rule">
+    <field name="name">Earnings: authorized companies</field>
+    <field name="model_id" ref="model_nx_commission_earning_adjustment"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_own_earning" model="ir.rule">
+    <field name="name">Own posted earnings</field>
+    <field name="model_id" ref="model_nx_commission_earning"/>
+    <field name="groups" eval="[(4,ref('group_worker'))]"/>
+    <field name="domain_force">[('worker_id.user_id','=',user.id)]</field>
+  </record>
+  <record id="rule_manager_earning" model="ir.rule">
+    <field name="name">Manager earnings</field>
+    <field name="model_id" ref="model_nx_commission_earning"/>
+    <field name="groups" eval="[(4,ref('group_manager'))]"/>
+    <field name="domain_force">[(1,'=',1)]</field>
+  </record>
+</odoo>

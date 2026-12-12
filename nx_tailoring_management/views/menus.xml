@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Main Application Root Menu -->
+    <menuitem id="menu_tailoring_root"
+              name="Tailoring Management"
+              web_icon="nx_tailoring_management,static/description/icon.png"
+              groups="nx_tailoring_management.group_tailoring_user"
+              sequence="10"/>
+
+    <!-- ==========================================
+         DASHBOARD SECTION
+         ========================================== -->
+    <menuitem id="menu_tailoring_dashboard"
+              name="Dashboard"
+              parent="menu_tailoring_root"
+              action="action_tailoring_dashboard"
+              sequence="5"/>
+
+    <!-- ==========================================
+         ORDERS SECTION
+         ========================================== -->
+    <menuitem id="menu_tailoring_orders"
+              name="Orders"
+              parent="menu_tailoring_root"
+              sequence="10"/>
+
+    <menuitem id="menu_tailoring_order_list"
+              name="Tailoring Orders"
+              parent="menu_tailoring_orders"
+              action="action_tailoring_order"
+              sequence="10"/>
+
+    <!-- ==========================================
+         PRODUCTION & WORKSHOP SECTION
+         ========================================== -->
+    <menuitem id="menu_tailoring_workshop"
+              name="Workshop"
+              parent="menu_tailoring_root"
+              sequence="20"/>
+
+    <menuitem id="menu_tailoring_progress"
+              name="Progress Tracking"
+              parent="menu_tailoring_workshop"
+              action="action_tailoring_progress"
+              sequence="5"/>
+
+    <menuitem id="menu_tailoring_measurement_entry"
+              name="Customer Measurements"
+              parent="menu_tailoring_workshop"
+              action="action_measurement_type"
+              sequence="10"/>
+
+    <menuitem id="menu_tailoring_tailors"
+              name="Tailors"
+              parent="menu_tailoring_workshop"
+              action="action_tailoring_tailor"
+              sequence="20"/>
+
+    <menuitem id="menu_tailoring_cutters"
+              name="Cutters"
+              parent="menu_tailoring_workshop"
+              action="action_tailoring_cutter"
+              sequence="25"/>
+
+    <!-- ==========================================
+         REPORTS SECTION
+         ========================================== -->
+    <menuitem id="menu_tailoring_reports"
+              name="Reports"
+              parent="menu_tailoring_root"
+              sequence="30"/>
+
+    <menuitem id="menu_report_counter"
+              name="Counter Copy"
+              parent="menu_tailoring_reports"
+              action="action_open_counter_report_wizard"
+              sequence="10"/>
+
+    <menuitem id="menu_report_customer"
+              name="Customer Copy"
+              parent="menu_tailoring_reports"
+              action="action_open_customer_report_wizard"
+              sequence="20"/>
+
+    <menuitem id="menu_report_tailor"
+              name="Tailor Copy"
+              parent="menu_tailoring_reports"
+              action="action_open_tailor_report_wizard"
+              sequence="30"/>
+
+    <!-- ==========================================
+         CONFIGURATION SECTION
+         ========================================== -->
+    <menuitem id="menu_tailoring_config"
+              name="Configuration"
+              parent="menu_tailoring_root"
+              groups="nx_tailoring_management.group_tailoring_manager"
+              sequence="40"/>
+
+    <menuitem id="menu_garment_types"
+              name="Garment Types"
+              parent="menu_tailoring_config"
+              action="action_garment_type"
+              sequence="10"/>
+
+    <menuitem id="menu_measurement_types"
+              name="Measurement Parameters"
+              parent="menu_tailoring_config"
+              action="action_tailoring_measurement_type"
+              sequence="20"/>
+
+    <menuitem id="menu_tailoring_settings"
+              name="Settings"
+              parent="menu_tailoring_config"
+              action="action_tailoring_configuration"
+              sequence="100"/>
+
+    <menuitem id="menu_order_deletion_history" name="Order Deletion History" parent="menu_tailoring_config"
+              action="action_order_deletion_audit" groups="nx_tailoring_management.group_tailoring_manager,base.group_system" sequence="90"/>
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_pos_integration.StitchingLink">
+        <!-- Native navigation never invokes POS order/session mutations. -->
+        <a href="/nx_tailoring_pos_integration/stitching"
+           target="_blank" rel="noopener noreferrer"
+           class="btn btn-lg nx-pos-stitching-button d-inline-flex align-items-center justify-content-center gap-2"
+           title="Open Tailoring Orders in a new tab">
+            <i class="fa fa-scissors" aria-hidden="true"/>
+            <span>Stitching</span>
+        </a>
+    </t>
+    <t t-name="nx_tailoring_pos_integration.ControlButtons"
+       t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//SelectPartnerButton" position="after">
+            <t t-if="!props.showRemainingButtons">
+                <t t-call="nx_tailoring_pos_integration.StitchingLink"/>
+            </t>
+        </xpath>
+        <!-- The small Product Screen hides the entire inline controls row;
+             its Actions popup renders ControlButtons with this modal branch. -->
+        <xpath expr="//div[contains(@class, 'control-buttons-modal')]" position="inside">
+            <t t-call="nx_tailoring_pos_integration.StitchingLink"/>
+        </xpath>
+    </t>
+    <!-- Mobile controls are rendered by ActionpadWidget, including when the
+         cart is empty. Reuse the same link rather than creating another button. -->
+    <t t-name="nx_tailoring_pos_integration.MobileActionpad"
+       t-inherit="point_of_sale.ActionpadWidget" t-inherit-mode="extension">
+        <xpath expr="//SelectPartnerButton" position="after">
+            <t t-call="nx_tailoring_pos_integration.StitchingLink"/>
+        </xpath>
+        <xpath expr="//div[@t-if='this.pos.isSmallProductScreen']" position="attributes">
+            <attribute name="class" add="flex-wrap" separator=" "/>
+        </xpath>
+    </t>
+    <!-- Navbar's hamburger menu is independent of order contents and the
+         desktop/mobile cashier-control branches. Keep this fallback ungated. -->
+    <t t-name="nx_tailoring_pos_integration.NavbarMenu"
+       t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+        <xpath expr="//div[contains(@class, 'pos-burger-menu-items')]" position="inside">
+            <t t-call="nx_tailoring_pos_integration.StitchingLink"/>
+        </xpath>
+    </t>
+</templates>

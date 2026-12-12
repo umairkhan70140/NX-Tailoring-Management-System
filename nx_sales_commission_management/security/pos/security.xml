@@ -1,0 +1,4 @@
+<odoo>
+<record id="group_override" model="res.groups"><field name="name">POS Salesperson Override</field><field name="privilege_id" ref="nx_sales_commission_management.privilege_commission"/><field name="implied_ids" eval="[(4,ref('nx_sales_commission_management.group_manager')),(4,ref('point_of_sale.group_pos_user'))]"/></record>
+<record id="review_company" model="ir.rule"><field name="name">POS commission reviews: authorized companies</field><field name="model_id" ref="model_nx_pos_commission_review"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+</odoo>

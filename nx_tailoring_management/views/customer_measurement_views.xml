@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Customer Measurements List -->
+    <record id="view_customer_measurement_list" model="ir.ui.view">
+        <field name="name">tailoring.customer.measurement.list</field>
+        <field name="model">tailoring.order.line</field>
+        <field name="arch" type="xml">
+            <list string="Customer Measurements" class="nx_customer_measurements">
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="garment_type_id"/>
+                <field name="tailor_id"/>
+                <field name="delivery_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Customer Measurements Form -->
+    <record id="view_customer_measurement_form" model="ir.ui.view">
+        <field name="name">tailoring.customer.measurement.form</field>
+        <field name="model">tailoring.order.line</field>
+        <field name="arch" type="xml">
+            <form string="Customer Measurement" class="nx_customer_measurements">
+                <header>
+                    <button name="action_preview_measurements"
+                            string="Load Previous Measurements"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-refresh"
+                            invisible="not id"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Order &amp; Customer">
+                            <field name="order_id" options="{'no_create': True}"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="order_gender" invisible="1"/>
+                            <field name="auto_garment_filter" invisible="1"/>
+                            <field name="garment_type_id" widget="tailoring_garment_many2one" options="{'no_create': True}"
+                                   domain="[('active', '=', True)] + ([('gender', 'in', [order_gender, 'both'])] if order_gender in ('gents', 'ladies') else [])"
+                                   context="{'list_view_ref': 'nx_tailoring_management.view_garment_type_list', 'search_view_ref': 'nx_tailoring_management.view_garment_type_search'}"/>
+                        </group>
+                        <group string="Production Details">
+                            <field name="measurement_effective_gender" invisible="1"/>
+                            <field name="available_measurement_profile_ids" invisible="1"/>
+                            <field name="measurement_profile_id" domain="[('id', 'in', available_measurement_profile_ids)]" options="{'no_create': True}"/>
+                            <field name="measurement_configuration_warning" readonly="1" invisible="not measurement_configuration_warning"/>
+                            <field name="tailor_id" options="{'no_create': True}"/>
+                            <field name="delivery_date" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Style Options" name="style_options">
+                            <field name="style_setup_requested" invisible="1"/>
+                            <field name="style_answer_ids">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="question_label" readonly="1"/>
+                                    <field name="option_id" column_invisible="True"/>
+                                    <field name="is_required" column_invisible="True"/>
+                                    <field name="applicable" column_invisible="True"/>
+                                    <field name="choice_id" required="is_required and applicable" readonly="not applicable" options="{'no_create': True}"/>
+                                    <field name="choice_label" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Measurements" name="page_measurements">
+                            <field name="save_as_measurement_template"/>
+                            <field name="measurement_source_line_id" readonly="1"/>
+                            <field name="measurement_line_ids">
+                                <list editable="bottom">
+                                    <field name="selected"/>
+                                    <field name="measurement_type_id"/>
+                                    <field name="measurement_group" readonly="1"/>
+                                    <field name="measurement_label" readonly="1"/>
+                                    <field name="measurement_urdu" readonly="1" optional="hide"/>
+                                    <field name="unit" readonly="1"/>
+                                    <field name="value_input" widget="gents_inch"/>
+                                    <field name="value" column_invisible="True"/>
+                                    <field name="inch_input" column_invisible="True"/>
+                                    <field name="input_text" column_invisible="True"/>
+                                    <field name="input_unit" column_invisible="True"/>
+                                    <button name="action_convert_unit" type="object" string="Convert Unit" icon="fa-exchange"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Instructions &amp; Details" name="page_other">
+                            <group>
+                                <field name="quantity"/>
+                                <field name="price_unit"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

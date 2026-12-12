@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.CustomerListView" t-inherit="web.ListView" t-inherit-mode="primary">
+        <xpath expr="//Layout" position="before">
+            <CustomerProfileSearch/>
+        </xpath>
+    </t>
+    <t t-name="nx_tailoring_management.CustomerOrderLink">
+        <button type="button" class="btn btn-link p-0 nx_customer_order_link" t-on-click.stop="open" t-att-title="'Open ' + props.record.data[props.name]">
+            <t t-esc="props.record.data[props.name]"/>
+        </button>
+    </t>
+    <t t-name="nx_tailoring_management.CustomerProfileSearchInput" t-inherit="nx_tailoring_management.CustomerIdSearch" t-inherit-mode="primary">
+        <xpath expr="//input" position="attributes">
+            <attribute name="placeholder">Search Customer ID (Last 4 Digits), name or phone…</attribute>
+            <attribute name="aria-label">Find a customer profile by Customer ID, name or phone</attribute>
+        </xpath>
+        <xpath expr="//button" position="attributes">
+            <attribute name="aria-label">Find customer profile</attribute>
+            <attribute name="title">Find customer profile</attribute>
+        </xpath>
+    </t>
+    <t t-name="nx_tailoring_management.CustomerProfileSearch">
+        <t t-if="!ui.isSmall" t-portal="'.o_main_navbar .o_menu_systray'">
+            <div class="nx_customer_nav_search"><t t-call="nx_tailoring_management.CustomerProfileSearchInput"/></div>
+        </t>
+        <div t-else="" class="nx_customer_nav_search"><t t-call="nx_tailoring_management.CustomerProfileSearchInput"/></div>
+    </t>
+    <t t-name="nx_tailoring_management.CustomerEdit">
+        <button t-if="props.record.resId &amp;&amp; !props.record.isInEdition" type="button" class="btn btn-outline-primary nx_customer_edit" t-on-click="edit">
+            <i class="fa fa-pencil me-2" aria-hidden="true"/>Edit
+        </button>
+    </t>
+    <t t-name="nx_tailoring_management.CustomerCardEdit">
+        <button t-if="props.record.resId &amp;&amp; !props.record.isInEdition" type="button" class="btn btn-sm btn-outline-primary nx_customer_card_edit_btn" t-on-click="edit" title="Edit Customer Profile">
+            <i class="fa fa-pencil me-1" aria-hidden="true"/>Edit
+        </button>
+    </t>
+    <t t-name="nx_tailoring_management.CustomerEditDialog">
+        <Dialog size="'lg'" title="'Edit Customer Profile'" contentClass="'nx_customer_edit_dialog_body'">
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-outline-secondary nx_modal_cancel_btn" t-on-click="props.close" t-att-disabled="state.saving">
+                    <i class="fa fa-times me-1" aria-hidden="true"/>Cancel
+                </button>
+                <button type="button" class="btn btn-primary nx_modal_save_btn" t-on-click="save" t-att-disabled="state.saving">
+                    <i t-if="state.saving" class="fa fa-spinner fa-spin me-1" aria-hidden="true"/>
+                    <i t-else="" class="fa fa-check me-1" aria-hidden="true"/>
+                    Save Changes
+                </button>
+            </t>
+
+            <div class="nx_customer_edit_modal">
+                <!-- Mini Profile Header Preview in Cream & Gold -->
+                <div class="nx_edit_hero_preview">
+                    <span class="nx_edit_avatar" aria-hidden="true">
+                        <i class="fa fa-user"/>
+                    </span>
+                    <div class="nx_edit_hero_meta">
+                        <h4 class="nx_edit_hero_name" t-esc="state.name || 'Customer'"/>
+                        <div class="nx_edit_hero_badges">
+                            <span class="nx_edit_id_badge" title="Customer ID (Auto-generated from last 4 digits of phone)">
+                                <span class="nx_edit_id_label">Customer ID</span>
+                                <strong class="nx_edit_id_val" t-esc="customerIdPreview"/>
+                            </span>
+                            <span t-att-class="state.active ? 'nx_edit_status_active' : 'nx_edit_status_archived'">
+                                <t t-if="state.active"><i class="fa fa-check-circle me-1"/>Active Customer</t>
+                                <t t-else=""><i class="fa fa-archive me-1"/>Archived Customer</t>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Validation Error Alert -->
+                <div t-if="state.error" class="alert alert-danger nx_edit_alert" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2" aria-hidden="true"/>
+                    <t t-esc="state.error"/>
+                </div>
+
+                <!-- Editable Fields Form -->
+                <div class="nx_edit_fields">
+                    <!-- Customer Details Section -->
+                    <div class="nx_edit_field_group">
+                        <label class="nx_edit_label" for="nx_edit_cust_name">
+                            Customer Name <span class="text-danger">*</span>
+                        </label>
+                        <div class="nx_edit_input_wrap">
+                            <i class="fa fa-user nx_input_icon" aria-hidden="true"/>
+                            <input id="nx_edit_cust_name" type="text" class="form-control nx_edit_input" t-model="state.name" placeholder="Enter customer name" required="1"/>
+                        </div>
+                    </div>
+
+                    <!-- Customer ID (Read-Only) & Phone Number Row -->
+                    <div class="nx_edit_row_2col">
+                        <!-- Phone Number -->
+                        <div class="nx_edit_field_group">
+                            <label class="nx_edit_label" for="nx_edit_cust_phone">
+                                Phone Number <span class="text-danger">*</span>
+                            </label>
+                            <div class="nx_edit_input_wrap">
+                                <PakistaniPhoneInput id="'nx_edit_cust_phone'" value="state.phone" readonly="state.saving" onDraft.bind="onPhoneDraft" onChange.bind="onPhoneCommit"/>
+                            </div>
+                            <small class="nx_edit_hint"><i class="fa fa-info-circle me-1"/>Pakistani mobile number: 0300-0000000.</small>
+                        </div>
+
+                        <!-- Customer ID Read-Only Field -->
+                        <div class="nx_edit_field_group">
+                            <label class="nx_edit_label">
+                                Customer ID <span class="badge text-bg-light border ms-1"><i class="fa fa-lock me-1"/>Read-only</span>
+                            </label>
+                            <div class="nx_edit_readonly_id">
+                                <span class="nx_readonly_id_val" t-esc="customerIdPreview"/>
+                                <span class="nx_readonly_id_sub">Auto-generated</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Department Preference -->
+                    <div class="nx_edit_field_group">
+                        <label class="nx_edit_label">
+                            Department Preference
+                        </label>
+                        <div class="nx_edit_dept_pills">
+                            <button type="button" class="btn nx_dept_pill" t-att-class="{ 'active': state.department === 'gents' }" t-on-click="() => this.setDepartment('gents')">
+                                <i class="fa fa-male me-1" aria-hidden="true"/> Gents
+                            </button>
+                            <button type="button" class="btn nx_dept_pill" t-att-class="{ 'active': state.department === 'ladies' }" t-on-click="() => this.setDepartment('ladies')">
+                                <i class="fa fa-female me-1" aria-hidden="true"/> Ladies
+                            </button>
+                            <button type="button" class="btn nx_dept_pill" t-att-class="{ 'active': state.department === 'both' }" t-on-click="() => this.setDepartment('both')">
+                                <i class="fa fa-users me-1" aria-hidden="true"/> Both
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="nx_edit_field_group">
+                        <label class="nx_edit_label" for="nx_edit_cust_email">
+                            Email
+                        </label>
+                        <div class="nx_edit_input_wrap">
+                            <i class="fa fa-envelope nx_input_icon" aria-hidden="true"/>
+                            <input id="nx_edit_cust_email" type="email" class="form-control nx_edit_input" t-model="state.email" placeholder="customer@example.com"/>
+                        </div>
+                    </div>
+
+                    <!-- Address Section Divider -->
+                    <div class="nx_edit_section_divider">
+                        <div class="nx_edit_section_title">
+                            <i class="fa fa-map-marker" aria-hidden="true"/> Address Details
+                        </div>
+                    </div>
+
+                    <!-- Street Address -->
+                    <div class="nx_edit_field_group">
+                        <label class="nx_edit_label" for="nx_edit_cust_street">
+                            Street
+                        </label>
+                        <div class="nx_edit_input_wrap">
+                            <i class="fa fa-road nx_input_icon" aria-hidden="true"/>
+                            <input id="nx_edit_cust_street" type="text" class="form-control nx_edit_input" t-model="state.street" placeholder="Street address line 1..."/>
+                        </div>
+                    </div>
+
+                    <!-- Street 2 -->
+                    <div class="nx_edit_field_group">
+                        <label class="nx_edit_label" for="nx_edit_cust_street2">
+                            Street 2
+                        </label>
+                        <div class="nx_edit_input_wrap">
+                            <i class="fa fa-building nx_input_icon" aria-hidden="true"/>
+                            <input id="nx_edit_cust_street2" type="text" class="form-control nx_edit_input" t-model="state.street2" placeholder="Apartment, suite, unit, building, floor, etc."/>
+                        </div>
+                    </div>
+
+                    <!-- City & ZIP / Postal Code Row -->
+                    <div class="nx_edit_row_2col">
+                        <div class="nx_edit_field_group">
+                            <label class="nx_edit_label" for="nx_edit_cust_city">
+                                City
+                            </label>
+                            <div class="nx_edit_input_wrap">
+                                <i class="fa fa-home nx_input_icon" aria-hidden="true"/>
+                                <input id="nx_edit_cust_city" type="text" class="form-control nx_edit_input" t-model="state.city" placeholder="City name..."/>
+                            </div>
+                        </div>
+
+                        <div class="nx_edit_field_group">
+                            <label class="nx_edit_label" for="nx_edit_cust_zip">
+                                ZIP / Postal Code
+                            </label>
+                            <div class="nx_edit_input_wrap">
+                                <i class="fa fa-tag nx_input_icon" aria-hidden="true"/>
+                                <input id="nx_edit_cust_zip" type="text" class="form-control nx_edit_input" t-model="state.zip" placeholder="e.g. 54000"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Country & State Row -->
+                    <div class="nx_edit_row_2col">
+                        <div class="nx_edit_field_group">
+                            <label class="nx_edit_label" for="nx_edit_cust_country">
+                                Country
+                            </label>
+                            <div class="nx_edit_input_wrap">
+                                <i class="fa fa-globe nx_input_icon" aria-hidden="true"/>
+                                <select id="nx_edit_cust_country" class="form-select nx_edit_input nx_edit_select" t-on-change="onCountryChange">
+                                    <option value="">Select Country...</option>
+                                    <t t-foreach="countries" t-as="country" t-key="country.id">
+                                        <option t-att-value="country.id" t-att-selected="state.countryId === country.id">
+                                            <t t-esc="country.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="nx_edit_field_group">
+                            <label class="nx_edit_label" for="nx_edit_cust_state">
+                                State
+                            </label>
+                            <div class="nx_edit_input_wrap">
+                                <i class="fa fa-map nx_input_icon" aria-hidden="true"/>
+                                <select id="nx_edit_cust_state" class="form-select nx_edit_input nx_edit_select" t-on-change="onStateChange" t-att-disabled="!state.countryId || !states.length">
+                                    <option value="">Select State...</option>
+                                    <t t-foreach="states" t-as="st" t-key="st.id">
+                                        <option t-att-value="st.id" t-att-selected="state.stateId === st.id">
+                                            <t t-esc="st.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Status -->
+                    <div class="nx_edit_field_group">
+                        <label class="nx_edit_label">
+                            Customer Status
+                        </label>
+                        <div class="nx_edit_status_group">
+                            <button type="button" class="btn nx_status_toggle_btn" t-att-class="{ 'active_status': state.active }" t-on-click="() => this.setActive(true)">
+                                <i class="fa fa-check-circle me-1" aria-hidden="true"/> Active Customer
+                            </button>
+                            <button type="button" class="btn nx_status_toggle_btn" t-att-class="{ 'archived_status': !state.active }" t-on-click="() => this.setActive(false)">
+                                <i class="fa fa-archive me-1" aria-hidden="true"/> Archived Customer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+    <t t-name="nx_tailoring_management.CustomerBack">
+        <button type="button" class="btn btn-outline-primary nx_customer_back" title="Back to Customers" t-on-click="back">
+            <i class="fa fa-chevron-left" aria-hidden="true"/><span class="visually-hidden">Customers</span>
+        </button>
+    </t>
+    <t t-name="nx_tailoring_management.CustomerAddress"><span><t t-esc="text || 'Not provided'"/></span></t>
+    <t t-name="nx_tailoring_management.CustomerMeasurementCards">
+        <div class="nx_customer_measurement_cards">
+            <button t-foreach="records" t-as="measurement" t-key="measurement.id" type="button" class="nx_customer_measurement_card" t-on-click="() => this.open(measurement)">
+                <i class="fa fa-scissors nx_customer_measurement_icon" aria-hidden="true"/>
+                <span class="nx_customer_measurement_details">
+                    <strong><t t-esc="label(measurement)"/></strong>
+                    <span>Last Updated: <t t-esc="date(measurement)"/></span>
+                </span>
+                <span t-att-class="available(measurement) ? 'nx_measurement_available' : 'nx_measurement_review'">
+                    <i t-att-class="available(measurement) ? 'fa fa-check-circle me-1' : 'fa fa-exclamation-circle me-1'" aria-hidden="true"/>
+                    <t t-if="available(measurement)">Available</t><t t-else="">Review</t>
+                </span>
+            </button>
+            <p t-if="!records.length" class="text-muted small p-3 mb-0">No reusable measurements saved yet.</p>
+        </div>
+    </t>
+</templates>

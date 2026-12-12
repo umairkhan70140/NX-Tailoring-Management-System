@@ -1,0 +1,79 @@
+# ==========================================
+# Byte-compiled / optimized / DLL files
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.cpython-*.pyc
+
+# ==========================================
+# Editor & IDE configurations
+# ==========================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.directory
+
+# ==========================================
+# Operating System files
+# ==========================================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# ==========================================
+# Environment & Virtualenv
+# ==========================================
+.env
+.venv/
+env/
+venv/
+ENV/
+
+# ==========================================
+# Logs & Databases
+# ==========================================
+*.log
+*.sqlite3
+*.pid
+scratch/
+tmp/
+temp/
+
+# ==========================================
+# Testing & Coverage
+# ==========================================
+.coverage
+.coverage.*
+htmlcov/
+*.zip
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.idea/
+.vscode/
+odoo.conf
+.env
+.env.*
+*.pem
+*.key
+token.txt
+*.bak
+*.backup
+*.log
+*.sql
+*.dump
+*.zip
+filestore/
+sessions/
+data_dir/
+*.tmp
+.DS_Store

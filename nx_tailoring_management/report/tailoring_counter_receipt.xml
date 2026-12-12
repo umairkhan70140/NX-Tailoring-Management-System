@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_tailoring_counter_receipt">
+        <t t-call="nx_tailoring_management.print_html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page nx_tailoring_report"
+                         style="font-family: Arial, Helvetica, sans-serif;
+                                font-size: 10px;
+                                color: #000;
+                                background-color: #fff;
+                                line-height: 1.35;
+                                width: 100%;
+                                margin: 0;
+                                padding: 0;">
+                        <t t-call="nx_tailoring_management.urdu_report_typography"/>
+
+                        <!-- Receipt Header: Logo & Brand -->
+                        <div style="text-align: center; margin-bottom: 4px;">
+                            <t t-call="nx_tailoring_management.receipt_company_logo"/>
+                            <div style="font-size: 13px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; color: #000000;">
+                                <span t-out="o.company_id.name"/>
+                            </div>
+                            <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: #000000; margin-top: 1px;">
+                                Bespoke Tailoring
+                            </div>
+
+                            <!-- Black Section Bar Title -->
+                            <div style="background-color: #000; color: #fff; text-align: center; font-weight: bold; font-size: 10.5px; padding: 3px 0; margin: 6px 0 5px 0; letter-spacing: 1.5px; text-transform: uppercase;">
+                                COUNTER COPY
+                            </div>
+                        </div>
+
+                        <!-- Order Information (No Phone or Address) -->
+                        <table style="width: 100%; font-size: 10px; border-collapse: collapse; margin-bottom: 3px;">
+                            <tr>
+                                <td style="width: 38%; font-weight: bold; padding: 1.5px 0; color: #000000;">Order No:</td>
+                                <td style="width: 62%; font-weight: bold; text-align: right; padding: 1.5px 0;"><span t-field="o.name"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; padding: 1.5px 0; color: #000000;">Order Date:</td>
+                                <td style="text-align: right; padding: 1.5px 0;"><span t-out="o.order_date.strftime('%d-%b-%Y') if o.order_date else '-'"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; padding: 1.5px 0; color: #000000;">Delivery Date:</td>
+                                <td style="text-align: right; font-weight: bold; padding: 1.5px 0; font-size: 10.5px;"><span t-out="o.delivery_date.strftime('%d-%b-%Y') if o.delivery_date else '-'"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; padding: 1.5px 0; color: #000000;">Customer Name:</td>
+                                <td style="text-align: right; font-weight: bold; padding: 1.5px 0;"><span t-out="o.customer_name or (o.partner_id and o.partner_id.name) or '-'" t-att-lang="'ur' if any('\u0600' &lt;= c &lt;= '\u06ff' for c in (o.customer_name or (o.partner_id and o.partner_id.name) or '-' or '')) else None"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- Separator -->
+                        <hr style="border: none; border-top: 1px dashed #000; margin: 4px 0;"/>
+
+                        <!-- Garment Details Table -->
+                        <table style="width: 100%; table-layout: fixed; font-size: 10px; border-collapse: collapse; margin: 4px 0;">
+                            <thead>
+                                <tr style="border-top: 1px solid #000; border-bottom: 1px solid #000;">
+                                    <th style="width: 44%; text-align: left; padding: 3px 0; font-weight: bold; text-transform: uppercase;">Garment</th>
+                                    <th style="width: 12%; text-align: center; padding: 3px 0; font-weight: bold; text-transform: uppercase;">Qty</th>
+                                    <th style="width: 22%; text-align: right; padding: 3px 0; font-weight: bold; text-transform: uppercase;">Rate</th>
+                                    <th style="width: 22%; text-align: right; padding: 3px 0; font-weight: bold; text-transform: uppercase;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="o.order_line_ids">
+                                    <tr t-foreach="o.order_line_ids" t-as="line" style="border-bottom: 1px dotted #ccc;">
+                                        <td style="overflow-wrap: break-word; padding: 3px 0; font-weight: 600;">
+                                            <span t-field="line.garment_type_id.name" t-att-lang="'ur' if any('\u0600' &lt;= c &lt;= '\u06ff' for c in (line.garment_type_id.name or '')) else None"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 3px 0;">
+                                            <span t-field="line.quantity"/>
+                                        </td>
+                                        <td style="text-align: right; padding: 3px 0;">
+                                            <span t-out="'%.2f' % line.price_unit"/>
+                                        </td>
+                                        <td style="text-align: right; padding: 3px 0; font-weight: bold;">
+                                            <span t-out="'%.2f' % line.price_subtotal"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-else="">
+                                    <tr style="border-bottom: 1px dotted #ccc;">
+                                        <td style="overflow-wrap: break-word; padding: 3px 0; font-weight: 600;">
+                                            <span t-field="o.garment_type_id.name" t-att-lang="'ur' if any('\u0600' &lt;= c &lt;= '\u06ff' for c in (o.garment_type_id.name or '')) else None"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 3px 0;">
+                                            <span t-out="o.quantity or 1"/>
+                                        </td>
+                                        <td style="text-align: right; padding: 3px 0;">
+                                            <span t-out="'%.2f' % o.price"/>
+                                        </td>
+                                        <td style="text-align: right; padding: 3px 0; font-weight: bold;">
+                                            <span t-out="'%.2f' % o.amount_total"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- Separator -->
+                        <hr style="border: none; border-top: 1px dashed #000; margin: 4px 0;"/>
+
+                        <!-- Payment Summary -->
+                        <table style="width: 100%; font-size: 10px; border-collapse: collapse; margin: 3px 0;">
+                            <tr>
+                                <td style="padding: 2px 0; font-weight: 600; color: #000000;">Total Amount:</td>
+                                <td style="text-align: right; padding: 2px 0; font-weight: 600;">
+                                    <span t-out="(o.currency_id.symbol if o.currency_id else o.env.company.currency_id.symbol) or 'PKR'"/>
+                                    <span t-out="' %.2f' % o.amount_total"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 2px 0; font-weight: 600; color: #000000;">Advance Paid:</td>
+                                <td style="text-align: right; padding: 2px 0; font-weight: 600;">
+                                    <span t-out="(o.currency_id.symbol if o.currency_id else o.env.company.currency_id.symbol) or 'PKR'"/>
+                                    <span t-out="' %.2f' % o.advance_payment"/>
+                                </td>
+                            </tr>
+                            <tr style="border-top: 1px solid #000; border-bottom: 1px solid #000; font-size: 11px; font-weight: bold;">
+                                <td style="padding: 3px 0;">Remaining Balance:</td>
+                                <td style="text-align: right; padding: 3px 0;">
+                                    <span t-out="(o.currency_id.symbol if o.currency_id else o.env.company.currency_id.symbol) or 'PKR'"/>
+                                    <span t-out="' %.2f' % o.remaining_balance"/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Separator -->
+                        <hr style="border: none; border-top: 1px dashed #000; margin: 5px 0;"/>
+
+                        <!-- Assigned Tailor & Special Instructions -->
+                        <div style="font-size: 10px; margin-bottom: 3px;">
+                            <table style="width: 100%; font-size: 10px; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 38%; font-weight: bold; color: #000000; padding: 1.5px 0;">Assigned Tailor:</td>
+                                    <td style="width: 62%; font-weight: bold; text-align: right; padding: 1.5px 0;">
+                                        <span t-out="o.tailor_name or (o.order_line_ids and o.order_line_ids[0].tailor_id.name) or 'Unassigned'" t-att-lang="'ur' if any('\u0600' &lt;= c &lt;= '\u06ff' for c in (o.tailor_name or (o.order_line_ids and o.order_line_ids[0].tailor_id.name) or 'Unassigned' or '')) else None"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Special Instructions -->
+                            <t t-set="order_notes" t-value="o.suit_details or ''"/>
+                            <t t-if="order_notes">
+                                <div style="margin-top: 3px;">
+                                    <strong style="color: #000000;">Special Instructions:</strong>
+                                    <div t-if="order_notes" style="margin-top: 1px; font-style: italic;">
+                                        <span t-out="order_notes" t-att-lang="'ur' if any('\u0600' &lt;= c &lt;= '\u06ff' for c in (order_notes or '')) else None"/>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Footer Note -->
+                        <hr style="border: none; border-top: 1px dashed #000; margin: 5px 0;"/>
+                        <div style="text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 0.5px; color: #000000;">
+                            INTERNAL COUNTER RECORD • KEEP ON FILE
+                        </div>
+
+                        <t t-call="nx_tailoring_management.receipt_software_credit"/>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

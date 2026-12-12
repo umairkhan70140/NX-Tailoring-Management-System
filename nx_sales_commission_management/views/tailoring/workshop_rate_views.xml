@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="workshop_cutter_rates_form" model="ir.ui.view">
+    <field name="name">tailoring.cutter.form.garment.rates</field>
+    <field name="model">tailoring.cutter</field>
+    <field name="inherit_id" ref="nx_tailoring_management.view_tailoring_cutter_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//sheet/notebook" position="before">
+        <div name="nx_workshop_rates" groups="nx_sales_commission_management.group_integration_manager">
+          <separator string="Garment-wise Cutting Rates"/>
+          <field name="nx_can_manage_garment_rates" invisible="1"/>
+          <field name="nx_garment_rate_ids" nolabel="1" class="w-100"
+                 readonly="not nx_can_manage_garment_rates">
+            <list editable="bottom" delete="0">
+              <control>
+                <create string="Add Garment Rate"/>
+              </control>
+              <field name="state" column_invisible="True"/>
+              <field name="previous_version_id" column_invisible="True"/>
+              <field name="garment_type_id" string="Garment Type" required="1"
+                     readonly="state == 'approved' or previous_version_id"
+                     domain="[('active', '=', True)] + ([('gender', 'in', [parent.specialization, 'both'])] if parent.specialization in ('gents', 'ladies') else [])"
+                     options="{'no_create': True, 'no_open': True}"/>
+              <field name="value" string="Cutting Price Per Suit" width="220px"
+                     readonly="state == 'approved'" options="{'hide_trailing_zeros': True}"/>
+            </list>
+          </field>
+        </div>
+      </xpath>
+    </field>
+  </record>
+  <record id="workshop_tailor_rates_form" model="ir.ui.view">
+    <field name="name">tailoring.tailor.form.garment.rates</field>
+    <field name="model">tailoring.tailor</field>
+    <field name="inherit_id" ref="nx_tailoring_management.view_tailoring_tailor_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//sheet/notebook" position="before">
+        <div name="nx_workshop_rates" groups="nx_sales_commission_management.group_integration_manager">
+          <separator string="Garment-wise Stitching Rates"/>
+          <field name="nx_can_manage_garment_rates" invisible="1"/>
+          <field name="nx_garment_rate_ids" nolabel="1" class="w-100"
+                 readonly="not nx_can_manage_garment_rates">
+            <list editable="bottom" delete="0">
+              <control>
+                <create string="Add Garment Rate"/>
+              </control>
+              <field name="state" column_invisible="True"/>
+              <field name="previous_version_id" column_invisible="True"/>
+              <field name="garment_type_id" string="Garment Type" required="1"
+                     readonly="state == 'approved' or previous_version_id"
+                     domain="[('active', '=', True)] + ([('gender', 'in', [parent.specialization, 'both'])] if parent.specialization in ('gents', 'ladies') else [])"
+                     options="{'no_create': True, 'no_open': True}"/>
+              <field name="value" string="Stitching Price Per Suit" width="220px"
+                     readonly="state == 'approved'" options="{'hide_trailing_zeros': True}"/>
+            </list>
+          </field>
+        </div>
+      </xpath>
+    </field>
+  </record>
+</odoo>

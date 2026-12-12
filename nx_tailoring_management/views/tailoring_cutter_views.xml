@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Cutter List View -->
+    <record id="view_tailoring_cutter_list" model="ir.ui.view">
+        <field name="name">tailoring.cutter.list</field>
+        <field name="model">tailoring.cutter</field>
+        <field name="arch" type="xml">
+            <list string="Workshop Cutters">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="phone" widget="phone"/>
+                <field name="city"/>
+                <field name="specialization"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Cutter Form View -->
+    <record id="view_tailoring_cutter_form" model="ir.ui.view">
+        <field name="name">tailoring.cutter.form</field>
+        <field name="model">tailoring.cutter</field>
+        <field name="arch" type="xml">
+            <form string="Workshop Cutter">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <span class="o_form_label">Cutter Reference</span>
+                        <h1>
+                            <field name="code" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Cutter Information">
+                            <field name="name" placeholder="Cutter Full Name"/>
+                            <field name="phone" widget="phone" placeholder="e.g. 0300-1234567"/>
+                            <field name="specialization"/>
+                        </group>
+                        <group string="Workshop &amp; Address">
+                            <field name="street" placeholder="Street Address..."/>
+                            <field name="street2" placeholder="Street Address 2..."/>
+                            <field name="city" placeholder="City"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notes &amp; Cutting Preferences" name="page_notes">
+                            <field name="notes" placeholder="Notes regarding cutting table, specialized garments, knife preferences, shift availability..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Cutter Search View -->
+    <record id="view_tailoring_cutter_search" model="ir.ui.view">
+        <field name="name">tailoring.cutter.search</field>
+        <field name="model">tailoring.cutter</field>
+        <field name="arch" type="xml">
+            <search string="Search Cutters">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="phone"/>
+                <field name="city"/>
+                <filter name="filter_gents" string="Gents Specialists" domain="[('specialization', 'in', ('gents', 'both'))]"/>
+                <filter name="filter_ladies" string="Ladies Specialists" domain="[('specialization', 'in', ('ladies', 'both'))]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_specialization" string="Specialization" context="{'group_by': 'specialization'}"/>
+                    <filter name="group_by_city" string="City" context="{'group_by': 'city'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>
+

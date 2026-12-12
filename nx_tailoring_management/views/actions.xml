@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- =========================================
+         TAILORING DASHBOARD
+         ========================================= -->
+    <record id="action_tailoring_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">nx_tailoring_management.dashboard</field>
+    </record>
+
+    <!-- =========================================
+         TAILORING ORDERS
+         ========================================= -->
+    <record id="action_tailoring_order" model="ir.actions.act_window">
+        <field name="name">Tailoring Orders</field>
+        <field name="res_model">tailoring.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_tailoring_order_kanban"/>
+        <field name="search_view_id" ref="view_tailoring_order_search"/>
+        <field name="context">{'hide_cancelled': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first tailoring order!
+            </p>
+            <p>
+                Track garments, take measurements, assign tailors, manage advances, and print 80mm thermal receipts.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_tailoring_order_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_tailoring_order_kanban"/>
+        <field name="act_window_id" ref="action_tailoring_order"/>
+    </record>
+
+    <record id="action_tailoring_order_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_tailoring_order_list"/>
+        <field name="act_window_id" ref="action_tailoring_order"/>
+    </record>
+
+    <record id="action_tailoring_order_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tailoring_order_form"/>
+        <field name="act_window_id" ref="action_tailoring_order"/>
+    </record>
+
+    <!-- =========================================
+         PROGRESS TRACKING
+         ========================================= -->
+    <record id="action_tailoring_progress" model="ir.actions.act_window">
+        <field name="name">Tailoring Progress</field>
+        <field name="res_model">tailoring.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_tailoring_order_kanban"/>
+        <field name="search_view_id" ref="view_tailoring_order_search"/>
+        <field name="context">{'search_default_group_by_status': 1, 'hide_cancelled': True, 'include_cancelled': True}</field>
+    </record>
+
+    <record id="action_tailoring_progress_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_tailoring_order_kanban"/>
+        <field name="act_window_id" ref="action_tailoring_progress"/>
+    </record>
+
+    <record id="action_tailoring_progress_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_tailoring_order_list"/>
+        <field name="act_window_id" ref="action_tailoring_progress"/>
+    </record>
+
+    <record id="action_tailoring_progress_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tailoring_order_form"/>
+        <field name="act_window_id" ref="action_tailoring_progress"/>
+    </record>
+
+    <!-- =========================================
+         CUSTOMER MEASUREMENTS (Order Lines)
+         ========================================= -->
+    <record id="action_measurement_type" model="ir.actions.act_window">
+        <field name="name">Customer Measurements</field>
+        <field name="res_model">tailoring.order.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_customer_measurement_list"/>
+        <field name="search_view_id" ref="view_tailoring_order_line_search"/>
+    </record>
+
+    <!-- =========================================
+         TAILOR & CUTTER WORKSHOP MANAGEMENT
+         ========================================= -->
+    <record id="action_tailoring_tailor" model="ir.actions.act_window">
+        <field name="name">Tailors</field>
+        <field name="res_model">tailoring.tailor</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tailoring_tailor_search"/>
+    </record>
+
+    <record id="action_tailoring_cutter" model="ir.actions.act_window">
+        <field name="name">Cutters</field>
+        <field name="res_model">tailoring.cutter</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tailoring_cutter_search"/>
+    </record>
+
+    <!-- =========================================
+         GARMENT TYPES
+         ========================================= -->
+    <record id="action_garment_type" model="ir.actions.act_window">
+        <field name="name">Garment Types</field>
+        <field name="res_model">tailoring.garment.type</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_garment_type_search"/>
+    </record>
+
+    <!-- =========================================
+         MEASUREMENT TYPES (Parameters / Sizes)
+         ========================================= -->
+    <record id="action_tailoring_measurement_type" model="ir.actions.act_window">
+        <field name="name">Measurement Parameters</field>
+        <field name="res_model">tailoring.measurement.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- =========================================
+         COUNTER COPY RECEIPT WIZARD
+         ========================================= -->
+    <record id="action_open_counter_report_wizard" model="ir.actions.act_window">
+        <field name="name">Counter Copy</field>
+        <field name="res_model">tailoring.receipt.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tailoring_receipt_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_receipt_type': 'counter'}</field>
+    </record>
+
+    <!-- =========================================
+         CUSTOMER COPY RECEIPT WIZARD
+         ========================================= -->
+    <record id="action_open_customer_report_wizard" model="ir.actions.act_window">
+        <field name="name">Customer Copy</field>
+        <field name="res_model">tailoring.receipt.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tailoring_receipt_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_receipt_type': 'customer'}</field>
+    </record>
+
+    <!-- =========================================
+         TAILOR COPY RECEIPT WIZARD
+         ========================================= -->
+    <record id="action_open_tailor_report_wizard" model="ir.actions.act_window">
+        <field name="name">Tailor Copy</field>
+        <field name="res_model">tailoring.receipt.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tailoring_receipt_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_receipt_type': 'tailor'}</field>
+    </record>
+
+</odoo>

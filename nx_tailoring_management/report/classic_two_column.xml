@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="classic_two_column_copy">
+        <t t-set="print_data" t-value="line._classic_two_column_print_data()"/>
+        <t t-set="print_lang" t-value="print_data['language']"/>
+        <style>
+            .nx_classic_columns { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:2px; margin:5px 0; color: #000000; background:#FAF7F0; border:1px solid #DFC99E; direction:ltr; }
+            .nx_classic_columns thead { display:table-header-group; }
+            .nx_classic_columns tr { page-break-inside:avoid; }
+            .nx_classic_columns th, .nx_classic_columns td { padding:2px 2px; vertical-align:middle; border:0; }
+            .nx_classic_columns .nx_cc_heading { background:#FAF2DC; color: #000000; text-align:center; font-size:10px; line-height:1.5; }
+            .nx_classic_columns .nx_cc_label { color: #000000; font-size: 10px; font-weight:400; text-align:left; overflow-wrap:normal; word-wrap:normal; word-break:normal; }
+            .nx_classic_columns .nx_cc_label[lang='ur'], .nx_classic_columns .nx_cc_heading[lang='ur'], .nx_classic_columns .nx_cc_selected[lang='ur'] { font-size:10px; line-height:1.9; }
+            .nx_classic_columns .nx_cc_value { text-align:center; border:1px solid #DFC99E; background:#FFFDFA; }
+            .nx_classic_columns .nx_combined_measurement { display:block; min-height:15px; font-size:10px; line-height:1.4; direction:ltr; white-space:pre-wrap; overflow-wrap:anywhere; word-wrap:break-word; }
+            .nx_classic_columns .nx_cc_category { border-left:1px solid #DFC99E; background:#FAF2DC; }
+            .nx_classic_columns .nx_cc_selected { font-size: 10px; line-height:1.5; white-space:normal; overflow-wrap:anywhere; word-wrap:break-word; border-bottom:1px solid #EAD9B9; }
+            .nx_classic_columns .nx_cc_choice, .nx_classic_columns [data-design-cell] { white-space:pre-wrap; }
+            .nx_classic_columns .nx_cc_design_cell { display:block; margin:1px 0; }
+            .nx_classic_print_notes { color: #000000; margin:4px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+        </style>
+        <table class="nx_classic_columns" t-att-data-nx-classic-two-column="line.id">
+            <colgroup><col style="width:22%;"/><col style="width:25%;"/><col style="width:23%;"/><col style="width:30%;"/></colgroup>
+            <thead><tr>
+                <th colspan="2" class="nx_cc_heading" t-att-lang="print_lang"><t t-out="'پیمائش' if print_lang == 'ur' else 'Measurements'"/></th>
+                <th colspan="2" class="nx_cc_heading" t-att-lang="print_lang"><t t-out="'اسٹائل / ڈیزائن' if print_lang == 'ur' else 'Style / Design'"/></th>
+            </tr></thead>
+            <tbody>
+                <tr t-foreach="print_data['rows']" t-as="entry">
+                    <t t-set="measurement" t-value="entry['measurement']"/>
+                    <t t-set="style" t-value="entry['style']"/>
+                    <th class="nx_cc_label" t-att-lang="print_lang" t-out="measurement['label'] if measurement else ''"/>
+                    <td t-att-class="'nx_cc_value' if measurement else ''" t-att-data-measurement-box="measurement['key'] if measurement else None">
+                        <t t-if="measurement">
+                            <t t-set="print_value" t-value="measurement['value']"/>
+                            <t t-call="nx_tailoring_management.tailor_stacked_measurement_value"/>
+                        </t>
+                    </td>
+                    <th class="nx_cc_label nx_cc_category" t-att-lang="print_lang" t-out="style['label'] if style else ''"/>
+                    <td class="nx_cc_selected" t-att-lang="print_lang" t-att-data-selected-style="style['key'] if style else None">
+                        <t t-if="style">
+                            <span class="nx_cc_choice" t-out="style['value']"/>
+                            <span t-foreach="style.get('cells', [])" t-as="cell" class="nx_cc_design_cell"><t t-out="cell['label']"/>: <span t-att-data-design-cell="cell['key']" t-out="cell['value']"/></span>
+                        </t>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div t-if="print_data['notes']" class="nx_classic_print_notes" t-att-lang="print_lang"><strong><t t-out="'نوٹس' if print_lang == 'ur' else 'Notes'"/>: </strong><t t-out="print_data['notes']"/></div>
+    </template>
+</odoo>

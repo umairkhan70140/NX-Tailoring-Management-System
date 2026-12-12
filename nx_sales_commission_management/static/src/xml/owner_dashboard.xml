@@ -1,0 +1,805 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_sales_commission_management.DashboardNavbar" t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_menu_systray')]" position="before">
+            <div class="nx_dashboard_header">
+                <div class="nx_dashboard_brand"><strong>NerithonX</strong><span>Technologies (Pvt.) Ltd.</span></div>
+                <div class="nx_dashboard_title">NX Sales &amp; Commission Management</div>
+            </div>
+        </xpath>
+    </t>
+    <t t-name="nx_sales_commission_management.OwnerDashboard">
+        <div class="o_action nx_owner_dashboard">
+            <div class="nx_dashboard_layout">
+                <aside class="nx_dashboard_sidebar">
+                    <div class="nx_dashboard_shop">
+                        <i class="fa fa-scissors" aria-hidden="true"/>
+                        <div><strong>Jinnah Fabric &amp; Tailoring</strong><span>Sales &amp; Commission</span></div>
+                        <button type="button" class="nx_dashboard_nav_toggle" aria-label="Toggle dashboard navigation"
+                                aria-controls="nx_commission_dashboard_navigation" t-att-aria-expanded="state.navOpen ? 'true' : 'false'"
+                                t-on-click="toggleNavigation">
+                            <i class="fa fa-bars" aria-hidden="true"/>
+                        </button>
+                    </div>
+                    <nav id="nx_commission_dashboard_navigation" aria-label="Commission dashboard"
+                         t-att-class="{ 'nx_dashboard_nav_open': state.navOpen }">
+                        <t t-foreach="navigation" t-as="item" t-key="item[0]">
+                            <button t-if="item[0] !== 'settings' || state.data?.can_open_settings" type="button"
+                                    t-att-data-section="item[0]" t-att-aria-current="activeSection === item[0] ? 'page' : undefined"
+                                    t-att-disabled="sidebarDisabled(item[0])"
+                                    t-on-click="() => this.navigate(item[0])">
+                                <i t-attf-class="fa fa-{{item[2]}}" aria-hidden="true"/>
+                                <span t-esc="item[1]"/>
+                            </button>
+                        </t>
+                    </nav>
+                </aside>
+
+                <main t-if="state.page === 'salesmen'" class="nx_dashboard_content nx_salesman_content">
+                    <t t-call="nx_sales_commission_management.Salesmen"/>
+                </main>
+                <main t-elif="state.page === 'salesman'" class="nx_dashboard_content nx_salesman_content">
+                    <t t-call="nx_sales_commission_management.SalesmanProfile"/>
+                </main>
+                <main t-elif="state.page === 'workers'" class="nx_dashboard_content nx_salesman_content">
+                    <t t-call="nx_sales_commission_management.WorkersList"/>
+                </main>
+                <main t-elif="state.page === 'workshopWorker'" class="nx_dashboard_content nx_salesman_content">
+                    <t t-call="nx_sales_commission_management.WorkshopWorkerProfile"/>
+                </main>
+                <main t-elif="state.page === 'settings'" class="nx_dashboard_content nx_salesman_content nx_settings_content">
+                    <section class="nx_settings_panel">
+                        <button type="button" class="nx_salesman_back" t-on-click="closeFinancialDetails">
+                            <i class="fa fa-arrow-left" aria-hidden="true"/> Back to Dashboard
+                        </button>
+                        <h1>Settings</h1>
+                        <p>Manage rates, approvals and company configuration.</p>
+                        <p t-if="state.settings.loading" role="status">Loading settings…</p>
+                        <p t-elif="state.settings.error" role="alert">Settings could not be loaded.</p>
+                        <p t-elif="!state.settings.sections.length">No settings are available for your account.</p>
+                        <div t-else="" class="nx_settings_links">
+                            <t t-foreach="state.settings.sections" t-as="section" t-key="section.key">
+                                <details t-if="section.collapsed" class="nx_settings_group" t-att-data-settings-section="section.key">
+                                    <summary>
+                                        <span><i t-attf-class="fa fa-{{section.icon}}" aria-hidden="true"/> <t t-esc="section.name"/></span>
+                                        <i class="fa fa-angle-down nx_settings_disclosure" aria-hidden="true"/>
+                                    </summary>
+                                    <ul>
+                                        <li t-if="section.pos_payment_approval" class="mb-2">
+                                            <t t-set="approval" t-value="section.pos_payment_approval"/>
+                                            <label class="form-check form-switch">
+                                                <input type="checkbox" class="form-check-input"
+                                                       t-att-checked="approval.required"
+                                                       t-att-disabled="!approval.can_edit || approval.saving"
+                                                       t-on-change="(event) => this.savePOSPaymentApproval(approval, event)"/>
+                                                <span>Require Approved Commission Before POS Payment</span>
+                                            </label>
+                                            <p t-if="approval.error" role="alert" t-esc="approval.error"/>
+                                        </li>
+                                        <li t-foreach="section.actions" t-as="shortcut" t-key="shortcut.id">
+                                            <button type="button" t-on-click="() => this.openSettingsAction(shortcut)" t-esc="shortcut.name"/>
+                                        </li>
+                                    </ul>
+                                </details>
+                                <button t-else="" type="button" class="nx_settings_group" t-att-data-settings-section="section.key"
+                                        t-on-click="() => this.openSettingsAction(section.actions[0])">
+                                    <span><i t-attf-class="fa fa-{{section.icon}}" aria-hidden="true"/> <t t-esc="section.name"/></span>
+                                    <i class="fa fa-angle-right" aria-hidden="true"/>
+                                </button>
+                            </t>
+                        </div>
+                    </section>
+                </main>
+                <main t-elif="state.page === 'profit_loss'" class="nx_dashboard_content nx_profit_content">
+                    <ProfitDetails company="state.data.company_id" companies="state.companies"
+                                   back.bind="closeFinancialDetails" downloadCsv.bind="downloadCsv"/>
+                </main>
+                <main t-else="" class="nx_dashboard_content">
+                    <section class="nx_dashboard_welcome" aria-labelledby="nx_commission_welcome">
+                        <h1 id="nx_commission_welcome">NX Sales &amp; Commission Management</h1>
+                        <p>Manage salesmen, cutters, tailors, commissions, salaries, and shop performance.</p>
+                    </section>
+
+                    <section class="nx_dashboard_metrics" aria-label="Financial overview" t-att-aria-busy="state.loading ? 'true' : 'false'">
+                        <t t-foreach="highlights" t-as="metric" t-key="metric[0]">
+                            <button t-if="metric[0] === 'profit_loss'" type="button"
+                                    class="nx_dashboard_metric nx_profit_open" t-att-data-metric="metric[0]"
+                                    t-att-disabled="state.loading || !state.data"
+                                    t-on-click="() => this.openFinancialDetails(metric[0])">
+                                <t t-call="nx_sales_commission_management.DashboardMetric"/>
+                                <i class="fa fa-angle-right nx_dashboard_chevron" aria-hidden="true"/>
+                            </button>
+                            <article t-else="" class="nx_dashboard_metric" t-att-data-metric="metric[0]">
+                                <t t-call="nx_sales_commission_management.DashboardMetric"/>
+                            </article>
+                        </t>
+                    </section>
+
+                    <section class="nx_dashboard_workspace" aria-label="Workspace">
+                        <div class="nx_dashboard_roles">
+                            <button t-foreach="workspaces" t-as="role" t-key="role[0]" type="button"
+                                    class="nx_dashboard_role" t-att-disabled="sidebarDisabled(role[0])"
+                                    t-on-click="() => this.navigate(role[0])">
+                                <span class="nx_dashboard_icon"><i t-attf-class="fa fa-{{role[3]}}" aria-hidden="true"/></span>
+                                <span class="nx_dashboard_role_text"><strong t-esc="role[1]"/><span t-esc="role[2]"/></span>
+                                <i class="fa fa-angle-right nx_dashboard_chevron" aria-hidden="true"/>
+                            </button>
+                        </div>
+                        <p class="nx_dashboard_worker_note">A worker may be a Cutter, Tailor, or Both.</p>
+                    </section>
+
+                    <section class="nx_dashboard_tables" aria-label="Worker directories">
+                        <article t-foreach="tables" t-as="panel" t-key="panel[0]" class="nx_dashboard_table_panel">
+                            <t t-set="table" t-value="state.tables[panel[0]]"/>
+                            <h2><i t-attf-class="fa fa-{{panel[2]}}" aria-hidden="true"/> <span t-esc="panel[1]"/></h2>
+                            <form class="nx_dashboard_search" t-on-submit.prevent="() => this.loadTable(panel[0])">
+                                <input type="search" class="form-control" aria-label="Search by ID, name or contact"
+                                       placeholder="Search ID, name or contact" t-model="table.query"/>
+                                <button type="submit" t-att-disabled="table.loading || !state.data" aria-label="Search">
+                                    <i class="fa fa-search" aria-hidden="true"/>
+                                </button>
+                            </form>
+                            <div class="nx_dashboard_table_scroll" tabindex="0" t-att-aria-label="panel[1]">
+                                <table>
+                                    <thead>
+                                        <tr><th t-foreach="panel[3]" t-as="label" t-key="label" scope="col" t-esc="label"/></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-if="table.loading"><td t-att-colspan="panel[3].length" role="status">Loading…</td></tr>
+                                        <tr t-elif="table.error"><td t-att-colspan="panel[3].length" role="alert">Records could not be loaded.</td></tr>
+                                        <tr t-elif="!state.data"><td t-att-colspan="panel[3].length">Reporting period unavailable.</td></tr>
+                                        <tr t-elif="!table.rows.length"><td t-att-colspan="panel[3].length">No matching records.</td></tr>
+                                        <t t-else="">
+                                            <t t-foreach="table.rows" t-as="row" t-key="row.id">
+                                                <tr t-if="panel[0] === 'salesmen'" t-att-data-worker-id="row.id"
+                                                    t-on-click="() => this.openSalesman(row.id)">
+                                                    <t t-call="nx_sales_commission_management.SalesmanPerformanceCells">
+                                                        <t t-set="showSalesmanPhone" t-value="false"/>
+                                                    </t>
+                                                </tr>
+                                                <tr t-else="">
+                                                    <td t-esc="row.reference || '—'"/>
+                                                    <td><button type="button" class="nx_salesman_name"
+                                                            t-on-click="() => this.openDashboardWorker(row)" t-esc="row.name"/></td>
+                                                    <td><t t-esc="workerRole(row)"/><small t-if="!row.central || row.mapping_inactive" class="nx_worker_production_detail" t-esc="row.mapping_inactive ? 'Mapping Inactive' : 'Link Required'"/>
+                                <small t-elif="row.cutter_profile || row.tailor_profile" class="nx_worker_production_detail">Linked</small></td>
+                                                    <td t-esc="row.phone || '—'"/>
+                                                    <td>
+                                                        <t t-if="row.cutter">Cutting: <t t-esc="amounts(row.cutting_earnings)"/></t>
+                                                        <br t-if="row.cutter &amp;&amp; row.tailor"/>
+                                                        <t t-if="row.tailor">Stitching: <t t-esc="amounts(row.stitching_earnings)"/></t>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div t-if="table.offset || table.hasMore" class="nx_dashboard_table_pages">
+                                <button type="button" t-att-disabled="!table.offset || table.loading"
+                                        t-on-click="() => this.loadTable(panel[0], table.offset - 5)">Previous</button>
+                                <button type="button" t-att-disabled="!table.hasMore || table.loading"
+                                        t-on-click="() => this.loadTable(panel[0], table.offset + 5)">Next</button>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section class="nx_dashboard_quick" aria-label="Quick actions">
+                        <button t-foreach="quickActions" t-as="shortcut" t-key="shortcut[0]" type="button"
+                                t-att-class="{ 'nx_dashboard_primary': shortcut[0] === 'pos' }"
+                                t-att-disabled="!destination(shortcut[0])"
+                                t-on-click="() => this.navigate(shortcut[0])">
+                            <i t-attf-class="fa fa-{{shortcut[2]}}" aria-hidden="true"/>
+                            <span t-esc="shortcut[1]"/>
+                        </button>
+                    </section>
+
+                    <p t-if="state.error" class="nx_dashboard_message" role="alert">Financial totals could not be loaded.</p>
+                    <details class="nx_dashboard_details">
+                        <summary>
+                            <span>Reporting filters and details</span>
+                            <span t-if="state.data"><t t-esc="state.data.date_from"/> – <t t-esc="state.data.date_to"/></span>
+                        </summary>
+                        <div class="nx_dashboard_filters">
+                            <label>
+                                Period
+                                <select class="form-select" t-att-value="state.period" t-on-change="(ev) => this.updateFilter('period', ev)">
+                                    <option value="today" t-att-selected="state.period === 'today'">Today</option>
+                                    <option value="week" t-att-selected="state.period === 'week'">This Week</option>
+                                    <option value="year" t-att-selected="state.period === 'year'">This Year</option>
+                                    <option value="month" t-att-selected="state.period === 'month'">This Month</option>
+                                    <option value="last_month" t-att-selected="state.period === 'last_month'">Last Month</option>
+                                    <option value="custom" t-att-selected="state.period === 'custom'">Custom Date Range</option>
+                                </select>
+                            </label>
+                            <label>
+                                Company
+                                <select class="form-select" t-att-disabled="!state.companies.length" t-on-change="(ev) => this.updateFilter('company', ev)">
+                                    <option t-foreach="state.companies" t-as="company" t-key="company.id"
+                                            t-att-value="company.id" t-att-selected="state.company === company.id.toString()" t-esc="company.name"/>
+                                </select>
+                            </label>
+                            <t t-if="state.period === 'custom'">
+                                <label>From <input class="form-control" type="date" t-att-value="state.start" t-on-change="(ev) => this.updateFilter('start', ev)"/></label>
+                                <label>To <input class="form-control" type="date" t-att-value="state.end" t-on-change="(ev) => this.updateFilter('end', ev)"/></label>
+                            </t>
+                        </div>
+                        <p t-if="state.loading" role="status">Loading financial totals…</p>
+                        <p t-elif="!state.data &amp;&amp; !state.error" role="status">Select a valid start and end date to view totals.</p>
+                        <t t-elif="state.data">
+                            <section t-foreach="state.data.currencies" t-as="bucket" t-key="bucket.id" class="nx_dashboard_breakdown">
+                                <h2 t-esc="bucket.name"/>
+                                <dl>
+                                    <div t-foreach="cards" t-as="card" t-key="card[0]">
+                                        <dt t-esc="card[1]"/>
+                                        <dd t-esc="value(bucket, card[0])"/>
+                                    </div>
+                                </dl>
+                            </section>
+                            <p class="nx_dashboard_message">POS sales include taxes and signed refunds. Salary is shown in its approved settlement month. Outstanding balances are current amounts for settlement months in the selected range.</p>
+                        </t>
+                    </details>
+                </main>
+            </div>
+        </div>
+    </t>
+    <t t-name="nx_sales_commission_management.DashboardMetric">
+        <span class="nx_dashboard_icon"><i t-attf-class="fa fa-{{metric[2]}}" aria-hidden="true"/></span>
+        <div class="nx_dashboard_metric_text">
+            <h2 t-esc="metric[1]"/>
+            <strong t-foreach="highlightValues(metric[0])" t-as="amount" t-key="amount_index" t-esc="amount"/>
+        </div>
+    </t>
+    <t t-name="nx_sales_commission_management.SalesmanPerformanceCells">
+        <td t-esc="row.reference || '—'"/>
+        <td><button type="button" class="nx_salesman_name" t-on-click.stop="() => this.openSalesman(row.id)">
+            <i t-if="showSalesmanPhone" class="fa fa-user-o" aria-hidden="true"/>
+            <span><strong t-esc="row.name"/><small t-if="showSalesmanPhone &amp;&amp; row.phone" t-esc="row.phone"/></span>
+        </button></td>
+        <td t-esc="row.quantity ?? '—'"/>
+        <td t-esc="salesmanCommissionRate(row.configured_commission)"/>
+        <td t-esc="amounts(row.commission)"/>
+        <td t-esc="amounts(row.net_sales)"/>
+    </t>
+
+    <t t-name="nx_sales_commission_management.Salesmen">
+        <t t-set="list" t-value="state.salesmen"/>
+        <section class="nx_salesman_panel nx_salesman_list">
+            <header class="nx_salesman_page_head">
+                <span class="nx_dashboard_icon"><i class="fa fa-users" aria-hidden="true"/></span>
+                <div><h1>Salesmen</h1><p>Manage salaries, sales and commissions.</p></div>
+                <button t-if="list.canManage" type="button" class="nx_salesman_primary"
+                        t-on-click="() => this.openSalesman(null)"><i class="fa fa-plus" aria-hidden="true"/> Add Salesman</button>
+            </header>
+            <form class="nx_salesman_search" t-on-submit.prevent="() => this.openSalesmen()">
+                <input type="search" class="form-control" t-model="list.query"
+                       aria-label="Search by Salesman ID, name or phone" placeholder="Search by Salesman ID, name or phone"/>
+                <button type="submit" aria-label="Search"><i class="fa fa-search" aria-hidden="true"/></button>
+            </form>
+            <div class="nx_salesman_periods" aria-label="Salesman reporting period">
+                <button t-foreach="salesmanPeriods" t-as="period" t-key="period[0]" type="button"
+                        t-att-aria-pressed="list.period === period[0] ? 'true' : 'false'"
+                        t-on-click="() => this.selectSalesmanPeriod(period[0])" t-esc="period[1]"/>
+            </div>
+            <div class="nx_dashboard_table_scroll" tabindex="0" aria-label="Salesmen">
+                <table class="nx_salesman_table">
+                    <thead><tr><th t-foreach="salesmanColumns" t-as="label" t-key="label" scope="col" t-esc="label"/></tr></thead>
+                    <tbody>
+                        <tr t-if="list.loading"><td colspan="6" role="status">Loading salesmen…</td></tr>
+                        <tr t-elif="list.error"><td colspan="6" role="alert" t-esc="list.errorMessage || 'Salesmen could not be loaded.'"/></tr>
+                        <tr t-elif="!list.rows.length"><td colspan="6">No matching salesmen.</td></tr>
+                        <t t-else="">
+                            <tr t-foreach="list.rows" t-as="row" t-key="row.id" t-att-data-worker-id="row.id"
+                                t-on-click="() => this.openSalesman(row.id)">
+                                <t t-call="nx_sales_commission_management.SalesmanPerformanceCells">
+                                    <t t-set="showSalesmanPhone" t-value="true"/>
+                                </t>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+            <p t-if="list.errorMessage &amp;&amp; !list.error" class="alert alert-warning" role="alert" t-esc="list.errorMessage"/>
+            <div t-if="list.offset || list.hasMore" class="nx_dashboard_table_pages">
+                <button t-att-disabled="!list.offset || list.loading" t-on-click="() => this.openSalesmen(list.offset - 5)">Previous</button>
+                <button t-att-disabled="!list.hasMore || list.loading" t-on-click="() => this.openSalesmen(list.offset + 5)">Next</button>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="nx_sales_commission_management.SalesmanProfile">
+        <t t-set="profile" t-value="state.salesman"/>
+        <t t-set="record" t-value="profile.record"/>
+        <button type="button" class="nx_salesman_back" t-on-click="() => this.openSalesmen(state.salesmen.offset)">
+            <i class="fa fa-angle-left" aria-hidden="true"/> Back to Salesmen
+        </button>
+        <header class="nx_salesman_hero">
+            <img t-if="record?.avatar" t-att-src="record.avatar" alt="" class="nx_salesman_avatar"/>
+            <span t-else="" class="nx_dashboard_icon"><i class="fa fa-user-o" aria-hidden="true"/></span>
+            <div>
+                <h1 t-esc="record ? record.name : (profile.id ? 'Salesman Profile' : 'Add Salesman')"/>
+                <p t-if="record"><t t-esc="record.reference"/> · Salesman</p>
+                <span t-if="record" class="nx_salesman_status" t-att-class="{ 'nx_salesman_active': record.active }"
+                      t-esc="record.active ? 'Active' : 'Archived'"/>
+            </div>
+        </header>
+        <p t-if="profile.loading" role="status">Loading profile…</p>
+        <p t-if="profile.error" role="alert" class="alert alert-warning" t-esc="profile.error"/>
+        <nav t-if="record &amp;&amp; !profile.editing" class="nx_worker_tabs nx_profile_tabs" aria-label="Salesman profile sections">
+            <button t-foreach="[['sales','Sales &amp; Earnings'], ['payments','Payments'], ['documents','Documents']]"
+                    t-as="tab" t-key="tab[0]" type="button"
+                    t-att-aria-selected="profile.tab === tab[0] ? 'true' : 'false'"
+                    t-on-click="() => this.setSalesmanTab(tab[0])" t-esc="tab[1]"/>
+            <button type="button" t-att-aria-selected="profile.tab === 'commission' ? 'true' : 'false'"
+                    t-on-click="openSalesmanCommission">Commission</button>
+            <button type="button" t-att-aria-selected="profile.tab === 'profile' ? 'true' : 'false'"
+                    t-on-click="() => this.setSalesmanTab('profile')">Profile</button>
+        </nav>
+        <section t-if="profile.editing || (record &amp;&amp; profile.tab === 'profile')" class="nx_salesman_panel">
+            <header class="nx_salesman_section_head">
+                <h2><i class="fa fa-id-card-o" aria-hidden="true"/> Personal Information</h2>
+                <button t-if="record?.can_manage &amp;&amp; !profile.editing" type="button" t-on-click="editSalesman"><i class="fa fa-pencil" aria-hidden="true"/> Edit</button>
+            </header>
+            <form t-if="profile.editing" class="nx_salesman_form" t-on-submit.prevent="saveSalesman">
+                <div class="nx_salesman_form_grid nx_salesman_form_span">
+                    <label t-foreach="salesmanFields" t-as="field" t-key="field[0]">
+                        <span t-esc="field[1]"/>
+                        <t t-set="fieldKey" t-value="field[0]"/>
+                        <input class="form-control" t-model="profile.draft[fieldKey]" t-att-required="field[0] === 'name'"/>
+                    </label>
+                </div>
+                <div class="nx_salesman_form_span">
+                    <t t-set="kind" t-value="'user'"/>
+                    <t t-set="label" t-value="'Linked POS User (optional)'"/>
+                    <t t-set="selected" t-value="profile.draft.user_label"/>
+                    <t t-call="nx_sales_commission_management.SalesmanLookup"/>
+                </div>
+                <div t-if="!profile.id" class="nx_salesman_form_grid nx_salesman_form_span">
+                    <label>Monthly Salary (<t t-esc="state.salesmen.currency"/>)
+                        <input class="form-control" type="number" min="0.01" step="any" t-model="profile.draft.salary"/>
+                    </label>
+                </div>
+                <fieldset t-if="!profile.id" class="nx_salesman_form_span">
+                    <legend class="h6">Commission setup (optional)</legend>
+                    <t t-call="nx_sales_commission_management.SalesmanCommissionFields"/>
+                </fieldset>
+                <button class="nx_salesman_primary nx_salesman_form_span" type="submit" t-att-disabled="profile.saving">Save Salesman</button>
+            </form>
+            <dl t-elif="record" class="nx_salesman_info">
+                <div><dt>Full Name</dt><dd t-esc="record.name"/></div>
+                <div><dt>Salesman ID</dt><dd t-esc="record.reference"/></div>
+                <div><dt>Phone</dt><dd t-esc="record.phone || '—'"/></div>
+                <div><dt>Linked POS user</dt><dd t-esc="record.user_name || '—'"/></div>
+                <div><dt>Address</dt><dd t-esc="record.address || '—'"/></div>
+                <div t-if="record.join_date"><dt>Join Date</dt><dd t-esc="record.join_date"/></div>
+            </dl>
+        </section>
+        <t t-if="record &amp;&amp; !profile.editing &amp;&amp; profile.tab === 'sales'">
+            <section class="nx_salesman_panel">
+                <header class="nx_salesman_section_head"><h2><i class="fa fa-database" aria-hidden="true"/> Salary &amp; Commission</h2></header>
+                <div class="nx_salesman_facts">
+                    <div><span>Monthly Salary</span><strong t-esc="amounts(record.salary)"/></div>
+                    <div>
+                        <t t-set="commission" t-value="record.default_pos_commission"/>
+                        <span>Configured POS Commission</span><strong t-esc="defaultPOSCommission(commission.rate)"/>
+                        <small t-if="commission.scopes.length === 2">Product and category rates apply where configured.</small>
+                        <small t-elif="commission.scopes.includes('product')">Product-specific rates apply where configured.</small>
+                        <small t-elif="commission.scopes.includes('category')">Category rates apply where configured.</small>
+                    </div>
+                    <div><span>Net Quantity Sold</span><strong t-esc="record.sales_summary?.quantity ?? '—'"/></div>
+                    <div><span>Earned Commission</span><strong t-esc="amounts(record.commission)"/></div>
+                </div>
+            </section>
+            <section class="nx_salesman_panel">
+                <header class="nx_salesman_section_head">
+                    <h2><i class="fa fa-shopping-cart" aria-hidden="true"/> Sales History</h2>
+                    <div class="nx_salesman_history_actions">
+                        <select class="form-select w-auto" aria-label="Sales history period"
+                                t-on-change="(event) => this.openSalesman(record.id, event.target.value)">
+                            <option t-foreach="salesmanPeriods" t-as="period" t-key="period[0]"
+                                    t-att-value="period[0]" t-att-selected="profile.period === period[0]" t-esc="period[1]"/>
+                        </select>
+                        <button type="button" t-on-click="exportSalesmanHistory" t-att-disabled="!record.history.length">
+                            <i class="fa fa-download" aria-hidden="true"/> Export CSV
+                        </button>
+                    </div>
+                </header>
+                <div class="nx_salesman_facts" t-if="record.sales_summary">
+                    <div><span>Attributed POS Orders</span><strong t-esc="record.sales_summary.count"/></div>
+                    <div><span>Net Quantity Sold</span><strong t-esc="record.sales_summary.quantity ?? '—'"/></div>
+                </div>
+                <p t-else="">POS sales details require permission to read POS orders.</p>
+                <div class="nx_dashboard_table_scroll" tabindex="0" aria-label="Sales history">
+                    <table class="nx_salesman_table">
+                        <thead><tr><th>Date</th><th>POS Order</th><th>Product</th><th>Quantity</th><th>Net Sales</th><th>Applied Commission Rate</th><th>Earned Commission</th><th>Commission Status</th></tr></thead>
+                        <tbody>
+                            <tr t-if="!record.history.length"><td colspan="8">No sales history in this period.</td></tr>
+                            <tr t-foreach="record.history" t-as="row" t-key="row.key">
+                                <td t-esc="row.date"/><td t-esc="row.reference || row.order"/>
+                                <td t-esc="row.products?.join(', ') || '—'"/><td t-esc="row.quantity ?? '—'"/>
+                                <td t-esc="amounts(row.net_sales || [])"/>
+                                <td t-esc="row.applied_rate ? defaultPOSCommission(row.applied_rate) : '—'"/>
+                                <td t-esc="amounts(row.commission)"/>
+                                <td t-esc="row.commission_status?.join(' · ') || '—'"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </t>
+        <section t-if="record &amp;&amp; !profile.editing &amp;&amp; profile.tab === 'commission'" class="nx_salesman_panel">
+            <header class="nx_salesman_section_head">
+                <h2><i class="fa fa-percent" aria-hidden="true"/> Commission rates</h2>
+                <button t-if="record.can_manage &amp;&amp; record.active &amp;&amp; !profile.ruleEditing" type="button"
+                        t-on-click="() => this.editSalesmanCommission()">Add Commission</button>
+            </header>
+            <p t-if="profile.commissionLoading" role="status">Loading commission rates…</p>
+            <form t-if="profile.ruleEditing" novalidate="novalidate" t-on-submit.prevent="() => this.submitSalesmanCommission()">
+                <t t-call="nx_sales_commission_management.SalesmanCommissionFields"/>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button type="submit" class="nx_salesman_primary" t-att-disabled="profile.saving">Save Draft</button>
+                    <button type="button" class="btn btn-light" t-att-disabled="profile.saving" t-on-click="openSalesmanCommission">Cancel</button>
+                </div>
+            </form>
+            <div t-if="!profile.commissionLoading" class="nx_dashboard_table_scroll mt-3" tabindex="0" aria-label="Commission rate history">
+                <table class="nx_salesman_table">
+                    <thead><tr><th>Scope</th><th>Rate</th><th>Effective Dates</th><th>Version</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!profile.rules.length"><td colspan="6">No commission rates configured. Attributed sales still appear in Sales History.</td></tr>
+                        <tr t-foreach="profile.rules" t-as="rule" t-key="rule.id">
+                            <td><t t-esc="rule.scope_name"/><small t-if="!rule.own" class="d-block">Company-wide</small></td>
+                            <td><t t-esc="rule.method === 'percentage' ? rule.value + '% of net sales' : rule.currency + ' ' + rule.value + ' per unit'"/></td>
+                            <td><t t-esc="rule.start"/> – <t t-esc="rule.end || 'Open'"/></td>
+                            <td t-esc="rule.version"/><td t-esc="rule.status"/>
+                            <td>
+                                <button t-if="record.can_manage &amp;&amp; rule.own &amp;&amp; record.active &amp;&amp; (rule.state === 'draft' || !rule.has_successor)"
+                                        class="btn btn-sm btn-light" type="button" t-att-disabled="profile.saving"
+                                        t-on-click="() => this.editSalesmanCommission(rule)" t-esc="rule.state === 'draft' ? 'Edit Draft' : 'Request Change'"/>
+                                <button t-if="record.can_manage &amp;&amp; rule.own &amp;&amp; rule.can_approve &amp;&amp; record.active"
+                                        class="btn btn-sm btn-light" type="button" t-att-disabled="profile.saving"
+                                        t-on-click="() => this.submitSalesmanCommission(rule)">Approve</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section t-if="record &amp;&amp; !profile.editing &amp;&amp; profile.tab === 'payments'" class="nx_salesman_panel">
+            <header class="nx_salesman_section_head"><h2><i class="fa fa-calendar" aria-hidden="true"/> Monthly Payment Summary</h2></header>
+            <div class="nx_salesman_facts nx_salesman_payments">
+                <div><span>Salary + Commission</span><strong t-esc="amounts(record.settled)"/></div>
+                <div><span>Paid to Salesman</span><strong t-esc="amounts(record.paid)"/></div>
+                <div><span>Remaining Payable</span><strong t-esc="amounts(record.remaining)"/></div>
+            </div>
+            <h3 class="nx_profile_subheading">Recent Confirmed Payments</h3>
+            <div class="nx_dashboard_table_scroll" tabindex="0" aria-label="Salesman confirmed payment history">
+                <table class="nx_salesman_table">
+                    <thead><tr><th>Date</th><th>Payment</th><th>Settlement</th><th>Method</th><th>External Reference</th><th>Amount</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!record.payment_history.length"><td colspan="6">No confirmed payments are available.</td></tr>
+                        <tr t-foreach="record.payment_history" t-as="payment" t-key="payment.id">
+                            <td t-esc="payment.date"/><td t-esc="payment.reference"/><td t-esc="payment.settlement"/>
+                            <td t-esc="payment.method"/><td t-esc="payment.external_reference || '—'"/><td t-esc="amounts([payment.amount])"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section t-if="record &amp;&amp; !profile.editing &amp;&amp; profile.tab === 'documents'" class="nx_salesman_panel nx_profile_documents">
+            <header class="nx_salesman_section_head"><h2><i class="fa fa-file-o" aria-hidden="true"/> Documents</h2></header>
+            <p t-if="!record.documents.length" class="nx_worker_empty">No documents are attached to this profile.</p>
+            <ul t-else="" class="nx_profile_document_list">
+                <li t-foreach="record.documents" t-as="document" t-key="document.id">
+                    <i class="fa fa-file-o" aria-hidden="true"/><a t-att-href="document.url" t-esc="document.name"/>
+                    <small><t t-esc="document.mimetype || 'File'"/> · <t t-esc="document.created"/></small>
+                </li>
+            </ul>
+            <label t-if="record.can_manage" class="nx_profile_upload">Add document (max 10 MB)
+                <input type="file" t-att-disabled="profile.saving" t-on-change="(event) => this.uploadProfileDocument('salesman', event)"/>
+            </label>
+            <p t-if="profile.error" role="alert" class="alert alert-warning" t-esc="profile.error"/>
+        </section>
+    </t>
+
+    <t t-name="nx_sales_commission_management.SalesmanCommissionFields">
+        <t t-set="lockedScope" t-value="profile.id ? profile.commissionRule : false"/>
+        <div class="nx_salesman_form_grid">
+            <label>Commission
+                <select class="form-select" t-model="profile.draft.commission_mode">
+                    <option t-if="!profile.id" value="disabled">Disabled initially</option>
+                    <option value="fixed">Fixed amount per unit</option>
+                    <option value="percentage">Percentage of net sales</option>
+                </select>
+            </label>
+            <t t-if="profile.draft.commission_mode !== 'disabled'">
+                <label>Rate <t t-esc="profile.draft.commission_mode === 'percentage' ? '(%)' : '(' + (lockedScope?.currency || record?.currency || state.salesmen.currency) + ')'"/>
+                    <input class="form-control" type="number" step="any" t-model="profile.draft.value"/>
+                </label>
+                <label t-if="!lockedScope">Applies to
+                    <select class="form-select" t-model="profile.draft.scope">
+                        <option value="all">All eligible POS products</option>
+                        <option value="category">Product category</option>
+                        <option value="product">Specific product variant</option>
+                    </select>
+                </label>
+                <p t-else="" class="mb-0"><strong>Scope</strong> <t t-esc="lockedScope.scope_name"/></p>
+                <t t-if="!lockedScope &amp;&amp; profile.draft.scope !== 'all'">
+                    <t t-set="kind" t-value="profile.draft.scope"/>
+                    <t t-set="label" t-value="kind === 'product' ? 'POS product variant' : 'Odoo product category'"/>
+                    <t t-set="selected" t-value="profile.draft[kind + '_label']"/>
+                    <t t-call="nx_sales_commission_management.SalesmanLookup"/>
+                </t>
+                <label t-if="profile.draft.scope === 'product'" class="d-flex align-items-center gap-2">
+                    <input type="checkbox" t-model="profile.draft.counts_suits"/> Count this product as suits
+                </label>
+                <label t-if="profile.id">Effective from
+                    <input class="form-control" type="date" t-model="profile.draft.date_start"/>
+                </label>
+                <label t-if="profile.id">Effective through (optional)
+                    <input class="form-control" type="date" t-model="profile.draft.date_end"/>
+                </label>
+                <small class="nx_salesman_form_help">A draft needs approval before it can pay commission. Use a separate rule for each specific variant.</small>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="nx_sales_commission_management.SalesmanLookup">
+        <div class="nx_salesman_lookup">
+            <label><span t-esc="label"/>
+                <input type="search" class="form-control" t-att-placeholder="selected || 'Search existing records'"
+                       t-on-input="(event) => this.findSalesmanOption(kind, event)"/>
+            </label>
+            <button t-if="selected" type="button" t-on-click="() => this.chooseSalesmanOption(kind, {id: false, display_name: ''})">
+                Clear <t t-esc="selected"/>
+            </button>
+            <button t-foreach="profile.options[kind] || []" t-as="option" t-key="option.id" type="button"
+                    t-on-click="() => this.chooseSalesmanOption(kind, option)" t-esc="option.display_name"/>
+        </div>
+    </t>
+
+    <t t-name="nx_sales_commission_management.WorkersList">
+        <t t-set="list" t-value="state.workshop"/>
+        <section class="nx_salesman_panel nx_workers_list">
+            <header class="nx_salesman_page_head">
+                <div><h1>Tailors &amp; Cutters</h1><p>Manage tailors, cutters, salaries and production.</p></div>
+                <button t-if="list.canAdd" type="button" class="nx_salesman_primary" t-on-click="() => this.openWorkshopWorker(false)">
+                    <i class="fa fa-plus" aria-hidden="true"/> Add Worker
+                </button>
+            </header>
+            <form class="nx_workers_filters" t-on-submit.prevent="() => this.openWorkers(list.role)">
+                <label class="nx_salesman_search"><i class="fa fa-search" aria-hidden="true"/>
+                    <input type="search" class="form-control" placeholder="Search by Worker ID, name or phone" t-model="list.query"/>
+                </label>
+                <label>Role
+                    <select class="form-select" t-model="list.role" t-on-change="(event) => this.setWorkshopFilter('role', event.target.value)">
+                        <option value="all" t-att-selected="list.role === 'all'">All</option>
+                        <option value="tailor" t-att-selected="list.role === 'tailor'">Tailors</option>
+                        <option value="cutter" t-att-selected="list.role === 'cutter'">Cutters</option>
+                    </select>
+                </label>
+                <div class="nx_salesman_periods" role="group" aria-label="Worker reporting period">
+                    <button t-foreach="salesmanPeriods" t-as="period" t-key="period[0]" type="button"
+                            t-att-aria-pressed="list.period === period[0] ? 'true' : 'false'"
+                            t-on-click="() => this.setWorkshopFilter('period', period[0])" t-esc="period[1]"/>
+                </div>
+                <button class="nx_salesman_primary nx_workers_search_submit" type="submit" aria-label="Search workers">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                </button>
+            </form>
+            <div class="nx_dashboard_table_scroll" tabindex="0" aria-label="Tailors and cutters">
+                <table class="nx_salesman_table nx_workers_table">
+                    <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Salary</th><th>Completed Orders</th><th>Total Pay</th></tr></thead>
+                    <tbody>
+                        <tr t-if="list.loading"><td colspan="6" role="status">Loading workers…</td></tr>
+                        <tr t-elif="list.error"><td colspan="6" role="alert">Workers could not be loaded.</td></tr>
+                        <tr t-elif="!list.rows.length"><td colspan="6">
+                            <t t-if="list.unmappedProfiles &amp;&amp; !list.query">Tailoring profiles exist but could not be linked safely to a central worker. An Owner can review the remaining mappings under Tailoring Worker Mappings.</t>
+                            <t t-else="">No matching workers.</t>
+                        </td></tr>
+                        <tr t-foreach="list.rows" t-as="row" t-key="row.id" t-att-data-worker-id="row.id"
+                            t-on-click="() => this.openWorkshopWorker(row.id, 'profile', 'month', row.central ? null : {kind: row.profile_kind, id: row.profile_id, name: row.name, phone: row.phone})">
+                            <td t-esc="row.reference || '—'"/>
+                            <td><button type="button" class="nx_salesman_name" t-on-click.stop="() => this.openWorkshopWorker(row.id, 'profile', 'month', row.central ? null : {kind: row.profile_kind, id: row.profile_id, name: row.name, phone: row.phone})">
+                                <i t-att-class="row.cutter &amp;&amp; row.tailor ? 'fa fa-scissors' : row.cutter ? 'fa fa-cut' : 'fa fa-user-o'" aria-hidden="true"/>
+                                <span><strong t-esc="row.name"/><small t-if="row.phone" t-esc="row.phone"/></span>
+                            </button></td>
+                            <td><span class="nx_worker_role_pill" t-esc="workshopWorkerRole(row)"/>
+                                <small t-if="!row.central || row.mapping_inactive" class="nx_worker_production_detail" t-esc="row.mapping_inactive ? 'Mapping Inactive' : 'Link Required'"/>
+                                <small t-elif="row.cutter_profile || row.tailor_profile" class="nx_worker_production_detail">Linked</small>
+                            </td>
+                            <td t-esc="amounts(row.salary)"/>
+                            <td><span t-esc="workerOrders(row)"/>
+                                <small t-if="row.completed_orders !== false" class="nx_worker_production_detail">
+                                    <t t-if="row.cutter">Cut: <t t-esc="row.cutting_suits"/> suits / <t t-esc="row.cutting_orders"/> orders</t>
+                                    <t t-if="row.cutter &amp;&amp; row.tailor"> · </t>
+                                    <t t-if="row.tailor">Stitched: <t t-esc="row.stitching_suits"/> suits / <t t-esc="row.stitching_orders"/> orders</t>
+                                </small>
+                            </td>
+                            <td><strong class="nx_salesman_total" t-esc="amounts(row.total_pay)"/>
+                                <small t-if="row.completed_orders !== false" class="nx_worker_production_detail">
+                                    <t t-if="row.cutter">Cut: <t t-esc="amounts(row.cutting_earnings)"/></t>
+                                    <t t-if="row.cutter &amp;&amp; row.tailor"> · </t>
+                                    <t t-if="row.tailor">Stitch: <t t-esc="amounts(row.stitching_earnings)"/></t>
+                                </small>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div t-if="list.offset || list.hasMore" class="nx_dashboard_table_pages">
+                <button t-att-disabled="!list.offset || list.loading" t-on-click="() => this.openWorkers(list.role, list.offset - 5)">Previous</button>
+                <button t-att-disabled="!list.hasMore || list.loading" t-on-click="() => this.openWorkers(list.role, list.offset + 5)">Next</button>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="nx_sales_commission_management.WorkshopWorkerProfile">
+        <t t-set="profile" t-value="state.workshopProfile"/>
+        <t t-set="record" t-value="profile.record"/>
+        <button type="button" class="nx_salesman_back" t-on-click="() => this.openWorkers(state.workshop.role, state.workshop.offset)">
+            <i class="fa fa-angle-left" aria-hidden="true"/> Back to Workers
+        </button>
+        <header class="nx_salesman_hero nx_worker_hero">
+            <img t-if="record?.avatar" t-att-src="record.avatar" alt="" class="nx_salesman_avatar"/>
+            <span t-else="" class="nx_dashboard_icon"><i class="fa fa-user-o" aria-hidden="true"/></span>
+            <div><h1 t-esc="record ? record.name : 'Add Worker'"/>
+                <p t-if="record"><t t-esc="record.reference"/> · <t t-esc="workerRoleLabel(record)"/></p>
+                <span t-if="record" class="nx_salesman_status" t-att-class="{ 'nx_salesman_active': record.active }"
+                      t-esc="record.active ? 'Active' : 'Archived'"/>
+            </div>
+        </header>
+        <p t-if="profile.loading" role="status">Loading profile…</p>
+        <p t-if="profile.error" role="alert" class="alert alert-warning" t-esc="profile.error"/>
+        <p t-if="record &amp;&amp; (!record.identity_mapped || record.mapping_inactive)" class="nx_worker_link_note" role="status">
+            <t t-if="record.mapping_inactive">Ask an authorized manager to review the inactive worker mapping.</t>
+            <t t-else="">Ask an authorized manager to link this Tailoring profile to its existing central worker before authorizing earnings.</t>
+            <button t-if="record.can_link" type="button" class="nx_salesman_primary" t-on-click="() => this.openWorkshopWorker(false, 'profile', profile.period, {kind: record.source_kind, id: record.source_id, name: record.name, phone: record.phone})">
+                Link Existing Profile
+            </button>
+        </p>
+
+        <div t-if="record" class="nx_worker_tabs" role="tablist" aria-label="Worker profile sections">
+            <button t-foreach="[['profile','Profile'], ['work','Work &amp; Earnings'], ['payments','Payments'], ['documents','Documents']]"
+                    t-as="tab" t-key="tab[0]" type="button" role="tab" t-att-aria-selected="profile.tab === tab[0] ? 'true' : 'false'"
+                    t-on-click="() => this.setWorkshopTab(tab[0])" t-esc="tab[0] === 'work' &amp;&amp; !record.cutter ? 'Earnings' : tab[1]"/>
+        </div>
+
+        <section t-if="profile.editing || (record &amp;&amp; profile.tab === 'profile')" class="nx_salesman_panel nx_worker_personal">
+            <header class="nx_salesman_section_head"><h2><i class="fa fa-id-card-o" aria-hidden="true"/> Personal Information</h2>
+                <button t-if="record?.can_edit &amp;&amp; !profile.editing" type="button" t-on-click="editWorkshopWorker"><i class="fa fa-pencil" aria-hidden="true"/> Edit</button>
+            </header>
+            <form t-if="profile.editing" class="nx_salesman_form" t-on-submit.prevent="saveWorkshopWorker">
+                <div t-if="!profile.id" class="nx_salesman_form_grid">
+                    <label>Role<select class="form-select" t-model="profile.draft.role">
+                        <option value="cutter">Cutter</option><option value="tailor">Tailor</option><option value="both">Both</option>
+                    </select></label>
+                    <label>Full Name<input class="form-control" t-model="profile.draft.name" t-att-required="!profile.draft.contact_id"/></label>
+                    <label>Phone<input class="form-control" t-model="profile.draft.phone"/></label>
+                    <label>Street Address<input class="form-control" t-model="profile.draft.street"/></label>
+                    <label>City<input class="form-control" t-model="profile.draft.city"/></label>
+                </div>
+                <p t-if="!profile.id" class="nx_worker_link_note">Select the existing workshop profile for each role. A single central worker identity will be linked.</p>
+                <t t-if="!profile.id">
+                    <t t-set="kind" t-value="'contact'"/><t t-set="label" t-value="'Use an existing contact (optional)'"/>
+                    <t t-set="selected" t-value="profile.draft.contact_label"/><t t-call="nx_sales_commission_management.WorkerLookup"/>
+                    <t t-if="profile.draft.role === 'cutter' || profile.draft.role === 'both'">
+                        <t t-set="kind" t-value="'cutter'"/><t t-set="label" t-value="'Existing Cutter profile (required)'"/>
+                        <t t-set="selected" t-value="profile.draft.cutter_label"/><t t-call="nx_sales_commission_management.WorkerLookup"/>
+                    </t>
+                    <t t-if="profile.draft.role === 'tailor' || profile.draft.role === 'both'">
+                        <t t-set="kind" t-value="'tailor'"/><t t-set="label" t-value="'Existing Tailor profile (required)'"/>
+                        <t t-set="selected" t-value="profile.draft.tailor_label"/><t t-call="nx_sales_commission_management.WorkerLookup"/>
+                    </t>
+                </t>
+                <div t-if="record" class="nx_salesman_form_grid">
+                    <label>Full Name<input class="form-control" t-model="profile.draft.name" required="required"/></label>
+                    <label>Phone<input class="form-control" t-model="profile.draft.phone"/></label>
+                    <label>Street Address<input class="form-control" t-model="profile.draft.street"/></label>
+                    <label>City<input class="form-control" t-model="profile.draft.city"/></label>
+                </div>
+                <button class="nx_salesman_primary" type="submit" t-att-disabled="profile.saving">Save Worker</button>
+            </form>
+            <dl t-elif="record" class="nx_salesman_info">
+                <div><dt>Full Name</dt><dd t-esc="record.name"/></div><div><dt>Phone</dt><dd t-esc="record.phone || '—'"/></div>
+                <div><dt>Address</dt><dd t-esc="record.address || '—'"/></div><div><dt>Worker ID</dt><dd t-esc="record.reference"/></div>
+                <div t-if="record.cutter"><dt>Cutter ID</dt><dd t-esc="record.cutter_id || '—'"/></div>
+                <div t-if="record.tailor"><dt>Tailor ID</dt><dd t-esc="record.tailor_id || '—'"/></div>
+                <div><dt>Join Date</dt><dd t-esc="record.join_date || '—'"/></div><div><dt>Role</dt><dd t-esc="workerRoleLabel(record)"/></div>
+            </dl>
+        </section>
+
+        <t t-if="record &amp;&amp; profile.tab === 'work'">
+            <section t-foreach="record.operations" t-as="operation" t-key="operation.operation" class="nx_salesman_panel nx_worker_operation">
+                <header class="nx_salesman_section_head"><h2><i t-att-class="operation.operation === 'cutting' ? 'fa fa-cut' : 'fa fa-scissors'" aria-hidden="true"/>
+                    <t t-esc="operation.label"/> Work &amp; Earnings</h2>
+                    <div class="nx_salesman_history_actions">
+                        <select class="form-select w-auto" aria-label="Work history period" t-on-change="(event) => this.openWorkshopWorker(record.id, 'work', event.target.value, record.source_kind ? {kind: record.source_kind, id: record.source_id} : null)">
+                            <option t-if="profile.period === 'custom'" value="custom" selected="selected" t-esc="record.start + ' – ' + record.end"/>
+                            <option t-foreach="salesmanPeriods" t-as="period" t-key="period[0]" t-att-value="period[0]" t-att-selected="profile.period === period[0]" t-esc="period[1]"/>
+                        </select>
+                        <button type="button" t-on-click="() => this.exportWorkshopHistory(operation)" t-att-disabled="!operation.history.length">
+                            <i class="fa fa-download" aria-hidden="true"/> Export CSV
+                        </button>
+                    </div>
+                </header>
+                <div class="nx_salesman_facts nx_worker_facts">
+                    <div><span><t t-esc="operation.label"/> Rate Per Suit</span><strong t-esc="rateSummary(operation)"/></div>
+                    <div><span><t t-esc="operation.operation === 'cutting' ? 'Suits Cut' : 'Suits Stitched'"/></span><strong t-esc="operation.available ? operation.units : 'Not Available'"/></div>
+                    <div><span>Total <t t-esc="operation.label"/> Earnings</span><strong t-esc="amounts(operation.earnings)"/></div>
+                    <div><span>Average Earnings Per Suit</span><strong t-esc="operation.available ? amounts(operation.average_rate) : 'Not Available'"/></div>
+                </div>
+                <div t-if="operation.rates.length" class="nx_worker_rate_details">
+                    <strong>Approved rates by garment</strong>
+                    <span t-foreach="operation.rates" t-as="rate" t-key="rate.id"><t t-esc="rate.garment"/>: <t t-esc="amounts([rate.value])"/></span>
+                </div>
+                <t t-set="rateKind" t-value="operation.operation === 'cutting' ? 'cutter' : 'tailor'"/>
+                <button t-if="record.rate_profiles?.[rateKind]" type="button" class="btn btn-light mt-2"
+                        t-on-click="() => this.openWorkshopRates(rateKind, record.rate_profiles[rateKind])">Manage Garment Rates</button>
+                <div class="nx_dashboard_table_scroll" tabindex="0">
+                    <table class="nx_salesman_table"><thead><tr><th>Date</th><th>Order / Job No.</th><th>Garment</th><th>Suits</th><th>Historical Rate</th><th>Earnings</th><th>Settlement</th></tr></thead>
+                        <tbody><tr t-if="!operation.available"><td colspan="7">
+                                <t t-if="record.mapping_inactive">The worker mapping is inactive.</t>
+                                <t t-elif="!record.identity_mapped">Link Required to view work and posted earnings.</t>
+                                <t t-else="">You do not have access to the earnings ledger.</t>
+                            </td></tr>
+                            <tr t-elif="!operation.history.length"><td colspan="7">No completed <t t-esc="operation.label.toLowerCase()"/> work recorded for this period.</td></tr>
+                            <tr t-foreach="operation.history" t-as="row" t-key="row.id"><td t-esc="row.date"/><td t-esc="row.order"/>
+                                <td t-esc="row.garment"/><td t-esc="row.quantity"/><td t-esc="amounts(row.rate)"/>
+                                <td t-esc="amounts([row.earnings])"/><td t-esc="row.settlement_status"/></tr>
+                            <tr t-if="operation.available &amp;&amp; operation.history.length" class="nx_profile_total_row">
+                                <th colspan="3">Period Total</th><th t-esc="operation.units"/><th>—</th><th t-esc="amounts(operation.earnings)"/><th/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </t>
+
+        <section t-if="record &amp;&amp; profile.tab === 'payments'" class="nx_salesman_panel">
+            <header class="nx_salesman_section_head"><h2><i class="fa fa-calendar" aria-hidden="true"/> Monthly Payment Summary</h2></header>
+            <div class="nx_salesman_facts nx_salesman_payments">
+                <div><span>Total Eligible Earnings</span><strong t-esc="amounts(record.settled)"/></div>
+                <div><span>Confirmed Payments</span><strong t-esc="amounts(record.paid)"/></div>
+                <div><span>Remaining Payable</span><strong t-esc="amounts(record.remaining)"/></div>
+            </div>
+            <p class="nx_worker_payment_period">Current settlement month: <t t-esc="record.payment_month"/></p>
+            <h3 class="nx_profile_subheading">Recent Confirmed Payments</h3>
+            <div class="nx_dashboard_table_scroll" tabindex="0" aria-label="Worker confirmed payment history">
+                <table class="nx_salesman_table">
+                    <thead><tr><th>Date</th><th>Payment</th><th>Settlement</th><th>Method</th><th>External Reference</th><th>Amount</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!record.payment_history.length"><td colspan="6">No confirmed payments are available.</td></tr>
+                        <tr t-foreach="record.payment_history" t-as="payment" t-key="payment.id">
+                            <td t-esc="payment.date"/><td t-esc="payment.reference"/><td t-esc="payment.settlement"/>
+                            <td t-esc="payment.method"/><td t-esc="payment.external_reference || '—'"/><td t-esc="amounts([payment.amount])"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section t-if="record &amp;&amp; profile.tab === 'documents'" class="nx_salesman_panel nx_profile_documents">
+            <header class="nx_salesman_section_head"><h2><i class="fa fa-file-o" aria-hidden="true"/> Documents</h2></header>
+            <p t-if="!record.documents.length" class="nx_worker_empty">No documents are attached to this profile.</p>
+            <ul t-else="" class="nx_profile_document_list">
+                <li t-foreach="record.documents" t-as="document" t-key="document.id">
+                    <i class="fa fa-file-o" aria-hidden="true"/><a t-att-href="document.url" t-esc="document.name"/>
+                    <small><t t-esc="document.mimetype || 'File'"/> · <t t-esc="document.created"/></small>
+                </li>
+            </ul>
+            <label t-if="record.can_edit" class="nx_profile_upload">Add document (max 10 MB)
+                <input type="file" t-att-disabled="profile.saving" t-on-change="(event) => this.uploadProfileDocument('workshop', event)"/>
+            </label>
+            <p t-if="profile.error" role="alert" class="alert alert-warning" t-esc="profile.error"/>
+        </section>
+    </t>
+
+    <t t-name="nx_sales_commission_management.WorkerLookup">
+        <div class="nx_salesman_lookup nx_worker_lookup"><label><span t-esc="label"/>
+            <input type="search" class="form-control" t-att-placeholder="selected || 'Search by name or phone'" t-on-input="(event) => this.findWorkshopOption(kind, event)"/>
+        </label>
+        <button t-if="selected" type="button" t-on-click="() => this.chooseWorkshopOption(kind, {id:false, display_name:''})">Clear <t t-esc="selected"/></button>
+        <button t-foreach="profile.options[kind] || []" t-as="option" t-key="option.id" type="button"
+                t-on-click="() => this.chooseWorkshopOption(kind, option)" t-esc="option.display_name"/></div>
+    </t>
+</templates>

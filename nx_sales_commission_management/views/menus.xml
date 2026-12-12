@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+<menuitem id="menu_root" name="NX Sales &amp; Commission Management" sequence="35" groups="group_worker"/>
+<menuitem id="menu_dashboard" name="Dashboard" parent="menu_root" action="action_dashboard" sequence="10" groups="group_manager"/>
+<menuitem id="menu_workers" name="Workers" parent="menu_root" action="action_workers" sequence="20" groups="group_worker"/>
+<menuitem id="menu_rates" name="Commission &amp; Piece Rates" parent="menu_root" action="action_rates" sequence="30" groups="group_worker"/>
+<menuitem id="menu_configuration" name="Configuration" parent="menu_root" sequence="40" groups="group_manager"/>
+<menuitem id="menu_policies" name="Company Policies" parent="menu_configuration" action="action_policies" sequence="10" groups="group_owner"/>
+</odoo>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.FabricReceivedMetres">
+        <div>
+            <div t-if="receipt" class="nx-metre-input mb-2">
+                <select class="o_input" t-att-id="props.id" aria-label="Received fabric length (meters)" t-att-disabled="props.readonly"
+                        t-on-change="chooseLength">
+                    <option t-foreach="presets" t-as="metres" t-key="metres" t-att-value="metres" t-att-selected="!custom and value === metres" t-esc="metres"/>
+                    <option value="custom" t-att-selected="custom">Custom length</option>
+                </select>
+                <span aria-hidden="true">m</span>
+            </div>
+            <div t-if="!receipt or custom" class="nx-metre-input">
+                <input type="number" step="any" class="o_input" t-att-id="receipt ? props.id + '_custom' : props.id" aria-label="Fabric length (meters)"
+                       t-att-value="value" t-att-readonly="props.readonly" t-on-input="change"/>
+                <span aria-hidden="true">m</span>
+            </div>
+        </div>
+    </t>
+    <t t-name="nx_tailoring_management.FabricColorPalette">
+        <div class="nx-fabric-palette">
+            <div class="nx-fabric-swatches" role="group" aria-label="Fabric color">
+                <button t-foreach="state.colors" t-as="color" t-key="color.id"
+                        type="button" class="nx-fabric-color-choice"
+                        t-att-class="{ 'is-selected': selected?.id === color.id, 'is-unset': !swatchStyle(color) }"
+                        t-att-style="swatchStyle(color)" t-att-title="color.display_name"
+                        t-att-aria-label="color.display_name" t-att-aria-pressed="selected?.id === color.id ? 'true' : 'false'"
+                        t-att-disabled="props.readonly or (color.active === false and selected?.id !== color.id)" t-on-click="() => this.select(color)">
+                    <i t-if="selected?.id === color.id" class="fa fa-check" aria-hidden="true"/>
+                    <span t-if="!swatchStyle(color)" class="nx-color-fallback" aria-hidden="true">?</span>
+                </button>
+            </div>
+            <div class="nx-fabric-selected-color" aria-live="polite">
+                <t t-if="selected">Selected: <strong t-esc="selected.display_name"/></t>
+                <span t-else="">Choose a fabric color</span>
+            </div>
+            <button t-if="!props.readonly" type="button" class="btn btn-sm nx-add-color"
+                    t-att-disabled="state.saving" t-att-aria-expanded="state.adding ? 'true' : 'false'"
+                    t-on-click="() => { this.state.adding = !this.state.adding; }">+ Add Color</button>
+            <div t-if="state.adding" class="nx-color-creator" role="group" aria-label="Create custom color">
+                <label t-att-for="props.id + '_color_name'">Color Name</label>
+                <input t-att-id="props.id + '_color_name'" class="o_input" type="text" t-model="state.name"
+                       placeholder="e.g., Royal Blue" maxlength="100" t-att-disabled="state.saving"/>
+                <div class="nx-color-picker-row">
+                    <div>
+                        <label t-att-for="props.id + '_color_picker'">Visual Color Picker</label>
+                        <input t-att-id="props.id + '_color_picker'" type="color" t-att-value="pickerHex"
+                               t-att-disabled="state.saving" t-on-input="ev => { this.state.hex = ev.target.value.toUpperCase(); }"/>
+                    </div>
+                    <div>
+                        <label t-att-for="props.id + '_color_hex'">HEX Color Code</label>
+                        <input t-att-id="props.id + '_color_hex'" class="o_input" type="text" t-model="state.hex"
+                               placeholder="#4169E1" maxlength="7" t-att-disabled="state.saving"/>
+                    </div>
+                    <div class="nx-color-live-preview" role="img" t-att-aria-label="'Color preview: ' + state.hex"
+                         t-att-style="swatchStyle({ color_code: pickerHex })"/>
+                </div>
+                <p t-if="state.error" class="text-danger my-2" role="alert" t-esc="state.error"/>
+                <button type="button" class="btn btn-primary btn-sm" t-att-disabled="state.saving" t-on-click="saveColor">
+                    <t t-if="state.saving">Saving…</t><t t-else="">Save Color</t>
+                </button>
+                <small class="nx-popup-help">Saved colors are reusable, even if this fabric entry is cancelled.</small>
+            </div>
+        </div>
+    </t>
+    <t t-name="nx_tailoring_management.FabricSourceChoice">
+        <div class="nx-source-options" role="radiogroup" aria-label="Fabric Source">
+            <label t-foreach="choices" t-as="choice" t-key="choice[0]" class="nx-source-option" t-att-class="{ 'is-selected': value === choice[0] }">
+                <input type="radio" t-att-name="'fabric_source_' + props.record.id" t-att-value="choice[0]"
+                       t-att-checked="value === choice[0]" t-att-disabled="props.readonly" t-on-change="() => this.select(choice[0])"/>
+                <span t-if="choice[0] === 'store'">Shop Provided</span><span t-else="" t-esc="choice[1]"/>
+            </label>
+        </div>
+    </t>
+    <t t-name="nx_tailoring_management.FabricReferenceImage" t-inherit="web.ImageField" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('opacity-trigger-hover')]" position="attributes">
+            <attribute name="class">nx-reference-image-control position-relative d-flex flex-column</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_image_uploader_container')]" position="attributes">
+            <attribute name="t-attf-class">d-flex flex-wrap gap-1 mt-2</attribute>
+            <attribute name="t-att-style">''</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o_select_file_button')]" position="replace">
+            <button type="button" class="o_select_file_button btn btn-sm btn-outline-primary">
+                <t t-if="props.record.data[props.name]">Replace Image</t><t t-else="">Upload Image</t>
+            </button>
+        </xpath>
+        <xpath expr="//button[hasclass('o_clear_file_button')]" position="replace">
+            <button t-if="props.record.data[props.name] and state.isValid" type="button"
+                    class="o_clear_file_button btn btn-sm btn-outline-danger" t-on-click="onFileRemove">Remove Image</button>
+        </xpath>
+    </t>
+    <t t-name="nx_tailoring_management.FabricReceiptBalance">
+        <div class="nx-fabric-receipt-balance" aria-live="polite">
+            <t t-if="required &lt;= 0">
+                <div class="nx-balance-top">
+                    <span class="nx-balance-label">Requirement</span>
+                    <strong class="nx-balance-badge nx-balance-shortage">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"/> Not Configured
+                    </strong>
+                </div>
+                <div class="nx-balance-banner nx-banner-shortage">
+                    <i class="fa fa-info-circle me-1" aria-hidden="true"/> Review the garment’s configured fabric quantities.
+                </div>
+            </t>
+            <t t-elif="isShort">
+                <div class="nx-balance-top">
+                    <span class="nx-balance-label">Shortage</span>
+                    <strong class="nx-balance-badge nx-balance-shortage">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-esc="amount"/> m
+                    </strong>
+                </div>
+                <div class="nx-balance-banner nx-banner-shortage">
+                    <i class="fa fa-info-circle me-1" aria-hidden="true"/> Additional fabric required before cutting.
+                </div>
+            </t>
+            <t t-else="">
+                <div class="nx-balance-top">
+                    <span class="nx-balance-label">Shortage</span>
+                    <strong class="nx-balance-badge nx-balance-ready">
+                        <i class="fa fa-check-circle" aria-hidden="true"/> <t t-esc="amount"/> m
+                    </strong>
+                </div>
+                <div class="nx-balance-banner nx-banner-ready">
+                    <i class="fa fa-check-circle me-1" aria-hidden="true"/> Sufficient fabric. Cutting approval remains separate.
+                </div>
+            </t>
+        </div>
+    </t>
+    <t t-name="nx_tailoring_management.FabricFormView" t-inherit="web.FormView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-component='props.Renderer'][@archInfo='archInfo']" position="attributes">
+            <attribute name="t-key">fabricUI.generation</attribute>
+        </xpath>
+    </t>
+    <t t-name="nx_tailoring_management.FabricFormButtons" t-inherit="web.FormView.Buttons" t-inherit-mode="primary">
+        <xpath expr="//button[hasclass('o_form_button_cancel')]" position="replace"/>
+        <xpath expr="//button[hasclass('o_form_button_save')]" position="replace">
+            <button t-if="model.root.isInEdition" type="button" class="btn btn-secondary o_form_button_cancel"
+                    t-att-disabled="fabricUI.saving" t-on-click.stop="discard">Cancel</button>
+            <button t-if="model.root.isInEdition" type="button" class="btn btn-primary o_form_button_save"
+                    t-att-disabled="fabricUI.saving" t-on-click.stop="() => this.saveFabric(false)">
+                <i class="fa fa-save me-2" aria-hidden="true"/>Save Fabric
+            </button>
+            <button t-if="model.root.isInEdition and canCreate" type="button" class="btn btn-outline-primary o_form_button_save_new"
+                    t-att-disabled="fabricUI.saving" t-on-click.stop="() => this.saveFabric(true)">
+                <i class="fa fa-plus me-2" aria-hidden="true"/>Save &amp; Add Another
+            </button>
+        </xpath>
+    </t>
+</templates>

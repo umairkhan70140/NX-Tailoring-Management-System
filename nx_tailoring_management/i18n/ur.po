@@ -1,0 +1,45 @@
+msgid ""
+msgstr ""
+"Language: ur\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. module: nx_tailoring_management
+#: model_terms:ir.ui.view,arch_db:nx_tailoring_management.view_tailoring_order_form
+msgid "Measurements"
+msgstr "پیمائشیں"
+
+#. module: nx_tailoring_management
+msgid "Amount Received Now"
+msgstr "ابھی وصول شدہ رقم"
+
+#. module: nx_tailoring_management
+msgid "Register Payment"
+msgstr "ادائیگی درج کریں"
+
+#. module: nx_tailoring_management
+msgid "Automatic Receipt Journal"
+msgstr "خودکار وصولی کا جرنل"
+
+#. module: nx_tailoring_management
+msgid "Payment received successfully."
+msgstr "ادائیگی کامیابی سے وصول ہو گئی۔"
+
+#. module: nx_tailoring_management
+msgid "Order Total"
+msgstr "آرڈر کی کل رقم"
+
+#. module: nx_tailoring_management
+msgid "Total Amount Paid"
+msgstr "کل ادا شدہ رقم"
+
+#. module: nx_tailoring_management
+msgid "Advance Received"
+msgstr "وصول شدہ پیشگی رقم"
+
+#. module: nx_tailoring_management
+msgid "Remaining Balance"
+msgstr "باقی رقم"
+
+#. module: nx_tailoring_management
+msgid "Saving payment…"
+msgstr "ادائیگی محفوظ ہو رہی ہے…"

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Initial classification only; later administrator choices are preserved. -->
+    <function model="tailoring.garment.type" name="_initialize_suit_classification"/>
+</odoo>

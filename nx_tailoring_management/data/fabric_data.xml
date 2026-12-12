@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Seed default Fabric Types, Brands, and Colors -->
+    <function model="tailoring.fabric.type" name="_seed_default_fabric_types"/>
+    <function model="tailoring.fabric.brand" name="_seed_fabric_catalog"/>
+    <function model="tailoring.fabric.type" name="_seed_fabric_catalog"/>
+    <function model="tailoring.fabric.color" name="_seed_default_fabric_colors"/>
+    <function model="tailoring.fabric.length.preset" name="_seed_default_length_presets"/>
+    <function model="tailoring.fabric.width.preset" name="_seed_default_width_presets"/>
+    <function model="tailoring.garment.fabric.requirement" name="_seed_default_requirements"/>
+</odoo>

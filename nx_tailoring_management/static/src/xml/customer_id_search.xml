@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.CustomerIdSearch">
+        <div class="nx_customer_id_search d-flex align-items-center position-relative">
+            <div class="d-flex align-items-center w-100" role="search">
+                <input type="text" class="form-control form-control-sm"
+                       aria-label="Search orders by Customer ID, customer name or phone"
+                       placeholder="Customer ID, name or phone..."
+                       t-att-value="state.code" t-on-input="onInput" t-on-keydown.stop="onKeydown" t-att-disabled="state.busy"/>
+                <button type="button" t-on-click="search" class="btn btn-sm" aria-label="Search orders" title="Search orders" t-att-disabled="state.busy">
+                    <i t-att-class="state.busy ? 'fa fa-spinner fa-spin' : 'fa fa-search'" aria-hidden="true"/>
+                </button>
+            </div>
+            <span t-if="state.message" class="nx_customer_search_message" role="status"><t t-esc="state.message"/></span>
+        </div>
+    </t>
+</templates>

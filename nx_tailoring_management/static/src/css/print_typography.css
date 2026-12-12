@@ -1,0 +1,95 @@
+/* All NX Tailoring print text. This file is loaded only by NX report QWeb,
+   never by web.assets_backend or an unrelated report. Font sizes are unchanged. */
+@font-face {
+    font-family: 'NX Urdu Nastaliq';
+    src: url('/nx_tailoring_management/static/src/fonts/NotoNastaliqUrdu-Bold.ttf?v=4.000') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+    font-family: 'NX Receipt Sans';
+    src: url('/nx_tailoring_management/static/src/fonts/NXReceiptSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NX Receipt Sans';
+    src: url('/nx_tailoring_management/static/src/fonts/NXReceiptSans-BoldOblique.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+}
+/* The data attributes also reach Odoo's separately rendered PDF header/footer.
+   HTML uses the explicit NX report wrapper; browser receipts keep their page class. */
+.nx_tailoring_report, .nx_tailoring_report *,
+body[data-nx-tailoring-print='1'], body[data-nx-tailoring-print='1'] *,
+body[data-report-id^='nx_tailoring_management.'], body[data-report-id^='nx_tailoring_management.'] * {
+    font-family: 'NX Urdu Nastaliq', 'NX Receipt Sans', sans-serif !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    opacity: 1 !important;
+    background: transparent !important;
+    border-color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+.nx_tailoring_report,
+body[data-nx-tailoring-print='1'],
+body[data-report-id^='nx_tailoring_management.'] {
+    background: #ffffff !important;
+}
+/* Remove decorative grids from receipts and saved measurement sheets. Keep
+   existing row/HR separators, signatures and fraction bars intact. The body
+   selectors also cover the separately rendered NX PDF header and footer. */
+.nx_tailoring_report table, .nx_tailoring_report th, .nx_tailoring_report td,
+.nx_tailoring_report thead, .nx_tailoring_report tbody,
+.nx_tailoring_report tfoot, .nx_tailoring_report tr,
+body[data-nx-tailoring-print='1'] table,
+body[data-nx-tailoring-print='1'] th,
+body[data-nx-tailoring-print='1'] td,
+body[data-nx-tailoring-print='1'] thead,
+body[data-nx-tailoring-print='1'] tbody,
+body[data-nx-tailoring-print='1'] tfoot,
+body[data-nx-tailoring-print='1'] tr,
+body[data-report-id^='nx_tailoring_management.'] table,
+body[data-report-id^='nx_tailoring_management.'] th,
+body[data-report-id^='nx_tailoring_management.'] td,
+body[data-report-id^='nx_tailoring_management.'] thead,
+body[data-report-id^='nx_tailoring_management.'] tbody,
+body[data-report-id^='nx_tailoring_management.'] tfoot,
+body[data-report-id^='nx_tailoring_management.'] tr {
+    /* Qt paints Bootstrap's zero-width solid row-group borders as hairlines. */
+    border: 0 none !important;
+}
+.nx_tailoring_report tr[style*='border-top'] {
+    border-top: 0.5pt solid #000000 !important;
+}
+.nx_tailoring_report tr[style*='border-bottom'] {
+    border-bottom: 0.5pt solid #000000 !important;
+}
+.nx_tailoring_report .nx_tailor_measurement_heading,
+.nx_tailoring_report .nx_cc_heading,
+.nx_tailoring_report .nx_shirt_print h4 {
+    border-bottom: 0.5pt solid #000000 !important;
+}
+/* Noto supplies a genuine bold upright face. Keep Urdu upright rather than
+   synthesizing an italic variant when an instruction paragraph is italic. */
+.nx_tailoring_report [lang='ur'],
+body[data-nx-tailoring-print='1'] [lang='ur'],
+body[data-report-id^='nx_tailoring_management.'] [lang='ur'] { font-style: normal !important; }
+
+/* Override the legacy fraction helper's explicit Arial !important rule too. */
+.nx_tailoring_report .nx_report_fraction {
+    font-family: 'NX Urdu Nastaliq', 'NX Receipt Sans', sans-serif !important;
+}
+/* Qt can lose an italic Latin fallback when the first family is upright-only
+   Nastaliq. Select the genuine Latin bold-italic face for italic instructions. */
+.nx_tailoring_report [style*='font-style: italic'],
+.nx_tailoring_report [style*='font-style: italic'] * {
+    font-family: 'NX Receipt Sans', 'NX Urdu Nastaliq', sans-serif !important;
+}
+.nx_tailoring_report [style*='font-style: italic'][lang='ur'],
+.nx_tailoring_report [style*='font-style: italic'] [lang='ur'] {
+    font-family: 'NX Urdu Nastaliq', 'NX Receipt Sans', sans-serif !important;
+    font-style: normal !important;
+}

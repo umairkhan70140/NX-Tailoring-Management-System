@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_sales_commission_management.ProfitDetails">
+        <header class="nx_profit_header nx_pl_title">
+            <button type="button" class="nx_profit_button" t-on-click="props.back" aria-label="Back to Dashboard">
+                <i class="fa fa-arrow-left" aria-hidden="true"/>
+            </button>
+            <h1>Profit &amp; Loss</h1>
+        </header>
+        <p class="nx_pl_subtitle">Monitor revenue, costs, expenses, profit and loss across POS sales and tailoring operations.</p>
+        <div class="nx_pl_filters">
+            <div class="nx_profit_controls" aria-label="Reporting period">
+                <button t-foreach="periods" t-as="period" t-key="period[0]" type="button" class="nx_profit_button"
+                        t-att-aria-pressed="state.period === period[0] ? 'true' : 'false'"
+                        t-on-click="() => this.setPeriod(period[0])">
+                    <i class="fa fa-calendar" aria-hidden="true"/> <t t-esc="period[0] === 'custom' ? 'Custom' : period[1]"/>
+                </button>
+            </div>
+            <label t-if="state.period === 'custom'">From
+                <input type="date" class="form-control" t-att-value="state.start" t-on-change="(e) => this.update('start', e.target.value)"/>
+            </label>
+            <label t-if="state.period === 'custom'">Through
+                <input type="date" class="form-control" t-att-value="state.end" t-on-change="(e) => this.update('end', e.target.value)"/>
+            </label>
+            <div t-elif="state.report" class="nx_pl_dates"><i class="fa fa-calendar" aria-hidden="true"/>
+                <button type="button" class="nx_profit_button" aria-label="Previous month" t-on-click="() => this.shiftMonth(-1)">‹</button>
+                <t t-esc="state.report.date_from"/> – <t t-esc="state.report.date_to"/>
+                <button type="button" class="nx_profit_button" aria-label="Next month" t-on-click="() => this.shiftMonth(1)">›</button>
+            </div>
+            <label>Company
+                <select class="form-select" t-on-change="(e) => this.update('company', +e.target.value)">
+                    <option t-foreach="props.companies" t-as="company" t-key="company.id" t-att-value="company.id"
+                            t-att-selected="state.company === company.id" t-esc="company.name"/>
+                </select>
+            </label>
+            <span t-if="state.report" t-esc="state.report.accounting.currency"/>
+            <details class="nx_pl_export" t-if="state.report &amp;&amp; !state.loading">
+                <summary class="nx_profit_button"><i class="fa fa-download" aria-hidden="true"/> Export</summary>
+                <div class="nx_pl_export_options">
+                    <button t-foreach="[['csv','CSV'],['xlsx','Excel'],['pdf','PDF']]" t-as="format" t-key="format[0]"
+                            type="button" class="nx_profit_button" t-att-disabled="state.exporting"
+                            t-on-click="() => this.exportReport(format[0])" t-esc="format[1]"/>
+                </div>
+            </details>
+        </div>
+        <p t-if="state.error" class="alert alert-warning" role="alert" t-esc="state.error"/>
+        <p t-if="state.loading" class="nx_profit_status" role="status">Loading financial data…</p>
+        <t t-if="state.report">
+            <t t-set="report" t-value="state.report"/>
+            <t t-set="book" t-value="report.accounting"/>
+            <section class="nx_profit_cards nx_pl_cards" aria-label="Financial overview">
+                <article class="nx_profit_card nx_pl_card_income">
+                    <i class="fa fa-database nx_profit_card_icon" aria-hidden="true"/>
+                    <div><h2>Total Revenue</h2>
+                        <strong t-if="book.revenue !== null" t-esc="money(book, book.revenue)"/>
+                        <strong t-elif="!report.operational_totals.length">Not Available</strong>
+                        <strong t-foreach="book.revenue === null ? report.operational_totals : []" t-as="bucket" t-key="bucket.currency"
+                                t-esc="money(bucket, bucket.revenue)"/>
+                        <small t-if="book.revenue === null &amp;&amp; report.operational_totals.length" class="nx_profit_note">Recorded operational revenue</small>
+                        <small t-elif="book.revenue !== null &amp;&amp; book.net === null" class="nx_profit_note">Posted accounts · coverage incomplete</small>
+                    </div>
+                </article>
+                <article class="nx_profit_card nx_pl_card_cost">
+                    <i class="fa fa-cubes nx_profit_card_icon" aria-hidden="true"/>
+                    <div><h2>Total Costs &amp; Expenses</h2>
+                        <strong t-if="book.cost !== null" t-esc="money(book, book.cost)"/>
+                        <strong t-elif="!report.operational_totals.length">Not Available</strong>
+                        <strong t-foreach="book.cost === null ? report.operational_totals : []" t-as="bucket" t-key="bucket.currency"
+                                t-esc="money(bucket, bucket.cost)"/>
+                        <small t-if="book.cost === null &amp;&amp; report.operational_totals.length" class="nx_profit_note">Verified operational cost subtotal</small>
+                        <small t-elif="book.cost !== null &amp;&amp; book.net === null" class="nx_profit_note">Posted accounts · coverage incomplete</small>
+                    </div>
+                </article>
+                <article class="nx_profit_card" t-att-class="{ 'nx_pl_revenue': book.net > 0, 'nx_pl_negative': book.net &lt; 0 }">
+                    <i class="fa fa-line-chart nx_profit_card_icon" aria-hidden="true"/>
+                    <div><h2 t-esc="resultLabel"/><strong t-esc="money(book, book.net &lt; 0 ? -book.net : book.net)"/>
+                        <small t-if="book.net === null" class="nx_profit_note">Incomplete financial data</small>
+                    </div>
+                </article>
+                <article class="nx_profit_card">
+                    <i class="fa fa-percent nx_profit_card_icon" aria-hidden="true"/>
+                    <div><h2>Profit Margin</h2><strong t-esc="percentage(book.margin)"/></div>
+                </article>
+            </section>
+            <div class="nx_pl_statement_grid">
+                <section class="nx_pl_panel nx_pl_statement">
+                    <h2><i class="fa fa-database" aria-hidden="true"/> Income &amp; Direct Costs</h2>
+                    <h3>Income</h3>
+                    <t t-foreach="book.statement.filter(line => line.group === 'income')" t-as="line" t-key="line.key">
+                        <t t-call="nx_sales_commission_management.ProfitStatementLine"/>
+                    </t>
+                    <div class="nx_pl_statement_total nx_pl_total_revenue"><strong>Total Revenue</strong><strong t-esc="money(book, book.revenue)"/></div>
+                    <h3>Direct Costs</h3>
+                    <t t-foreach="book.statement.filter(line => line.group === 'direct')" t-as="line" t-key="line.key">
+                        <t t-call="nx_sales_commission_management.ProfitStatementLine"/>
+                    </t>
+                    <div class="nx_pl_statement_total nx_pl_total_cost"><strong>Total Direct Costs</strong><strong t-esc="money(book, book.direct)"/></div>
+                    <div class="nx_pl_statement_total nx_pl_total_net"><strong>Gross Profit</strong><strong t-esc="money(book, book.gross)"/></div>
+                </section>
+                <section class="nx_pl_panel nx_pl_statement">
+                    <h2><i class="fa fa-file-text-o" aria-hidden="true"/> Operating Expenses</h2>
+                    <t t-foreach="book.statement.filter(line => line.group === 'operating')" t-as="line" t-key="line.key">
+                        <t t-call="nx_sales_commission_management.ProfitStatementLine"/>
+                    </t>
+                    <div class="nx_pl_statement_total nx_pl_total_cost"><strong>Total Operating Expenses</strong><strong t-esc="money(book, book.operating_total)"/></div>
+                    <div class="nx_pl_statement_total"><strong>Total Costs &amp; Expenses</strong><strong t-esc="money(book, book.cost)"/></div>
+                    <div class="nx_pl_statement_total" t-att-class="book.net &lt; 0 ? 'nx_pl_total_cost' : 'nx_pl_total_net'">
+                        <strong t-esc="resultLabel"/><strong t-esc="money(book, book.net &lt; 0 ? -book.net : book.net)"/>
+                    </div>
+                    <div class="nx_pl_statement_total"><strong>Profit Margin</strong><strong t-esc="percentage(book.margin)"/></div>
+                </section>
+            </div>
+            <details t-if="report.notes.length" class="nx_pl_notes" t-att-open="book.net === null">
+                <summary>Data completeness</summary>
+                <ul><li t-foreach="report.notes" t-as="note" t-key="note_index" t-esc="note"/></ul>
+            </details>
+            <div class="nx_pl_history_grid">
+            <section class="nx_pl_panel nx_pl_chart">
+                <h2><i class="fa fa-bar-chart" aria-hidden="true"/> Revenue vs Expenses (Monthly)</h2>
+                <t t-if="chart.length">
+                    <div class="nx_pl_chart_labels">
+                        <button type="button" class="nx_profit_button" t-on-click="() => this.update('source', 'income')">Revenue</button>
+                        <button type="button" class="nx_profit_button" t-on-click="() => this.update('source', 'expenses')">Costs &amp; Expenses</button>
+                    </div>
+                    <div class="nx_pl_bar_chart" role="img" aria-label="Reconciled monthly revenue and costs">
+                        <div t-foreach="chart" t-as="month" t-key="month.month" class="nx_pl_bar_month"
+                             t-att-title="month.label + ' · ' + money(book, month.revenue) + ' / ' + money(book, month.cost)">
+                            <div class="nx_pl_bars">
+                                <span t-att-style="'height:' + month.revenueHeight + '%'"/>
+                                <span t-att-style="'height:' + month.costHeight + '%'"/>
+                            </div>
+                            <small t-esc="month.label"/>
+                        </div>
+                    </div>
+                </t>
+                <p t-else="" class="nx_profit_note">No reconciled monthly comparison is available.</p>
+            </section>
+            <section class="nx_profit_history nx_pl_panel" aria-label="Profit and loss details">
+                <h2>Profit &amp; Loss Details</h2>
+                <div class="nx_profit_toolbar">
+                    <div class="nx_profit_controls" role="group" aria-label="Transaction source">
+                        <button t-foreach="tabs" t-as="tab" t-key="tab[0]" type="button" class="nx_profit_button"
+                                t-att-disabled="['expenses','income'].includes(tab[0]) &amp;&amp; !report.accounting_available"
+                                t-att-aria-pressed="state.source === tab[0] ? 'true' : 'false'"
+                                t-on-click="() => this.update('source', tab[0])" t-esc="tab[1]"/>
+                    </div>
+                    <form class="nx_profit_search" t-on-submit.prevent="search">
+                        <button type="submit" aria-label="Search transactions"><i class="fa fa-search" aria-hidden="true"/></button>
+                        <input type="search" t-model="state.search" maxlength="160" placeholder="Search reference, product or worker"
+                               aria-label="Search by reference, product or worker"/>
+                    </form>
+                </div>
+                <div class="nx_dashboard_table_scroll" tabindex="0" aria-label="Profit and loss transactions">
+                    <table class="nx_profit_table">
+                        <thead><tr>
+                            <th><button type="button" t-on-click="() => this.sortBy('date')">Date <t t-if="state.sort === 'date'" t-esc="state.descending ? '↓' : '↑'"/></button></th>
+                            <th>Source</th><th>Reference</th><th>Product / Service</th><th t-if="state.source === 'tailoring'">Cutter</th>
+                            <th t-if="state.source === 'tailoring'">Tailor</th><th t-else="">Salesman / Worker</th><th>Quantity</th>
+                            <th t-if="['pos','fabric_pos','retail_pos'].includes(state.source)">Unit Sale Price</th>
+                            <th t-if="['pos','fabric_pos','retail_pos'].includes(state.source)">Unit Cost Price</th>
+                            <th>Net Revenue</th><th>Total Cost</th>
+                            <th t-if="['pos','fabric_pos','retail_pos'].includes(state.source)">Product Cost</th>
+                            <th t-if="['pos','fabric_pos','retail_pos'].includes(state.source)">Salesman Commission</th>
+                            <th t-if="state.source === 'tailoring'">Cutting Cost</th>
+                            <th t-if="state.source === 'tailoring'">Stitching Cost</th>
+                            <th t-if="state.source === 'tailoring'">Material Cost</th>
+                            <th><button type="button" t-on-click="() => this.sortBy('profit')" t-att-disabled="isAccountingSource(state.source)">Contribution <t t-if="state.sort === 'profit'" t-esc="state.descending ? '↓' : '↑'"/></button></th>
+                            <th>Status</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr t-if="!report.rows.length"><td colspan="14">No matching records.</td></tr>
+                            <tr t-foreach="report.rows" t-as="row" t-key="row.source + ':' + row.id"
+                                class="nx_profit_transaction" t-on-click="() => this.openTransaction(row)">
+                                <td t-esc="row.date"/>
+                                <td t-esc="row.source_type === 'in_invoice' ? 'Vendor Bill' : row.source_type === 'in_refund' ? 'Vendor Credit' : ({pos:'POS',tailoring:'Tailoring',expenses:'Expense',income:'Income'})[row.source]"/>
+                                <td><button type="button" class="nx_profit_reference" t-on-click.stop="() => this.openTransaction(row)" t-esc="row.reference"/></td>
+                                <td t-esc="row.item"/>
+                                <td t-if="state.source === 'tailoring'" t-esc="row.workers_by_role.cutting || '—'"/>
+                                <td t-if="state.source === 'tailoring'" t-esc="row.workers_by_role.stitching || '—'"/>
+                                <td t-else="" t-esc="row.workers || '—'"/><td t-esc="row.qty ?? '—'"/>
+                                <td t-if="['pos','fabric_pos','retail_pos'].includes(state.source)" t-esc="money(row, row.unit_price)"/>
+                                <td t-if="['pos','fabric_pos','retail_pos'].includes(state.source)" t-esc="money(row, row.unit_cost)"/>
+                                <td t-esc="money(row, row.revenue)"/><td t-esc="money(row, row.cost)"/>
+                                <t t-if="['pos','fabric_pos','retail_pos'].includes(state.source) || state.source === 'tailoring'">
+                                    <td t-foreach="row.components" t-as="part" t-key="part_index" t-esc="money(row, part.value)"/>
+                                </t>
+                                <td t-att-class="{ 'nx_profit_gain': row.profit > 0, 'nx_profit_loss': row.profit &lt; 0 }"
+                                    t-esc="row.account ? '—' : money(row, row.profit)"/>
+                                <td t-esc="row.account ? 'Posted' : row.profit === null ? 'Incomplete Data' : 'Verified contribution'"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <footer class="nx_profit_pager">
+                    <span><t t-esc="report.total"/> records · Page <t t-esc="report.page"/> of <t t-esc="report.pages"/></span>
+                    <nav class="nx_profit_controls" aria-label="Transaction pages">
+                        <button type="button" class="nx_profit_button" t-att-disabled="state.loading || report.page === 1" t-on-click="() => this.load(report.page - 1)">Previous</button>
+                        <button type="button" class="nx_profit_button" t-att-disabled="state.loading || report.page === report.pages" t-on-click="() => this.load(report.page + 1)">Next</button>
+                    </nav>
+                </footer>
+            </section>
+            </div>
+            <details class="nx_pl_notes">
+                <summary>Operational reconciliation</summary>
+                <p>POS, tailoring, earnings and salary snapshots show supporting evidence. The statement totals use posted mapped accounts.</p>
+                <div t-foreach="report.breakdown" t-as="line" t-key="line.key" class="nx_pl_breakdown_line">
+                    <button t-if="line.values.length &amp;&amp; (line.source || line.key === 'salary')" type="button"
+                            t-on-click="() => this.openBreakdown(line)" t-esc="line.label"/>
+                    <span t-else="" t-esc="line.label"/>
+                    <span class="nx_pl_breakdown_amount"><strong t-foreach="line.values" t-as="value" t-key="value.currency" t-esc="money(value, value.value)"/>
+                        <small t-if="line.status === 'partial'">Partial</small><small t-if="!line.values.length">Not Available</small></span>
+                </div>
+            </details>
+        </t>
+    </t>
+    <t t-name="nx_sales_commission_management.ProfitStatementLine">
+        <div class="nx_pl_breakdown_line">
+            <button t-if="line.configured &amp;&amp; line.amount !== null" type="button"
+                    t-on-click="() => this.update('source', 'mapped_' + line.key)" t-esc="line.label"/>
+            <button t-elif="line.evidence?.source &amp;&amp; line.evidence.values.length" type="button"
+                    t-on-click="() => this.openBreakdown(line.evidence)" t-esc="line.label"/>
+            <span t-else="" t-esc="line.label"/>
+            <span t-if="line.amount !== null" t-esc="money(book, line.amount)"/>
+            <span t-elif="line.evidence?.values.length" class="nx_pl_breakdown_amount">
+                <strong t-foreach="line.evidence.values" t-as="value" t-key="value.currency" t-esc="money(value, value.value)"/>
+                <small>Operational evidence</small>
+            </span>
+            <small t-else="" t-esc="line.configured ? 'No posted evidence' : 'Mapping required'"/>
+        </div>
+    </t>
+    <t t-name="nx_sales_commission_management.ProfitTransaction">
+        <Dialog title="props.row.reference" size="'md'">
+            <t t-set="row" t-value="props.row"/>
+            <h3 t-esc="row.item"/>
+            <p><t t-esc="row.date"/> · <t t-esc="row.workers || row.account || row.source"/></p>
+            <p t-if="row.cost_source" t-esc="row.cost_source"/>
+            <p t-if="row.valuation_move_ids &amp;&amp; row.valuation_move_ids.length">Stock moves <t t-esc="row.valuation_move_ids.join(', ')"/></p>
+            <p t-if="row.original_currency &amp;&amp; row.original_currency !== row.currency">Original amount <t t-esc="row.original_currency"/> <t t-esc="row.original_amount"/></p>
+            <p t-if="row.invoice">Invoice / credit <t t-esc="row.invoice"/></p>
+            <table class="table table-sm">
+                <tbody>
+                    <tr t-if="row.qty !== null"><th>Quantity</th><td t-esc="row.qty"/></tr>
+                    <tr t-if="row.unit_price !== undefined"><th>Unit price</th><td t-esc="money(row.unit_price)"/></tr>
+                    <tr t-if="row.discount"><th>Discount</th><td><t t-esc="row.discount"/>%</td></tr>
+                    <tr><th>Net revenue</th><td t-esc="money(row.revenue)"/></tr>
+                    <tr t-foreach="row.components" t-as="part" t-key="part_index"><th t-esc="part.label"/><td t-esc="money(part.value)"/></tr>
+                    <tr><th>Total cost</th><td t-esc="money(row.cost)"/></tr>
+                    <tr t-if="!row.account"><th>Contribution</th><td t-esc="money(row.profit)"/></tr>
+                </tbody>
+            </table>
+            <ul t-if="row.notes.length"><li t-foreach="row.notes" t-as="note" t-key="note_index" t-esc="note"/></ul>
+            <t t-set-slot="footer">
+                <button t-if="props.row.model" type="button" class="btn btn-primary" t-on-click="openSource">Open source record</button>
+                <button type="button" class="btn btn-secondary" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

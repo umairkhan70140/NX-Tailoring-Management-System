@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="assignment_list" model="ir.ui.view">
+    <field name="name">assignment_list</field>
+    <field name="model">nx.tailoring.work.assignment</field>
+    <field name="arch" type="xml">
+      <list decoration-warning="review_message" decoration-muted="state == 'cancelled'">
+        <field name="reference"/>
+        <field name="order_reference"/>
+        <field name="garment_name"/>
+        <field name="operation"/>
+        <field name="worker_id"/>
+        <field name="quantity"/>
+        <field name="rate_mode"/>
+        <field name="unit_rate"/>
+        <field name="estimated_total" invisible="state == 'draft'"/>
+        <field name="currency_id"/>
+        <field name="state" widget="badge"/>
+        <field name="work_cycle"/>
+        <field name="review_message" optional="show"/>
+        <field name="company_id" groups="base.group_multi_company"/>
+      </list>
+    </field>
+  </record>
+  <record id="assignment_form" model="ir.ui.view">
+    <field name="name">assignment_form</field>
+    <field name="model">nx.tailoring.work.assignment</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_load_default" type="object" string="Load Approved Rate" invisible="state != 'draft' or rate_mode != 'default'"/>
+          <button name="action_authorize" type="object" string="Authorize Estimate" class="oe_highlight" invisible="not can_authorize" confirm="Authorize this frozen cost estimate? This creates no earnings or payment."/>
+          <button name="action_apply_worker" type="object" string="Apply Worker to Workshop" invisible="state != 'draft'" confirm="Apply this worker to pending workshop assignments? Existing cutting confirmations are never rewritten."/>
+          <button name="action_cancel" type="object" string="Cancel Estimate" invisible="state == 'cancelled'" confirm="Cancel this estimate while retaining its snapshot and audit history?"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <field name="can_authorize" invisible="1"/>
+          <div class="oe_title">
+            <h1>
+              <field name="reference"/>
+            </h1>
+          </div>
+          <div class="alert alert-warning" role="status" invisible="not review_message">
+            <field name="review_message" nolabel="1"/>
+          </div>
+          <group>
+            <group string="Job">
+              <field name="line_id" readonly="id"/>
+              <field name="order_id"/>
+              <field name="order_reference"/>
+              <field name="garment_type_id"/>
+              <field name="work_cycle"/>
+              <field name="quantity" readonly="state != 'draft'"/>
+              <field name="company_id"/>
+              <field name="currency_id"/>
+            </group>
+            <group string="Worker and Rate">
+              <field name="operation" readonly="state != 'draft'"/>
+              <field name="worker_link_id" domain="[('company_id','=',company_id)]" readonly="state != 'draft'"/>
+              <field name="worker_id"/>
+              <field name="rate_mode" readonly="state != 'draft'"/>
+              <field name="rate_rule_id"/>
+              <field name="custom_unit_rate" invisible="rate_mode != 'custom'" readonly="state != 'draft'"/>
+              <field name="custom_reason" invisible="rate_mode != 'custom'" readonly="state != 'draft'"/>
+              <field name="custom_estimate_preview" invisible="rate_mode != 'custom' or state != 'draft'"/>
+              <field name="unit_rate" invisible="state == 'draft' and not rate_rule_id"/>
+              <field name="estimated_total" invisible="state == 'draft'"/>
+            </group>
+          </group>
+          <group string="Approval and Audit">
+            <field name="authorized_by_id"/>
+            <field name="authorized_at"/>
+            <field name="cancel_reason" readonly="state == 'cancelled'"/>
+            <field name="cancelled_by_id"/>
+            <field name="cancelled_at"/>
+          </group>
+          <notebook>
+            <page string="Rate Snapshot">
+              <field name="rate_snapshot" readonly="1"/>
+            </page>
+          </notebook>
+          <div class="alert alert-info" role="status">Estimated labor only. Authorization does not confirm completed work, generate earnings or change customer balances.</div>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="assignment_search" model="ir.ui.view">
+    <field name="name">assignment_search</field>
+    <field name="model">nx.tailoring.work.assignment</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="order_reference"/>
+        <field name="worker_id"/>
+        <field name="garment_type_id"/>
+        <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+        <filter name="authorized" string="Authorized" domain="[('state','=','authorized')]"/>
+        <filter name="cancelled" string="Cancelled" domain="[('state','=','cancelled')]"/>
+        <filter name="orphan" string="Order removed" domain="[('order_id','=',False)]"/>
+        <group>
+          <filter name="order" string="Order" context="{'group_by':'order_reference'}"/>
+          <filter name="operation" string="Operation" context="{'group_by':'operation'}"/>
+          <filter name="worker" string="Worker" context="{'group_by':'worker_id'}"/>
+          <filter name="company" string="Company" context="{'group_by':'company_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="action_assignments" model="ir.actions.act_window">
+    <field name="name">Tailoring Labor Estimates</field>
+    <field name="res_model">nx.tailoring.work.assignment</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>

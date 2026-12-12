@@ -1,0 +1,28 @@
+.nx_tailoring_order {
+    [data-nx-required-missing="true"] {
+        box-shadow: inset 0 -2px #dc3545;
+        &:not(.o_field_one2many):not(.o_field_many2many) {
+            input:not([type="radio"]):not([type="checkbox"]), textarea, select {
+                border-bottom-color: #dc3545 !important;
+            }
+        }
+    }
+    .nx_required_feedback {
+        display: block;
+        width: 100%;
+        color: #b42332;
+        font-size: 12px;
+        line-height: 1.4;
+        padding-top: 3px;
+        white-space: normal;
+    }
+    select[data-nx-required-missing="true"] { border-color: #dc3545; }
+}
+.nx_validation_summary {
+    padding: 8px 12px;
+    border-left: 3px solid #dc3545;
+    background: #fff5f5;
+    color: #b42332;
+    font-size: 13px;
+    button { font-size: inherit; }
+}

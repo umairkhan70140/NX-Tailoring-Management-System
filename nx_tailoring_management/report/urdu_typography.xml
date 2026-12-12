@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="urdu_report_typography">
+        <link rel="stylesheet" href="/nx_tailoring_management/static/src/css/urdu_typography.css"/>
+        <link rel="stylesheet" href="/nx_tailoring_management/static/src/css/thermal_typography.css"/>
+        <link rel="stylesheet" href="/nx_tailoring_management/static/src/css/print_typography.css"/>
+    </template>
+    <!-- This transparent wrapper is used only by this module's four print actions. -->
+    <template id="print_html_container">
+        <t t-set="nx_tailoring_print" t-value="True"/>
+        <t t-call="web.html_container"><t t-out="0"/></t>
+    </template>
+    <template id="print_html_assets" inherit_id="web.report_layout">
+        <xpath expr="//head" position="inside">
+            <link t-if="nx_tailoring_print" rel="stylesheet" href="/nx_tailoring_management/static/src/css/print_typography.css"/>
+        </xpath>
+        <xpath expr="//body" position="attributes">
+            <attribute name="t-att-data-nx-tailoring-print">'1' if nx_tailoring_print else None</attribute>
+        </xpath>
+    </template>
+    <template id="print_pdf_assets" inherit_id="web.minimal_layout">
+        <xpath expr="//head" position="inside">
+            <link t-if="report_xml_id and report_xml_id.startswith('nx_tailoring_management.')" rel="stylesheet" href="/nx_tailoring_management/static/src/css/print_typography.css"/>
+        </xpath>
+    </template>
+</odoo>

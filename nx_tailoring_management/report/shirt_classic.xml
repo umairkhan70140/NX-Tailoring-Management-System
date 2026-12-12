@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="shirt_classic_styles">
+        <style>
+            .nx_shirt_print { font-size: 10px; color: #000000; }
+            .nx_shirt_print h4 { font-size: 10px; color: #000000; background:#FAF2DC; padding:3px; margin:5px 0 3px; white-space:nowrap; }
+            .nx_shirt_print table { width:100%; table-layout:fixed; border-collapse:collapse; page-break-inside:auto; }
+            .nx_shirt_print tr { page-break-inside:avoid; }
+            .nx_shirt_print th, .nx_shirt_print td { padding:3px; border:1px solid #DFC99E; vertical-align:middle; overflow-wrap:break-word; }
+            .nx_shirt_print th { color: #000000; }
+            .nx_shirt_print .nx_print_value { text-align:center; background:#fff; white-space:nowrap; }
+            .nx_shirt_print .nx_print_flags span, .nx_shirt_print .nx_print_choices span { display:inline-block; margin:2px 4px 2px 0; white-space:nowrap; }
+            .nx_shirt_print .nx_print_choices { border-bottom:1px solid #DFC99E; padding:3px 0; }
+            .nx_shirt_print thead th { white-space:nowrap; }
+        </style>
+    </template>
+    <template id="shirt_classic_design_copy">
+        <h4><t t-out="'اسٹائل / ڈیزائن' if lang == 'ur' else 'Style / Design'"/></h4>
+        <div class="nx_print_flags">
+            <span t-foreach="schema['flags']" t-as="flag">
+                <t t-out="'☑' if values.get(flag['field']) else '☐'"/>
+                <span t-out="flag['ur'] if lang == 'ur' and flag['field'] not in ('classic_five_btn', 'classic_two_jeb') else flag['en']"/>
+            </span>
+        </div>
+        <table>
+            <colgroup><col style="width:25%;"/><col style="width:25%;"/><col style="width:25%;"/><col style="width:25%;"/></colgroup>
+            <thead><tr><th>Design #</th><th>Size 1</th><th>Size 2</th><th/></tr></thead>
+            <tbody><tr t-foreach="schema['table']" t-as="row">
+                <td t-foreach="row['fields']" t-as="field" class="nx_print_value" t-att-data-design-cell="field" t-out="values.get(field) or ''"/>
+                <th t-att-lang="lang" t-out="row['ur'] if lang == 'ur' else row['en']"/>
+            </tr></tbody>
+        </table>
+        <div t-foreach="schema['groups']" t-as="group" class="nx_print_choices">
+            <span t-foreach="group['options']" t-as="option"><t t-out="'●' if values.get(group['field']) == option['value'] else '○'"/> <t t-out="option['ur'] if lang == 'ur' else option['en']"/></span>
+        </div>
+        <div t-foreach="values.get('dropdown_labels', [])" t-as="detail">
+            <span t-out="detail['ur'] if lang == 'ur' else detail['en']"/>:
+            <span t-out="detail['choice_ur'] if lang == 'ur' else detail['choice_en']"/>
+        </div>
+        <h4 t-if="values.get('notes')"><t t-out="'نوٹس' if lang == 'ur' else 'Notes'"/></h4>
+        <div style="white-space:pre-wrap; overflow-wrap:break-word;" t-out="values.get('notes') or ''"/>
+    </template>
+    <template id="shirt_classic_tailor_copy">
+        <t t-call="nx_tailoring_management.classic_two_column_copy"/>
+    </template>
+</odoo>

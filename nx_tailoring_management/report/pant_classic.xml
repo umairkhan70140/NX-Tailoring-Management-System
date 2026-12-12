@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="pant_classic_tailor_copy">
+        <t t-call="nx_tailoring_management.classic_two_column_copy"/>
+    </template>
+</odoo>

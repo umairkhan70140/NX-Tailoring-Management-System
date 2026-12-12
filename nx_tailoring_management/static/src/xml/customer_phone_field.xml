@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.PakistaniPhoneInput">
+        <div class="nx_customer_phone_input w-100">
+            <a t-if="props.readonly and phoneHref" t-att-href="phoneHref" t-esc="formattedValue"/>
+            <span t-elif="props.readonly" t-esc="formattedValue"/>
+            <t t-else="">
+                <input type="tel" inputmode="numeric" autocomplete="tel-national" class="o_input" t-ref="input"
+                    t-att-id="props.id" t-att-value="state.text" placeholder="0300-0000000" maxlength="12"
+                    t-on-input="onInput" t-on-focus="onFocus" t-on-blur="onBlur"/>
+                <small t-if="state.error" class="text-danger" role="alert" t-esc="state.error"/>
+            </t>
+        </div>
+    </t>
+</templates>

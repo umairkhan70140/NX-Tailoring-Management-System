@@ -1,0 +1,20 @@
+<odoo>
+    <record id="group_owner_reporting" model="res.groups">
+        <field name="name">Owner Dashboard and Financial Reports</field>
+        <field name="privilege_id" ref="privilege_commission"/>
+        <field name="implied_ids" eval="[(4, ref('group_manager'))]"/>
+    </record>
+    <record id="group_owner" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_owner_reporting'))]"/>
+    </record>
+    <record id="rule_owner_reporting_company" model="ir.rule">
+        <field name="name">Monthly summary: authorized companies</field>
+        <field name="model_id" ref="model_nx_commission_monthly_report"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_profit_mapping_company" model="ir.rule">
+        <field name="name">Profit and loss mappings by company</field>
+        <field name="model_id" ref="model_nx_profit_account_mapping"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

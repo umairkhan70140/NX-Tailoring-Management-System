@@ -1,0 +1,76 @@
+<odoo>
+    <record id="worker_salary_list" model="ir.ui.view">
+        <field name="name">nx.commission.worker.salary.list</field>
+        <field name="model">nx.commission.worker.salary</field>
+        <field name="arch" type="xml">
+            <list delete="0">
+                <field name="worker_id"/>
+                <field name="company_id"/>
+                <field name="first_month"/>
+                <field name="last_month"/>
+                <field name="amount"/>
+                <field name="currency_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="worker_salary_form" model="ir.ui.view">
+        <field name="name">nx.commission.worker.salary.form</field>
+        <field name="model">nx.commission.worker.salary</field>
+        <field name="arch" type="xml">
+            <form delete="0" class="nx_earnings_form">
+                <sheet>
+                    <group>
+                        <field name="company_id" readonly="id"/>
+                        <field name="worker_id" domain="[('company_id', '=', company_id)]"/>
+                        <field name="amount"/>
+                        <field name="currency_id"/>
+                        <field name="first_month"/>
+                        <field name="last_month"/>
+                    </group>
+                    <p>Use the first day of each eligible calendar month. Review snapshots the salary in its own currency. Existing approved settlements retain their original amounts.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_worker_salaries" model="ir.actions.act_window">
+        <field name="name">Monthly Salaries</field>
+        <field name="res_model">nx.commission.worker.salary</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_worker_salaries" name="Monthly Salaries" parent="menu_configuration"
+              action="action_worker_salaries" groups="group_owner" sequence="21"/>
+    <record id="worker_performance_form" model="ir.ui.view">
+        <field name="name">nx.commission.worker.performance</field>
+        <field name="model">nx.commission.worker</field>
+        <field name="inherit_id" ref="worker_earnings_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[.//field[@name='earning_ids']]" position="after">
+                <page string="Performance">
+                    <div class="nx_worker_earnings">
+                        <field name="performance_summary" readonly="1" nolabel="1"/>
+                    </div>
+                    <separator string="Salary Schedules" groups="nx_sales_commission_management.group_owner"/>
+                    <field name="monthly_salary_ids" groups="nx_sales_commission_management.group_owner" readonly="1" nolabel="1">
+                        <list>
+                            <field name="first_month"/>
+                            <field name="last_month"/>
+                            <field name="amount"/>
+                            <field name="currency_id"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="settlement_salary_form" model="ir.ui.view">
+        <field name="name">nx.commission.settlement.salary</field>
+        <field name="model">nx.commission.settlement</field>
+        <field name="inherit_id" ref="settlement_form"/>
+        <field name="arch" type="xml">
+            <field name="total_earned" position="before">
+                <field name="salary_total"/>
+                <field name="salary_rate_id" groups="nx_sales_commission_management.group_owner"/>
+            </field>
+        </field>
+    </record>
+</odoo>

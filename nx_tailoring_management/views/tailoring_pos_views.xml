@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_open_pos" model="ir.actions.server">
+        <field name="name">Open POS</field>
+        <field name="model_id" ref="nx_tailoring_management.model_tailoring_order"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_pos()</field>
+    </record>
+    <menuitem id="menu_open_pos" name="Open POS"
+              parent="nx_tailoring_management.menu_tailoring_orders"
+              action="action_open_pos" groups="point_of_sale.group_pos_user"
+              sequence="20"/>
+    <record id="view_tailoring_order_form_pos" model="ir.ui.view">
+        <field name="name">tailoring.order.form.pos.navigation</field>
+        <field name="model">tailoring.order</field>
+        <field name="inherit_id" ref="nx_tailoring_management.view_tailoring_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="inside">
+                <!-- A link does not trigger FormController's object-button
+                     autosave, so an unsaved tailoring draft remains untouched. -->
+                <a href="/nx_tailoring_pos_integration/pos" target="_blank"
+                   rel="noopener noreferrer" class="btn btn-secondary" role="button"
+                   groups="point_of_sale.group_pos_user">
+                    <i class="fa fa-shopping-cart me-1" title="Open Point of Sale" aria-hidden="true"/>Open POS
+                </a>
+            </xpath>
+        </field>
+    </record>
+</odoo>

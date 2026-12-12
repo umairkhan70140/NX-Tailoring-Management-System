@@ -1,0 +1,143 @@
+/* Receipt-only typography: shared by HTML printing and wkhtmltopdf.
+   Keep the 80mm geometry independent of device DPI; never set report DPI to 203. */
+@font-face {
+    font-family: 'NX Receipt Sans';
+    src: url('/nx_tailoring_management/static/src/fonts/NXReceiptSans-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NX Receipt Sans';
+    src: url('/nx_tailoring_management/static/src/fonts/NXReceiptSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+.nx_tailoring_report, .nx_tailoring_report * {
+    color: #000000 !important;
+    opacity: 1 !important;
+    font-family: 'NX Urdu Nastaliq', 'NX Receipt Sans', sans-serif !important;
+}
+/* White-on-black section bands become black-on-white to keep fine glyphs clear. */
+.nx_tailoring_report [style*="background-color: #000"] { background-color: #fff !important; border-bottom: 1px solid #000; }
+.nx_tailoring_report { font-size: 11px !important; }
+.nx_tailoring_report [lang='ur'], .nx_tailoring_report [dir='auto'] {
+    font-family: 'NX Urdu Nastaliq', 'NX Receipt Sans', sans-serif !important;
+    line-height: 2.2;
+    letter-spacing: normal;
+}
+/* Preserve the approved Nastaliq size. print_typography.css supplies the
+   report-wide genuine bold face and overrides these earlier regular weights. */
+.nx_tailoring_report [lang='ur'] { font-size: 13px !important; font-weight: 400; }
+.nx_tailoring_report .nx_combined_measurement,
+.nx_tailoring_report .nx_report_fraction,
+.nx_tailoring_report .nx_tailor_stacked_fraction { font-weight: 700 !important; }
+.nx_tailoring_report .nx_receipt_software_credit { font-size: 10px !important; }
+
+/* Urdu Shirt only: recover padding, never glyph size. Table layout
+   is an additional wkhtmltopdf break guard for the complete closing block. */
+.nx_shirt_urdu_thermal .nx_classic_columns th,
+.nx_shirt_urdu_thermal .nx_classic_columns td { padding-top: 1px; padding-bottom: 1px; }
+.nx_shirt_urdu_thermal .nx_tailor_measurements .nx_tailor_value { padding-top: 3px; padding-bottom: 3px; }
+.nx_shirt_urdu_thermal .nx_tailor_signature { margin-top: 2px !important; }
+.nx_shirt_urdu_footer { display: table; width: 100%; page-break-inside: avoid !important; break-inside: avoid; }
+.nx_shirt_urdu_footer > * { page-break-inside: avoid; }
+.nx_shirt_urdu_footer .nx_receipt_software_credit { display: table; width: 100%; page-break-inside: avoid !important; }
+
+.nx_shirt_urdu_thermal .nx_tailor_measurements .nx_tailor_label {
+    padding-top: 1px; padding-bottom: 1px; line-height: 2;
+}
+.nx_shirt_urdu_thermal .nx_tailor_measurements .nx_tailor_label[lang='ur'] { line-height: 2; }
+
+/* Tailor-only side-by-side panels. Fixed tables are supported by wkhtmltopdf;
+   the LTR outer order is deliberate even when both panels contain Urdu. */
+.nx_tailor_receipt .nx_tailor_columns,
+.nx_tailor_receipt .nx_tailor_columns_table {
+    width: 100%; table-layout: fixed; border-collapse: collapse;
+    direction: ltr; margin: 3px 0 0;
+}
+.nx_tailor_receipt .nx_tailor_columns_table { margin: 0; page-break-after: avoid; }
+.nx_tailor_receipt .nx_panel_heading {
+    text-align: center; font-size: 10px; font-weight: 700; padding: 2px 0;
+    border-bottom: 0.75pt solid #000 !important;
+    margin-bottom: 2px;
+}
+.nx_tailor_receipt .nx_measurement_panel,
+.nx_tailor_receipt .nx_style_panel { vertical-align: top; padding: 0 !important; }
+.nx_tailor_receipt .nx_measurement_panel { padding-right: 1.2mm !important; }
+.nx_tailor_receipt .nx_style_panel {
+    padding-left: 0.65mm !important;
+    border-left: 0.75pt solid #000 !important;
+}
+.nx_tailor_receipt .nx_panel_rows {
+    width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0;
+}
+.nx_tailor_receipt .nx_panel_rows th,
+.nx_tailor_receipt .nx_panel_rows td {
+    padding: 0 2px; vertical-align: middle; font-size: 10px;
+    white-space: normal; word-wrap: break-word; overflow-wrap: break-word;
+    border: 0;
+}
+.nx_tailor_receipt .nx_panel_label { text-align: left; font-weight: 700; }
+/* Leave clearance above the rule for descenders and stacked fractions. */
+.nx_tailor_receipt .nx_measurement_rows .nx_panel_label {
+    padding: 0 0 4px 2px;
+}
+.nx_tailor_receipt .nx_measurement_rows .nx_panel_number {
+    padding: 0 0 4px;
+}
+/* Keep the whole-number axis at 74% of the measurement panel after widening
+   the label cell. The remaining 12 percentage points are 31.58% of 38%. */
+.nx_tailor_receipt .nx_measurement_rows .nx_print_whole {
+    left: 31.58% !important;
+}
+/* Print typography supplies the bundled 700 face. Allow Nastaliq descenders room. */
+.nx_tailor_receipt .nx_panel_rows [lang='ur'] {
+    font-size: 13px !important; line-height: 1.8;
+    text-align: right;
+}
+.nx_tailor_receipt .nx_panel_rows .nx_panel_label[lang="ur"] { text-align: left; }
+.nx_tailor_receipt .nx_panel_number { text-align: center; font-weight: 700; }
+.nx_tailor_receipt .nx_panel_number .nx_combined_measurement {
+    font-size: 11px; line-height: 1.4; min-height: 0;
+}
+.nx_tailor_receipt .nx_group_heading { text-align: center; font-weight: 700; }
+.nx_tailor_receipt .nx_tailor_last_content {
+    display: inline-block; width: 100%; vertical-align: top;
+    page-break-before: avoid; page-break-inside: avoid !important;
+}
+.nx_tailor_receipt .nx_tailor_last_content .nx_receipt_software_credit {
+    display: table; width: 100%; page-break-inside: avoid !important;
+}
+
+.nx_tailor_receipt .nx_tailor_field { page-break-inside: avoid; }
+.nx_tailor_receipt .nx_tailor_signature { margin-top: 3px !important; }
+
+/* Share the panel width between both text runs. Keep the caption and colon
+   together while allowing unusually long selections to flow within the row. */
+.nx_tailor_receipt .nx_style_rows .nx_style_field {
+    padding: 0 0 2px;
+    text-align: left;
+    font-size: 9px;
+    line-height: 1.45;
+}
+.nx_tailor_receipt .nx_style_rows .nx_style_field[lang="ur"] {
+    font-size: 12px !important;
+    line-height: 1.7;
+}
+.nx_tailor_receipt .nx_style_colon { margin: 0 .16em 0 .1em; }
+.nx_tailor_receipt .nx_style_rows .nx_style_selection {
+    line-height: inherit;
+    white-space: pre-wrap;
+}
+.nx_tailor_receipt .nx_style_rows .nx_style_text {
+    max-width: 100%;
+    word-wrap: break-word;
+}
+.nx_tailor_receipt .nx_style_rows .nx_panel_note .nx_style_text {
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.nx_tailoring_report .nx_print_has_fraction { line-height: 2.05; }
+.nx_tailoring_report .nx_print_secondary { display: block; word-wrap: break-word; }
+.nx_tailoring_report .nx_print_fraction_with_unit { white-space: nowrap; }

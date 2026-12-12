@@ -1,0 +1,9 @@
+.nx_customer_phone_input input { direction: ltr; text-align: left; min-width: 0; border: 1px solid #E5D1A9; border-radius: 7px; padding: 7px 9px; background: #fff; }
+.nx_customer_phone_input input:focus { border-color: #B87D18; }
+
+// Keep the order's phone field compact while allowing narrow screens to shrink it.
+.nx_customer_details .o_field_widget[name="customer_phone"] {
+    width: 100%;
+    max-width: 220px;
+    min-width: 0;
+}

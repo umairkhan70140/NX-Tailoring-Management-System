@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="order_production_costs" model="ir.ui.view">
+    <field name="name">order_production_costs</field>
+    <field name="model">tailoring.order</field>
+    <field name="inherit_id" ref="nx_tailoring_management.view_tailoring_order_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//header" position="inside">
+        <button name="action_open_commission_assignments" type="object" string="Prepare Worker Assignments"
+                groups="nx_sales_commission_management.group_integration_manager"
+                invisible="state not in ['pending', 'stitching']"/>
+      </xpath>
+      <xpath expr="//page[@name='garment_order_lines_page']/field[@name='order_line_ids']/list/field[@name='price_subtotal']" position="replace">
+        <field name="nx_workshop_labor_estimate" string="Cutter + Tailor Cost" width="240px" readonly="1"
+               groups="nx_sales_commission_management.group_integration_manager"/>
+        <field name="nx_workshop_labor_detail" optional="hide" readonly="1"
+               groups="nx_sales_commission_management.group_integration_manager"/>
+      </xpath>
+      <xpath expr="//page[@name='garment_order_lines_page']/field[@name='order_line_ids']/list/field[@name='sequence']" position="replace"/>
+      <xpath expr="//page[@name='garment_order_lines_page']/field[@name='order_line_ids']/list/field[@name='measurement_profile_id']" position="attributes">
+        <attribute name="optional"/>
+        <attribute name="column_invisible">True</attribute>
+      </xpath>
+      <xpath expr="//page[@name='garment_order_lines_page']/field[@name='order_line_ids']/form//field[@name='price_subtotal']" position="after">
+        <field name="nx_workshop_labor_detail" groups="nx_sales_commission_management.group_integration_manager"/>
+      </xpath>
+      <xpath expr="//page[@name='suit_details_page']/field[@name='order_line_ids']/list/field[@name='price_subtotal']" position="replace"/>
+    </field>
+  </record>
+  <record id="garment_order_line_list_columns" model="ir.ui.view">
+    <field name="name">tailoring.order.line.list.workshop.columns</field>
+    <field name="model">tailoring.order.line</field>
+    <field name="inherit_id" ref="nx_tailoring_management.view_tailoring_order_line_list"/>
+    <field name="arch" type="xml">
+      <xpath expr="/list/field[@name='order_id']" position="replace"/>
+      <xpath expr="/list/field[@name='partner_id']" position="replace"/>
+      <xpath expr="/list/field[@name='delivery_date']" position="replace"/>
+      <xpath expr="/list/field[@name='price_subtotal']" position="replace">
+        <field name="nx_workshop_labor_estimate" string="Cutter + Tailor Cost" width="240px" readonly="1"
+               groups="nx_sales_commission_management.group_integration_manager"/>
+        <field name="nx_workshop_labor_detail" optional="hide" readonly="1"
+               groups="nx_sales_commission_management.group_integration_manager"/>
+      </xpath>
+    </field>
+  </record>
+  <record id="garment_order_line_form_pricing" model="ir.ui.view">
+    <field name="name">tailoring.order.line.form.workshop.pricing</field>
+    <field name="model">tailoring.order.line</field>
+    <field name="inherit_id" ref="nx_tailoring_management.view_tailoring_order_line_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='price_subtotal']" position="after">
+        <field name="nx_workshop_labor_detail" groups="nx_sales_commission_management.group_integration_manager"/>
+      </xpath>
+    </field>
+  </record>
+</odoo>

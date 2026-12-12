@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- One-time profiles preserve shared templates, historical rows and later administrator edits. -->
+    <function model="tailoring.measurement.template" name="_ensure_shalwar_kameez_default_profiles"/>
+    <function model="tailoring.measurement.template" name="_ensure_coat_default_profile"/>
+    <function model="tailoring.measurement.template" name="_update_coat_reference_labels"/>
+    <function model="tailoring.measurement.template" name="_correct_gents_nine_defaults"/>
+    <function model="tailoring.measurement.template" name="_correct_gents_nine_defaults">
+        <value eval="2"/>
+    </function>
+    <function model="tailoring.measurement.template" name="_correct_gents_nine_defaults">
+        <value eval="3"/>
+    </function>
+    <function model="tailoring.measurement.template" name="_correct_ladies_ten_defaults"/>
+    <function model="tailoring.measurement.template" name="_ensure_pant_default_profile"/>
+    <function model="tailoring.measurement.template" name="_ensure_shirt_default_profile"/>
+</odoo>

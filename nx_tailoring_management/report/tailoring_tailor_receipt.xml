@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_tailoring_tailor_receipt">
+        <t t-call="nx_tailoring_management.print_html_container">
+            <t t-foreach="docs" t-as="line">
+                <t t-call="web.basic_layout">
+                    <t t-set="o" t-value="line.order_id"/>
+                    <t t-set="compact_urdu_shirt" t-value="line.garment_type_id == line.env.ref('nx_tailoring_management.garment_shirt') and (line.measurement_lang or line.order_id.measurement_lang or 'ur') == 'ur'"/>
+                    <div t-att-class="'page nx_tailor_receipt nx_tailoring_report' + (' nx_shirt_urdu_thermal' if compact_urdu_shirt else '')"
+                         style="font-family: Arial, 'NX Urdu Nastaliq', Helvetica, sans-serif;
+                                font-size: 10px;
+                                color: #000;
+                                background-color: #fff;
+                                line-height: 1.35;
+                                width: 100%;
+                                margin: 0;
+                                padding: 0;">
+                        <t t-call="nx_tailoring_management.urdu_report_typography"/>
+                        <t t-call="nx_tailoring_management.tailor_measurement_print_styles"/>
+
+
+
+                        <!-- Receipt Header: Logo & Brand -->
+                        <div style="text-align: center; margin-bottom: 4px;">
+                            <t t-call="nx_tailoring_management.receipt_company_logo"/>
+                            <div style="font-size: 13px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; color: #000000;">
+                                <span t-out="o.company_id.name"/>
+                            </div>
+                            <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: #000000; margin-top: 1px;">
+                                Bespoke Tailoring
+                            </div>
+
+                            <!-- Black Section Bar Title -->
+                            <div style="background-color: #000; color: #fff; text-align: center; font-weight: bold; font-size: 10.5px; padding: 3px 0; margin: 6px 0 5px 0; letter-spacing: 1.5px; text-transform: uppercase;">
+                                TAILOR COPY
+                            </div>
+                        </div>
+
+                        <!-- Production Reference (No Customer Personal/Payment Details) -->
+                        <table style="width: 100%; font-size: 10px; border-collapse: collapse; margin-bottom: 3px;">
+                            <tr>
+                                <td style="width: 38%; font-weight: bold; padding: 1.5px 0; color: #000000;">Order No:</td>
+                                <td style="width: 62%; font-weight: bold; text-align: right; padding: 1.5px 0;"><span t-field="line.order_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; padding: 1.5px 0; color: #000000;">Order Date:</td>
+                                <td style="text-align: right; padding: 1.5px 0;"><span t-out="line.order_id.order_date.strftime('%d-%b-%Y') if line.order_id.order_date else '-'"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; padding: 1.5px 0; color: #000000;">Delivery Date:</td>
+                                <td style="text-align: right; font-weight: bold; padding: 1.5px 0; font-size: 10.5px;"><span t-out="line.order_id.delivery_date.strftime('%d-%b-%Y') if line.order_id.delivery_date else '-'"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; padding: 1.5px 0; color: #000000;">Assigned Tailor:</td>
+                                <td style="text-align: right; font-weight: bold; padding: 1.5px 0; font-size: 10.5px;"><span t-out="line.tailor_id.name or 'UNASSIGNED'"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; padding: 1.5px 0; color: #000000;">Assigned Cutter:</td>
+                                <td style="text-align: right; font-weight: bold; padding: 1.5px 0; font-size: 10.5px;"><span t-out="line.fabric_line_ids.cutter_id[:1].name or 'UNASSIGNED'"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- Separator -->
+                        <hr style="border: none; border-top: 1px dashed #000; margin: 4px 0;"/>
+
+                        <!-- Garment Details Table -->
+                        <table style="width: 100%; table-layout: fixed; font-size: 10px; border-collapse: collapse; margin: 4px 0;">
+                            <thead>
+                                <tr style="border-top: 1px solid #000; border-bottom: 1px solid #000;">
+                                    <th style="text-align: left; padding: 3px 0; font-weight: bold; text-transform: uppercase;">Garment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="border-bottom: 1px solid #000;">
+                                    <td style="overflow-wrap: break-word; padding: 3px 0; font-weight: bold;">
+                                        <span t-field="line.garment_type_id.name" t-att-lang="'ur' if any('\u0600' &lt;= c &lt;= '\u06ff' for c in (line.garment_type_id.name or '')) else None"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-call="nx_tailoring_management.tailor_side_by_side"/>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+
+    <template id="tailor_receipt_closing">
+                        <!-- Separator -->
+                        <hr style="border: none; border-top: 1px dashed #000; margin: 5px 0;"/>
+
+                        <!-- Tailor Signature & Completion Date -->
+                        <div class="nx_tailor_signature" style="margin-top: 12px; font-size: 10px;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 50%; padding: 2px 0;">Tailor Sig: ________________</td>
+                                    <td style="width: 50%; text-align: right; padding: 2px 0;">Date: ______________</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Footer -->
+                        <hr style="border: none; border-top: 1px dashed #000; margin: 5px 0;"/>
+                        <div style="text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 0.5px; color: #000000;">
+                            ATTACH TO FABRIC BUNDLE DURING PRODUCTION
+                        </div>
+
+                        <t t-call="nx_tailoring_management.receipt_software_credit"/>
+    </template>
+
+    <!-- Presentation only: anchor the leading number and render its suffix
+         beside it. Keep secondary notation in the same measurement cell. -->
+    <template id="tailor_stacked_measurement_value">
+        <t t-set="display_text" t-value="(print_value or '').replace('½', ' 1/2').replace('¼', ' 1/4').replace('¾', ' 3/4').strip()"/>
+        <t t-set="tokens" t-value="display_text.split()"/>
+        <t t-set="first" t-value="tokens[0] if tokens else ''"/>
+        <t t-set="unit_chars" t-value="chr(34) + chr(39) + '″′'"/>
+        <t t-set="number" t-value="first.rstrip(unit_chars)"/>
+        <t t-set="whole" t-value="number.replace(',', '.').split('.')[0]"/>
+        <t t-set="decimal" t-value="number[len(whole):]"/>
+        <t t-set="second" t-value="tokens[1] if len(tokens) &gt; 1 else ''"/>
+        <t t-set="fraction_core" t-value="second.rstrip(unit_chars)"/>
+        <t t-set="fraction" t-value="fraction_core.split('/')"/>
+        <t t-set="mixed" t-value="first == number and not decimal and len(fraction) == 2 and fraction[0].isdigit() and fraction[1].isdigit() and int(fraction[1]) &gt; 0"/>
+        <span class="nx_combined_measurement" dir="ltr" style="white-space: normal;">
+            <t t-if="whole.isdigit() and (not decimal or decimal[1:].isdigit())">
+                <!-- The slot fills the measurement cell. Only the whole-number
+                     box contributes to centering; the suffix is out of flow. -->
+                <span t-att-class="'nx_print_number_anchor' + (' nx_print_has_fraction' if mixed else '')"
+                      style="display: block; width: 100%; text-align: left; white-space: nowrap;">
+                    <span class="nx_print_whole"
+                          style="display: inline-block; position: relative; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%);"><t t-out="whole"/><span class="nx_print_number_suffix"
+                              style="position: absolute; left: 100%; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); white-space: nowrap;"><t t-out="decimal"/><t t-if="mixed" t-call="nx_tailoring_management.tailor_fraction_stack"/><t t-set="unit_suffix" t-value="second[len(fraction_core):] if mixed else first[len(number):]"/><span t-if="unit_suffix" style="margin-left: .2em;" t-out="unit_suffix"/></span></span>
+                </span>
+                <span t-if="len(tokens) &gt; (2 if mixed else 1)" class="nx_print_secondary">
+                    <t t-set="notation_tokens" t-value="tokens[2:] if mixed else tokens[1:]"/>
+                    <t t-call="nx_tailoring_management.tailor_measurement_notation"/>
+                </span>
+            </t>
+            <t t-elif="tokens">
+                <t t-set="notation_tokens" t-value="tokens"/>
+                <t t-call="nx_tailoring_management.tailor_measurement_notation"/>
+            </t>
+        </span>
+    </template>
+
+    <template id="tailor_fraction_stack">
+        <!-- Keep the stack and its rule with the receipt fragment. Both the
+             browser print route and the PDF renderer consume this markup.
+             Match the proportional metrics of the UI’s .nx_stacked_fraction. -->
+        <span class="nx_tailor_stacked_fraction" t-att-aria-label="fraction_core"
+              style="display: inline-block; vertical-align: middle; text-align: center; font-size: .78em; line-height: 1.15; min-width: .7em; margin-left: .14em; white-space: nowrap;">
+            <span style="display: block; border-bottom: 1px solid #000000; padding: 0 .16em .1em;" t-out="fraction[0]"/>
+            <span style="display: block; padding: .1em .16em 0;" t-out="fraction[1]"/>
+        </span>
+    </template>
+
+    <template id="tailor_measurement_notation">
+        <t t-foreach="notation_tokens" t-as="token">
+            <t t-if="not token_first" t-out="' '"/>
+            <t t-set="fraction_core" t-value="token.rstrip(unit_chars)"/>
+            <t t-set="fraction" t-value="fraction_core.split('/')"/>
+            <span t-if="len(fraction) == 2 and fraction[0].isdigit() and fraction[1].isdigit() and int(fraction[1]) &gt; 0" class="nx_print_fraction_with_unit">
+                <t t-call="nx_tailoring_management.tailor_fraction_stack"/><span t-if="token != fraction_core" style="margin-left: .2em;" t-out="token[len(fraction_core):]"/>
+            </span>
+            <t t-else="" t-out="token"/>
+        </t>
+    </template>
+
+    <template id="classic_tailor_copy">
+        <t t-call="nx_tailoring_management.classic_two_column_copy"/>
+    </template>
+    <!-- Tailor-only presentation projection. Existing garment helpers and saved
+         snapshots remain the source of truth; the two streams keep their order. -->
+    <template id="tailor_side_by_side">
+        <t t-set="report_lang" t-value="line.measurement_lang or line.order_id.measurement_lang or 'ur'"/>
+        <t t-set="is_classic" t-value="line.classic_available and line.interface_mode == 'classic'"/>
+        <t t-set="measurement_rows" t-value="[]"/>
+        <t t-set="style_rows" t-value="[]"/>
+        <t t-if="is_classic">
+            <t t-set="print_data" t-value="line._classic_two_column_print_data()"/>
+            <t t-set="measurement_rows" t-value="[dict(entry['measurement'], kind='value') for entry in print_data['rows'] if entry['measurement']]"/>
+            <t t-foreach="print_data['rows']" t-as="entry">
+                <t t-set="style_item" t-value="entry['style']"/>
+                <t t-if="style_item and style_item.get('cells')">
+                    <t t-set="style_rows" t-value="style_rows + [dict(style_item, kind='style_group')] + [dict(cell, kind='style', design_cell=True) for cell in style_item['cells']]"/>
+                </t>
+                <t t-elif="style_item">
+                    <t t-set="style_rows" t-value="style_rows + [dict(style_item, kind='style')]"/>
+                </t>
+            </t>
+        </t>
+        <t t-else="">
+            <t t-set="receipt_measurements" t-value="line.measurement_line_ids.filtered(lambda m: m.measurement_applicable and (m.selected or m.measurement_2 or m.measurement_3) and (m.value &gt; 0 or m.measurement_2 or m.measurement_3)).sorted('measurement_sequence')"/>
+            <t t-set="previous_group" t-value="False"/>
+            <t t-foreach="receipt_measurements" t-as="m">
+                <t t-set="group_en" t-value="m.group_name_snapshot or m.measurement_group"/>
+                <t t-set="group_ur" t-value="m.group_urdu_snapshot or m.measurement_group_urdu"/>
+                <t t-set="current_group" t-value="(group_ur or group_en) if report_lang == 'ur' else (group_en or group_ur)"/>
+                <t t-if="current_group != previous_group"><t t-set="measurement_rows" t-value="measurement_rows + [dict(kind='group', label=current_group or '')]"/></t>
+                <t t-set="previous_group" t-value="current_group"/>
+                <t t-set="measurement_rows" t-value="measurement_rows + [dict(kind='value', key=m.measurement_key, label=((m.urdu_snapshot or m.measurement_urdu or m.label_snapshot or m.measurement_label) if report_lang == 'ur' else (m.label_snapshot or m.measurement_label or m.urdu_snapshot or m.measurement_urdu)), value=m._tailor_print_value())]"/>
+            </t>
+            <t t-if="not receipt_measurements"><t t-set="measurement_rows" t-value="[dict(kind='group', label='No measurements recorded')]"/></t>
+            <t t-set="receipt_styles" t-value="line.style_answer_ids.filtered(lambda answer: answer.choice_label or answer.choice_id)"/>
+            <t t-foreach="receipt_styles" t-as="answer">
+                <t t-set="style_rows" t-value="style_rows + [dict(kind='style', key=str(answer.id), label=((answer.bilingual_style.get('question_urdu') or answer.question_label) if report_lang == 'ur' else (answer.question_label or answer.bilingual_style.get('question_urdu'))), value=((answer.bilingual_style.get('saved_choice_urdu') or answer.choice_label or answer.choice_id.name) if report_lang == 'ur' else (answer.choice_label or answer.choice_id.name or answer.bilingual_style.get('saved_choice_urdu'))))]"/>
+            </t>
+        </t>
+        <t t-set="style_notes" t-value="[part for part in (line.order_id.suit_details or '').splitlines() if part.strip()]"/>
+        <t t-if="style_notes">
+            <t t-set="style_rows" t-value="style_rows + [dict(kind='note_heading', label=('نوٹس' if report_lang == 'ur' else 'Notes'))] if is_classic else style_rows"/>
+            <t t-set="style_rows" t-value="style_rows + [dict(kind='note', value=part) for part in style_notes]"/>
+        </t>
+        <div class="nx_tailor_columns" dir="ltr">
+            <table class="nx_tailor_columns_table">
+                <colgroup><col style="width:40%;"/><col style="width:60%;"/></colgroup>
+                <tbody>
+                    <tr>
+                        <th class="nx_panel_heading" t-att-lang="report_lang" t-att-dir="'rtl' if report_lang == 'ur' else 'ltr'"><t t-out="'پیمائش' if report_lang == 'ur' else 'MEASUREMENTS'"/></th>
+                        <th class="nx_panel_heading" t-att-lang="report_lang" t-att-dir="'rtl' if report_lang == 'ur' else 'ltr'"><t t-out="'اسٹائل / ڈیزائن' if report_lang == 'ur' else 'STYLE / DESIGN'"/></th>
+                    </tr>
+                    <!-- Each column flows independently so a tall measurement
+                         never inserts space between two style fields. -->
+                    <tr>
+                        <td class="nx_measurement_panel">
+                            <div t-foreach="measurement_rows" t-as="measurement" class="nx_tailor_field">
+                                <t t-call="nx_tailoring_management.tailor_measurement_cell"/>
+                            </div>
+                        </td>
+                        <td class="nx_style_panel">
+                            <div t-foreach="style_rows" t-as="style" class="nx_tailor_field">
+                                <t t-call="nx_tailoring_management.tailor_style_cell"/>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="nx_tailor_last_content">
+                <t t-call="nx_tailoring_management.tailor_receipt_closing"/>
+            </div>
+        </div>
+    </template>
+    <template id="tailor_measurement_cell">
+        <table t-if="measurement" class="nx_panel_rows nx_measurement_rows" dir="ltr"><colgroup><col style="width:62%;"/><col style="width:38%;"/></colgroup><tbody><tr>
+            <th t-if="measurement['kind'] == 'group'" colspan="2" class="nx_group_heading" t-att-lang="report_lang" t-att-dir="'rtl' if report_lang == 'ur' else 'ltr'" t-out="measurement['label']"/>
+            <t t-else="">
+                <th class="nx_panel_label" t-att-lang="report_lang" t-att-dir="'rtl' if report_lang == 'ur' else 'ltr'" t-out="measurement['label']"/>
+                <td class="nx_panel_number" t-att-data-measurement-box="measurement['key']"><t t-set="print_value" t-value="measurement['value']"/><t t-call="nx_tailoring_management.tailor_stacked_measurement_value"/></td>
+            </t>
+        </tr></tbody></table>
+        <!-- Keep the rule outside the collapsed table so Qt paints one continuous stroke. -->
+        <hr t-if="measurement and measurement['kind'] != 'group'"
+            style="display: block; width: 100%; height: 0; margin: 0; padding: 0; border: 0; border-top: 1px solid #000;"/>
+    </template>
+    <template id="tailor_style_cell">
+        <table t-if="style" class="nx_panel_rows nx_style_rows" dir="ltr"><tbody><tr>
+            <td t-if="style['kind'] == 'note'" class="nx_panel_note">
+                <div class="nx_style_text" dir="auto" t-out="style['value'] or ' '"/>
+            </td>
+            <th t-elif="style['kind'] == 'note_heading'" class="nx_group_heading" t-att-lang="report_lang">
+                <div class="nx_style_text" t-att-dir="'rtl' if report_lang == 'ur' else 'ltr'" t-out="style['label']"/>
+            </th>
+            <th t-elif="style['kind'] == 'style_group'" class="nx_style_field" t-att-lang="report_lang">
+                <span t-att-dir="'rtl' if report_lang == 'ur' else 'ltr'" t-out="style['label']"/>
+            </th>
+            <td t-else="" class="nx_style_field" t-att-data-selected-style="style['key']" t-att-lang="report_lang">
+                <span class="nx_style_caption"><span t-att-dir="'rtl' if report_lang == 'ur' else 'ltr'" t-out="style['label']"/><span class="nx_style_colon">:</span></span>
+                <span class="nx_style_selection" dir="auto" t-att-data-design-cell="style['key'] if style.get('design_cell') else None" t-out="style['value']"/>
+            </td>
+        </tr></tbody></table>
+        <hr t-if="style and style['kind'] == 'style'"
+            style="display: block; width: 100%; height: 0; margin: 0; padding: 0; border: 0; border-top: 1px solid #000;"/>
+    </template>
+</odoo>

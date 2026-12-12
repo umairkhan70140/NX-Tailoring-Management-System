@@ -1,0 +1,60 @@
+/* Shared browser/PDF font configuration. See ../fonts/README.md for provenance
+   and the single source setting to replace when licensed Jameel is supplied. */
+@font-face {
+    font-family: 'NX Urdu Nastaliq';
+    src: url('/nx_tailoring_management/static/src/fonts/NotoNastaliqUrdu-Regular.ttf?v=4.000') format('truetype');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+.nx_tailoring_order, .nx_customer_profile, .nx_customer_measurements,
+.nx_measurement_history, .nx_tailoring_report {
+    --nx-urdu-font: 'NX Urdu Nastaliq', 'Noto Nastaliq Urdu', serif;
+    font-family: 'NX Urdu Nastaliq', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif;
+}
+.nx_tailoring_order .nx_urdu, .nx_tailoring_order [lang='ur'],
+.nx_tailoring_order .nx_style_panel[dir='rtl'],
+.nx_customer_profile [lang='ur'], .nx_customer_measurements [lang='ur'],
+.nx_measurement_history [lang='ur'] {
+    font-family: var(--nx-urdu-font) !important;
+    font-weight: 400;
+    font-synthesis: none;
+    line-height: 2.2;
+    letter-spacing: normal;
+}
+.nx_tailoring_order .nx_urdu { font-size: 1.05rem; overflow: visible; }
+.nx_tailoring_order .nx_measurement_label,
+.nx_tailoring_order .nx_label_wrap { overflow: visible; }
+.nx_tailoring_order .nx_classic_layout[data-nx-language='ur'] .nx_classic_measurement_row > label,
+.nx_tailoring_order .nx_classic_layout[data-nx-language='ur'] .nx_classic_styles label {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 2.2;
+}
+.nx_tailoring_order .nx_classic_layout[data-nx-language='ur'] .nx_classic_zip select,
+.nx_tailoring_order .nx_style_panel[dir='rtl'] select {
+    min-height: 44px;
+    line-height: 2.2;
+    padding-top: .2rem;
+    padding-bottom: .2rem;
+}
+.nx_customer_measurements td, .nx_measurement_history td,
+.nx_customer_profile .nx_measurement_history td { line-height: 2.2; }
+/* Arial supplies Western numbers; only Arabic glyphs come from the bundled face. */
+.nx_tailoring_report { font-family: Arial, 'NX Urdu Nastaliq', sans-serif !important; }
+.nx_tailoring_report [lang='ur'], .nx_tailoring_report [dir='auto'] {
+    font-family: 'NX Urdu Nastaliq', Arial, sans-serif !important;
+    font-weight: 400;
+    line-height: 2.2;
+    letter-spacing: normal;
+}
+.nx_tailoring_report [lang='ur'] { font-size: 1.1em; }
+.nx_tailoring_report .nx_classic_print[lang='ur'],
+.nx_tailoring_report .nx_classic_print th[lang='ur'] { font-size: 11px; }
+.nx_tailoring_report .nx_report_fraction {
+    font-family: Arial, sans-serif !important;
+    line-height: 1.4;
+}
+
+.nx_tailoring_report td.nx_print_box { font-size: 9px; line-height: 1.4; }

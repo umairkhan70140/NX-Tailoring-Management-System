@@ -1,0 +1,31 @@
+# Migration retention review
+
+**Decision: retain all 15 directories / 18 Python scripts. No migration removed or renumbered.** Every script was read, including delegated POS/history utilities. Development archive is separate from the client module; retaining scripts is intentional upgrade functionality, not accidental clutter.
+
+| Version | Scripts | Purpose / records, fields and XML IDs affected | Fresh-install overlap / retention reason |
+|---|---|---|---|
+| 19.0.1.4.0 | post | Snapshot missing measurement unit and labels from linked definition; updates tailoring_measurement_line.unit/label_snapshot/urdu_snapshot only where unit null. | Fresh fields initialized by final model/create behavior. Required for legacy missing snapshots; retain. |
+| 19.0.1.6.0 | pre-adopt-pos-navigation | POS helper adopts legacy action_open_pos/menu_open_pos/view_tailoring_order_form_pos external IDs, preserves aliases; checks shared model/field metadata and ir.asset overrides; conflicts abort. | Fresh native POS actions/assets exist. Legacy external-ID ownership transfer still needed; do not uninstall bridge automatically. |
+| 19.0.1.7.0 | post | Customer history initializer fills missing partner links, flags customers, may align order company to linked invoice; suit classification marks two Shalwar Kameez XML IDs. | Fresh creation/data initializes new records. Legacy history backfill is not obsolete; preserve and review ambiguities/company differences on restored target. |
+| 19.0.1.8.0 | post | Archives style_coat_buttons/style_coat_pocket/style_coat_vent; reloads style_option_data.xml and style_translation_data.xml. | Fresh data has final choices. Legacy active obsolete questions need this deactivation; retain. |
+| 19.0.1.9.0 | post | Reloads style option and Urdu translation XML, including Waistcoat. | Fresh data loaded normally; legacy data refresh retained. |
+| 19.0.2.0.0 | post | Creates environment; mandatory-cutting comment only, no actual data/schema mutation. | Confirmed no-op development marker. Retained by approved all-history policy; not required for fresh schema. |
+| 19.0.2.0.1 | post | Initializes missing default diagram images for all active/archived garment types. | Fresh hook/data includes diagram setup. Existing missing images still need upgrade initialization. |
+| 19.0.2.0.4 | post | Removes obsolete fabric pattern/length/width/requirement menus, actions/views and corresponding ir.model.data IDs, including view_garment_type_form_fabric_inherit; master fabric records are not dropped. | Fresh menus use final arrangement. Existing obsolete UI cleanup retained; inspect complete script for IDs. |
+| 19.0.2.0.5 | post | Removes menu_tailoring_config_tailors and obsolete Tailors configuration child menus. | Fresh workshop navigation correct. Existing-menu cleanup retained. |
+| 19.0.2.0.10 | post | Backfills profile company_id/source_order_reference from source line; marks stitching_started from stages/reset logs; sets strict profile company rule despite noupdate. | Fresh model/create/rule handles new records. Historical provenance and workflow backfill required; retains sources. |
+| 19.0.2.0.31 | pre + post | Pre backs up full fabric rows including requirement_id and garment requirement rows into private attachment + SHA256 parameter. Post verifies backup, absence of model field/external dependency, then drops only obsolete requirement_id column without CASCADE. | Fresh schema has no obsolete selector. Existing column removal requires its verified paired backup; pre/post must stay together. |
+| 19.0.2.0.34 | pre + post | Both scripts explicitly pass; former international normalization superseded by .36. | Confirmed no-op development markers. Retained; no normalization runs here. |
+| 19.0.2.0.36 | post | Backs up related customer phone/order phone strings privately; normalizes valid historical Pakistani mobiles using current phone utilities. Foreign/invalid values retained. Affects res_partner.phone/tailoring_order.customer_phone. | Fresh backend normalizes new input. Existing string migration/backup retained; not a cutting migration. |
+| 19.0.2.0.41 | post | Fills reset-log company only where linked order proves it; updates noupdate reset-log company rule to legacy transitional domain. | Fresh logs obtain company automatically. Existing known-company backfill required; .42 subsequently tightens this rule. |
+| 19.0.2.0.42 | pre + post | Pre SELECT-only checks duplicate non-cancelled account_move.tailoring_order_id links, aborts without invoice edits. Model then installs partial unique index. Post tightens tailoring_order_reset_log_comp_rule to company_ids. | Fresh index/model and strict XML rule apply. Upgrade preflight and noupdate rule repair remain required; tests also load pre-migrate.py explicitly. |
+
+## Dependencies and execution policy
+
+Odoo runs applicable migration versions in version order during upgrade, not all history on a fresh installation. The final fresh schema/data comes from the current ORM, manifest data and hooks; full fresh tests verify that path. Older migrations operate on prior state, which is why a fresh pass alone cannot justify removing them.
+
+Preserve .31 pre/post backup dependency, .34 no-op → .36 replacement chronology and .41 → .42 audit-rule tightening. POS adoption depends on its bundled helper and actual old external IDs. .42 depends on account.move linkage and normal model index creation. Do not reset installed version strings to replay migrations. Some scripts are not arbitrary-rerun idempotent (e.g. .36 backup parameter creation).
+
+No-op markers .2.0.0/.2.0.34 are demonstrably unnecessary to create a new schema, but the user approved keeping **all migration history**. Other legacy scripts may be unnecessary for a new empty database yet remain required for supported existing sources; none is labelled universally obsolete. Upgrade from an unknown external source must be rehearsed on a paired restored database/filestore and preflighted, not assumed compatible.
+
+Separate archive: `development-migrations-archive.tar.gz`, checksummed before release preparation. No historical database data was removed. A current .42 database will not rerun these scripts on same-version metadata refresh. See client upgrade guide and actual test report.

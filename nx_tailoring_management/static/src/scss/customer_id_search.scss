@@ -1,0 +1,53 @@
+.nx_customer_id_search {
+    width: 100%;
+    min-width: 0;
+    > [role="search"] {
+        border: 1.5px solid #C68A1E;
+        border-radius: 7px;
+        background: #fff;
+        &:focus-within {
+            border-color: #9E6710;
+            box-shadow: 0 0 0 2px rgba(198, 138, 30, 0.2);
+        }
+    }
+    input.form-control {
+        width: 100%;
+        min-width: 0;
+        height: 32px;
+        border-radius: 5px;
+        font-size: 12px;
+        border: 0;
+        background: transparent;
+        &:focus { box-shadow: none; }
+    }
+    button { color: #8F5B0C; flex-shrink: 0; }
+    .nx_customer_search_message {
+        position: absolute;
+        top: 100%;
+        inset-inline-end: 0;
+        min-width: 220px;
+        padding: 8px 12px;
+        border: 1px solid #E5D9C2;
+        border-radius: 5px;
+        background: white;
+        color: #734B12;
+        box-shadow: 0 3px 10px rgba(74, 50, 30, 0.12);
+        z-index: 1050;
+        font-size: 12px;
+    }
+}
+
+.o_form_view .nx_tailoring_order .nx_order_hero .nx_order_customer_search {
+    flex: 0 1 360px;
+    min-width: 180px;
+    margin-inline: auto;
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 1100px) {
+    .o_form_view .nx_tailoring_order .nx_order_hero {
+        flex-wrap: wrap;
+        .nx_order_customer_search { flex-basis: 280px; }
+    }
+}

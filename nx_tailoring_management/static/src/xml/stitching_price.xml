@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nx_tailoring_management.GarmentStitchingPrice">
+        <span t-if="props.readonly" class="nx_stitching_price_readonly d-block text-end">
+            <t t-esc="formattedPrice"/>
+        </span>
+        <div t-else="" class="d-flex align-items-center gap-1 nx_stitching_price_widget" style="min-width: 0;">
+            <select class="o_input form-select form-select-sm nx_stitching_price_select flex-grow-1"
+                    t-att-id="isCustom ? undefined : props.id"
+                    aria-label="Stitching Price" t-att-disabled="state.busy"
+                    t-on-change="select"
+                    style="min-width: 0;">
+                <option value="2200" t-att-selected="selection === '2200'">PKR 2,200</option>
+                <option value="2400" t-att-selected="selection === '2400'">PKR 2,400</option>
+                <option value="2600" t-att-selected="selection === '2600'">PKR 2,600</option>
+                <option value="2800" t-att-selected="selection === '2800'">PKR 2,800</option>
+                <option value="3000" t-att-selected="selection === '3000'">PKR 3,000</option>
+                <option value="custom" t-att-selected="selection === 'custom'">Custom Price</option>
+            </select>
+            <div t-if="isCustom &amp;&amp; !state.busy" class="flex-grow-1 nx_custom_price_field" style="min-width: 4rem;">
+                <FloatField t-props="props"/>
+            </div>
+        </div>
+    </t>
+</templates>
+

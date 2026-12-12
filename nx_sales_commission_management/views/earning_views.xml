@@ -1,0 +1,176 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="earning_list" model="ir.ui.view">
+    <field name="name">earning_list</field>
+    <field name="model">nx.commission.earning</field>
+    <field name="arch" type="xml">
+      <list create="0" edit="0" delete="0" default_group_by="currency_id">
+        <field name="reference"/>
+        <field name="worker_id"/>
+        <field name="operation"/>
+        <field name="kind"/>
+        <field name="quantity"/>
+        <field name="unit_rate"/>
+        <field name="amount"/>
+        <field name="currency_id"/>
+        <field name="earning_date"/>
+        <field name="work_cycle"/>
+        <field name="source_reference"/>
+        <field name="state" widget="badge"/>
+        <field name="company_id" groups="base.group_multi_company"/>
+      </list>
+    </field>
+  </record>
+  <record id="earning_form" model="ir.ui.view">
+    <field name="name">earning_form</field>
+    <field name="model">nx.commission.earning</field>
+    <field name="arch" type="xml">
+      <form create="0" edit="0" delete="0" class="nx_earnings_form">
+        <sheet>
+          <div class="oe_title">
+            <h1>
+              <field name="reference"/>
+            </h1>
+          </div>
+          <group>
+            <group string="Confirmed Worker Earnings">
+              <field name="worker_id"/>
+              <field name="company_id"/>
+              <field name="currency_id"/>
+              <field name="operation"/>
+              <field name="kind"/>
+              <field name="quantity"/>
+              <field name="unit_rate"/>
+              <field name="amount"/>
+              <field name="net_amount"/>
+            </group>
+            <group string="Source and Audit">
+              <field name="earning_date"/>
+              <field name="occurred_at"/>
+              <field name="work_cycle"/>
+              <field name="source_module"/>
+              <field name="source_order"/>
+              <field name="source_reference"/>
+              <field name="source_assignment_key"/>
+              <field name="state"/>
+              <field name="origin_id"/>
+              <field name="request_id" groups="nx_sales_commission_management.group_manager"/>
+              <field name="create_uid"/>
+              <field name="create_date"/>
+            </group>
+          </group>
+          <field name="reason"/>
+          <notebook>
+            <page string="Audit Snapshot" groups="nx_sales_commission_management.group_manager">
+              <field name="audit_snapshot"/>
+            </page>
+            <page string="Approved Adjustments">
+              <field name="adjustment_ids" readonly="1"/>
+            </page>
+          </notebook>
+          <div class="alert alert-info" role="status">Internal earned-work ledger. Posted entries are immutable. No worker payment or accounting entry is made.</div>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="earning_search" model="ir.ui.view">
+    <field name="name">earning_search</field>
+    <field name="model">nx.commission.earning</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="reference"/>
+        <field name="worker_id"/>
+        <field name="source_reference"/>
+        <filter name="work" string="Completed Work" domain="[('kind','=','work')]"/>
+        <filter name="adjustments" string="Adjustments" domain="[('kind','!=','work')]"/>
+        <filter name="earning_date" string="Earning Date" date="earning_date"/>
+        <group>
+          <filter name="worker" string="Worker" context="{'group_by':'worker_id'}"/>
+          <filter name="operation" string="Operation" context="{'group_by':'operation'}"/>
+          <filter name="currency" string="Currency" context="{'group_by':'currency_id'}"/>
+          <filter name="month" string="Month" context="{'group_by':'earning_date:month'}"/>
+          <filter name="day" string="Date" context="{'group_by':'earning_date:day'}"/>
+          <filter name="company" string="Company" context="{'group_by':'company_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="action_earnings" model="ir.actions.act_window">
+    <field name="name">Earnings</field>
+    <field name="res_model">nx.commission.earning</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="adjustment_list" model="ir.ui.view">
+    <field name="name">adjustment_list</field>
+    <field name="model">nx.commission.earning.adjustment</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="earning_id"/>
+        <field name="worker_id"/>
+        <field name="kind"/>
+        <field name="amount"/>
+        <field name="currency_id"/>
+        <field name="reason"/>
+        <field name="state" widget="badge"/>
+        <field name="approved_by_id"/>
+      </list>
+    </field>
+  </record>
+  <record id="adjustment_form" model="ir.ui.view">
+    <field name="name">adjustment_form</field>
+    <field name="model">nx.commission.earning.adjustment</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_approve" type="object" string="Approve and Post Adjustment" class="oe_highlight" groups="nx_sales_commission_management.group_earning_approver" invisible="state != 'draft'" confirm="Append this approved correction? Original earnings and customer accounting will remain unchanged."/>
+          <button name="action_reject" type="object" string="Reject" groups="nx_sales_commission_management.group_earning_approver" invisible="state != 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="earning_id" domain="[('kind','=','work')]" readonly="state != 'draft' or id"/>
+            <field name="worker_id"/>
+            <field name="company_id"/>
+            <field name="currency_id"/>
+            <field name="kind" readonly="state != 'draft'"/>
+            <field name="amount" invisible="kind == 'reversal'" readonly="state != 'draft'"/>
+            <field name="reason" readonly="state != 'draft'"/>
+            <field name="approved_by_id"/>
+            <field name="approved_at"/>
+            <field name="posted_entry_id"/>
+          </group>
+          <p>A full reversal posts the negative remaining net amount. Partial/supplemental adjustments are signed amounts with explicit approval. This never pays a worker.</p>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="action_earning_adjustments" model="ir.actions.act_window">
+    <field name="name">Earning Adjustments</field>
+    <field name="res_model">nx.commission.earning.adjustment</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="action_cutter_earnings" model="ir.actions.act_window">
+    <field name="name">Cutter Earnings</field>
+    <field name="res_model">nx.commission.earning</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('operation','=','cutting'),('state','=','posted')]</field>
+  </record>
+  <record id="action_tailor_earnings" model="ir.actions.act_window">
+    <field name="name">Tailor Earnings</field>
+    <field name="res_model">nx.commission.earning</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('operation','=','stitching'),('state','=','posted')]</field>
+  </record>
+  <record id="action_pos_earnings" model="ir.actions.act_window">
+    <field name="name">POS Sales Commissions</field>
+    <field name="res_model">nx.commission.earning</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('operation','=','pos_sale'),('state','=','posted')]</field>
+  </record>
+  <menuitem id="menu_earnings" name="Cutter Earnings" parent="menu_root" action="action_cutter_earnings" sequence="31" groups="group_worker"/>
+  <menuitem id="menu_tailor_earnings" name="Tailor Earnings" parent="menu_root" action="action_tailor_earnings" sequence="32" groups="group_worker"/>
+  <menuitem id="menu_pos_earnings" name="POS Sales Commissions" parent="menu_root" action="action_pos_earnings" sequence="33" groups="group_worker"/>
+  <menuitem id="menu_earning_adjustments" name="Earning Adjustments" parent="menu_configuration" action="action_earning_adjustments" sequence="33" groups="group_manager"/>
+</odoo>

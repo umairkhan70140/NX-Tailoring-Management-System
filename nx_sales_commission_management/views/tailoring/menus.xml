@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+<menuitem id="menu_assignments" name="Tailoring Assignments" parent="nx_sales_commission_management.menu_configuration" action="action_assignments" sequence="35" groups="group_integration_manager"/>
+<menuitem id="menu_worker_links" name="Tailoring Worker Mappings" parent="nx_sales_commission_management.menu_configuration" action="action_worker_links" sequence="36" groups="group_integration_manager"/>
+</odoo>

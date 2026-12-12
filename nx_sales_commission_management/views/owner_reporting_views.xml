@@ -1,0 +1,124 @@
+<odoo>
+    <record id="action_owner_dashboard" model="ir.actions.client">
+        <field name="name">Owner Dashboard</field>
+        <field name="tag">nx_commission_owner_dashboard</field>
+    </record>
+    <record id="menu_dashboard" model="ir.ui.menu">
+        <field name="name">Dashboard</field>
+        <field name="action" ref="action_owner_dashboard"/>
+        <field name="group_ids" eval="[(6, 0, [ref('group_owner_reporting')])]"/>
+    </record>
+
+    <record id="monthly_reporting_list" model="ir.ui.view">
+        <field name="name">nx.commission.monthly.report.list</field>
+        <field name="model">nx.commission.monthly.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="month"/>
+                <field name="company_id"/>
+                <field name="currency_id"/>
+                <field name="sales"/>
+                <field name="pos_available" optional="hide"/>
+                <field name="pos"/>
+                <field name="cutting"/>
+                <field name="stitching"/>
+                <field name="adjustments"/>
+                <field name="cut_units" optional="hide"/>
+                <field name="stitched_units" optional="hide"/>
+                <field name="sold_suits"/>
+                <field name="salary"/>
+                <field name="earned"/>
+                <field name="paid"/>
+                <field name="outstanding"/>
+            </list>
+        </field>
+    </record>
+    <record id="monthly_reporting_search" model="ir.ui.view">
+        <field name="name">nx.commission.monthly.report.search</field>
+        <field name="model">nx.commission.monthly.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="currency_id"/>
+                <filter name="period" string="Reporting Month" date="month"/>
+                <group>
+                    <filter name="group_month" string="Month" context="{'group_by': 'month:month'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_currency" string="Currency" context="{'group_by': 'currency_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="worker_owner_reporting" model="ir.ui.view">
+        <field name="name">nx.commission.worker.owner.reporting</field>
+        <field name="model">nx.commission.worker</field>
+        <field name="inherit_id" ref="worker_settlement_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_my_payments']" position="after">
+                <group string="Owner Reporting" groups="nx_sales_commission_management.group_owner_reporting">
+                    <field name="owner_pos_gross" invisible="earnings_mixed_currency"/>
+                    <field name="owner_adjustments" invisible="earnings_mixed_currency"/>
+                    <button name="action_owner_worker_report" type="object" string="Confirmed Payments"
+                            context="{'nx_worker_report': 'payments'}"/>
+                    <button name="action_owner_worker_report" type="object" string="Outstanding Settlements"
+                            context="{'nx_worker_report': 'outstanding'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <menuitem id="menu_owner_reports" name="Reports" parent="menu_root" sequence="38" groups="group_owner_reporting"/>
+    <record id="action_owner_report_monthly" model="ir.actions.server">
+        <field name="name">Monthly Sales &amp; Commission Summary</field>
+        <field name="model_id" ref="model_nx_commission_company_policy"/>
+        <field name="group_ids" eval="[(6, 0, [ref('group_owner_reporting')])]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_owner_report('monthly')</field>
+    </record>
+    <menuitem id="menu_owner_report_monthly" name="Monthly Sales &amp; Commission Summary" parent="menu_owner_reports"
+              action="action_owner_report_monthly" groups="group_owner_reporting"/>
+    <record id="action_owner_report_workers" model="ir.actions.server">
+        <field name="name">Worker Earnings Report</field>
+        <field name="model_id" ref="model_nx_commission_company_policy"/>
+        <field name="group_ids" eval="[(6, 0, [ref('group_owner_reporting')])]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_owner_report('workers')</field>
+    </record>
+    <menuitem id="menu_owner_report_workers" name="Worker Earnings Report" parent="menu_owner_reports"
+              action="action_owner_report_workers" groups="group_owner_reporting"/>
+    <record id="action_owner_report_workshop" model="ir.actions.server">
+        <field name="name">Cutter and Tailor Earnings Report</field>
+        <field name="model_id" ref="model_nx_commission_company_policy"/>
+        <field name="group_ids" eval="[(6, 0, [ref('group_owner_reporting')])]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_owner_report('workshop')</field>
+    </record>
+    <menuitem id="menu_owner_report_workshop" name="Cutter and Tailor Earnings Report" parent="menu_owner_reports"
+              action="action_owner_report_workshop" groups="group_owner_reporting"/>
+    <record id="action_owner_report_pos" model="ir.actions.server">
+        <field name="name">POS Salesperson Commission Report</field>
+        <field name="model_id" ref="model_nx_commission_company_policy"/>
+        <field name="group_ids" eval="[(6, 0, [ref('group_owner_reporting')])]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_owner_report('pos')</field>
+    </record>
+    <menuitem id="menu_owner_report_pos" name="POS Salesperson Commission Report" parent="menu_owner_reports"
+              action="action_owner_report_pos" groups="group_owner_reporting"/>
+    <record id="action_owner_report_payments" model="ir.actions.server">
+        <field name="name">Worker Payment History</field>
+        <field name="model_id" ref="model_nx_commission_company_policy"/>
+        <field name="group_ids" eval="[(6, 0, [ref('group_owner_reporting')])]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_owner_report('payments')</field>
+    </record>
+    <menuitem id="menu_owner_report_payments" name="Worker Payment History" parent="menu_owner_reports"
+              action="action_owner_report_payments" groups="group_owner_reporting"/>
+    <record id="action_owner_report_outstanding" model="ir.actions.server">
+        <field name="name">Outstanding Settlement Report</field>
+        <field name="model_id" ref="model_nx_commission_company_policy"/>
+        <field name="group_ids" eval="[(6, 0, [ref('group_owner_reporting')])]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_owner_report('outstanding')</field>
+    </record>
+    <menuitem id="menu_owner_report_outstanding" name="Outstanding Settlement Report" parent="menu_owner_reports"
+              action="action_owner_report_outstanding" groups="group_owner_reporting"/>
+</odoo>

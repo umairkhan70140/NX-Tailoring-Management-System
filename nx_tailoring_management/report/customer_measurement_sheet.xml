@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="measurement_fraction">
+        <span class="nx_report_fraction" dir="ltr" style="white-space: nowrap; font-family: Arial, sans-serif;">
+            <t t-if="text and '/' in text">
+                <t t-set="parts" t-value="text.rsplit(' ', 1)"/>
+                <span t-if="len(parts) == 2" t-esc="parts[0]"/>
+                <span style="display: inline-block; vertical-align: middle; text-align: center; font-size: 0.78em; line-height: 1.15; min-width: 0.7em; margin-left: 0.15em;">
+                    <span style="display: block; border-bottom: 1px solid currentColor; padding: 0 0.16em 0.1em;" t-esc="parts[-1].split('/')[0]"/>
+                    <span style="display: block; padding: 0.1em 0.16em 0;" t-esc="parts[-1].split('/')[1]"/>
+                </span>
+            </t>
+            <t t-else="" t-esc="text or ''"/>
+        </span>
+    </template>
+    <template id="tailor_measurement_print_styles">
+        <style>
+            .nx_tailor_measurements { width:100%; table-layout:fixed; border-collapse:separate !important; border-spacing:2px 4px !important; }
+            .nx_tailor_measurements tr { page-break-inside:avoid; }
+            .nx_tailor_measurements .nx_tailor_label { width:32%; vertical-align:middle; padding:3px 2px; color: #000000; font-weight:400; overflow-wrap:normal; word-break:normal; }
+            .nx_tailor_measurements .nx_tailor_value { width:68%; border:1px solid #DFC99E; background:#FFFDFA; text-align:center; vertical-align:middle; padding:5px 3px; color: #000000; }
+            .nx_combined_measurement { display:block; min-height:16px; font-family:Arial, 'NX Urdu Nastaliq', sans-serif; font-size:11px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; word-wrap:break-word; }
+            .nx_tailor_measurement_heading { background:#FAF2DC; color: #000000; padding:4px; text-align:center; font-weight:bold; }
+        </style>
+    </template>
+    <template id="tailor_measurement_print_value">
+        <span class="nx_combined_measurement" dir="ltr"><t t-set="half_parts" t-value="(print_value or '').replace('½', ' 1/2').split('1/2')"/><t t-foreach="half_parts" t-as="part"><span style="white-space: pre-wrap;" t-out="part"/><t t-if="not part_last"><t t-set="next_part" t-value="half_parts[part_index + 1]"/><span t-if="(not part or part[-1] not in '0123456789/') and (not next_part or next_part[0] not in '0123456789/')" class="nx_report_half" aria-label="1/2" style="display: inline-block; vertical-align: middle; text-align: center; font-size: 0.82em; line-height: 1.1; min-width: 0.8em; margin: 0 0.1em;"><span style="display: block; border-bottom: 1px solid currentColor; padding: 0 0.14em 0.1em;">1</span><span style="display: block; padding: 0.1em 0.14em 0;">2</span></span><t t-else="" t-out="'1/2'"/></t></t></span>
+    </template>
+    <template id="customer_measurement_sheet">
+        <t t-call="nx_tailoring_management.print_html_container">
+            <t t-foreach="docs" t-as="customer">
+                <t t-call="web.external_layout">
+                    <div class="page nx_tailoring_report">
+                        <t t-call="nx_tailoring_management.urdu_report_typography"/>
+                        <t t-call="nx_tailoring_management.tailor_measurement_print_styles"/>
+                        <h2>Customer Measurement Sheet</h2>
+                        <h3 t-esc="customer.name" t-att-lang="'ur' if any('\u0600' &lt;= c &lt;= '\u06ff' for c in (customer.name or '')) else None"/>
+                        <p>Customer ID: <span t-field="customer.tailoring_customer_id"/> · Phone: <span t-out="customer.formatted_tailoring_phone()"/></p>
+                        <t t-foreach="customer.tailoring_latest_profile_ids" t-as="profile">
+                            <h4><span t-field="profile.garment_type_id"/> · <span t-field="profile.gender"/></h4>
+                            <p>Saved: <span t-field="profile.create_date"/> · Source: <span t-field="profile.source_line_id"/></p>
+                            <t t-set="shirt" t-value="profile._shirt_classic_print_data()"/>
+                            <t t-set="lang" t-value="shirt['lang'] if shirt else (profile.source_line_id.measurement_lang or profile.source_line_id.order_id.measurement_lang or 'ur')"/>
+                            <t t-if="shirt">
+                                <t t-set="lang" t-value="shirt['lang']"/>
+                                <t t-set="schema" t-value="shirt['schema']"/>
+                                <t t-set="values" t-value="shirt['values']"/>
+                                <t t-call="nx_tailoring_management.shirt_classic_styles"/>
+                                <div class="nx_shirt_print" t-att-lang="lang">
+                                    <table class="nx_tailor_measurements">
+                                        <tbody><tr t-foreach="profile.values_snapshot or []" t-as="measurement">
+                                            <th class="nx_tailor_label" t-att-lang="lang" t-out="profile._tailor_print_snapshot_label(measurement, lang)"/>
+                                            <td class="nx_tailor_value" data-measurement-box="snapshot">
+                                                <t t-set="print_value" t-value="env['tailoring.measurement.line']._combine_tailor_print_values(measurement.get('value_display') or profile.format_measurement(measurement.get('value')), measurement.get('measurement_2'), measurement.get('measurement_3'))"/>
+                                                <t t-call="nx_tailoring_management.tailor_measurement_print_value"/>
+                                            </td>
+                                        </tr></tbody>
+                                    </table>
+                                    <t t-call="nx_tailoring_management.shirt_classic_design_copy"/>
+                                </div>
+                            </t>
+                            <table t-else="" class="nx_tailor_measurements">
+                                <tbody>
+                                    <t t-set="previous_group" t-value="False"/>
+                                    <t t-foreach="profile.values_snapshot or []" t-as="measurement">
+                                        <t t-if="measurement.get('selected') or measurement.get('measurement_2') or measurement.get('measurement_3')">
+                                            <tr t-if="measurement.get('group') != previous_group"><th colspan="2" class="nx_tailor_measurement_heading" t-out="measurement.get('group')"/></tr>
+                                            <t t-set="previous_group" t-value="measurement.get('group')"/>
+                                            <tr>
+                                                <th class="nx_tailor_label" t-att-lang="lang" t-out="profile._tailor_print_snapshot_label(measurement, lang)"/>
+                                                <td class="nx_tailor_value" data-measurement-box="snapshot">
+                                                    <t t-set="print_value" t-value="env['tailoring.measurement.line']._combine_tailor_print_values(measurement.get('value_display') or profile.format_measurement(measurement.get('value')), measurement.get('measurement_2'), measurement.get('measurement_3'))"/>
+                                                    <t t-call="nx_tailoring_management.tailor_measurement_print_value"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-call="nx_tailoring_management.receipt_software_credit"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_customer_measurement_sheet" model="ir.actions.report">
+        <field name="name">Customer Measurement Sheet</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nx_tailoring_management.customer_measurement_sheet</field>
+        <field name="report_file">nx_tailoring_management.customer_measurement_sheet</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+</odoo>

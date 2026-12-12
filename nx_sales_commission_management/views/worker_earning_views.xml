@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="worker_earnings_form" model="ir.ui.view">
+    <field name="name">worker_earnings_form</field>
+    <field name="model">nx.commission.worker</field>
+    <field name="inherit_id" ref="nx_sales_commission_management.worker_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//notebook" position="inside">
+        <page string="Confirmed Earnings">
+          <div class="nx_worker_earnings"><field name="earnings_mixed_currency" invisible="1"/>
+          <field name="earning_currency_id" invisible="1"/>
+          <div class="alert alert-warning" role="status" invisible="not earnings_mixed_currency">Multiple currencies: totals are not added together. Review entries by currency.</div>
+          <group invisible="earnings_mixed_currency">
+            <field name="total_earned"/>
+            <field name="cutting_earned"/>
+            <field name="stitching_earned"/>
+            <field name="current_month_earned"/>
+          </group>
+          <group>
+            <field name="completed_garments"/>
+            <field name="completed_cutting_units"/>
+          </group>
+          <p>Completed garments count stitched units only, once per line/work cycle. Cutting units are shown separately. Adjustments change money, not physical completion counts.</p>
+          <field name="earning_ids" readonly="1" nolabel="1">
+            <list create="0" edit="0" delete="0">
+              <field name="reference"/>
+              <field name="earning_date"/>
+              <field name="operation"/>
+              <field name="kind"/>
+              <field name="quantity"/>
+              <field name="unit_rate"/>
+              <field name="amount"/>
+              <field name="currency_id"/>
+              <field name="source_reference"/>
+            </list>
+          </field>
+        <p>Totals include approved signed corrections. They are earnings, not payments or a settlement balance.</p></div></page>
+      </xpath>
+    </field>
+  </record>
+</odoo>
